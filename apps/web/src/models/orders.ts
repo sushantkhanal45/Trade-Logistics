@@ -53,6 +53,8 @@ const orderSchema = new Schema(
     items: { type: [orderItemSchema], required: true },
     subtotalPaisa: { type: Number, required: true },
     deliveryChargePaisa: { type: Number, default: 0 },
+    /** Set when staff confirm the delivery/freight charge, so a confirmed 0 reads "free", not "to be confirmed". */
+    deliveryConfirmed: { type: Boolean, default: false },
     totalPaisa: { type: Number, required: true },
     transactionId: String,
     /** Private Google Drive link, never public. */

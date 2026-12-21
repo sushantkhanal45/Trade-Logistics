@@ -158,6 +158,11 @@ async function NextStep({ order, token, locale, dict }: { order: BuyerOrder; tok
         </ul>
       </Panel>
       <Panel title={o.refTitle}>
+        {order.rejectionReason && (
+          <p role="status" className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-destructive">
+            {o.payRejected} {order.rejectionReason}
+          </p>
+        )}
         <p className="text-muted-foreground">{o.refText}</p>
         <PaymentReferenceForm orderNo={order.orderNo} token={token} labels={o} />
       </Panel>
@@ -216,11 +221,11 @@ function Summary({ order, locale, dict, abroad }: { order: BuyerOrder; locale: L
         <div className="flex justify-between">
           <dt>{o.delivery_charge}</dt>
           <dd className="text-muted-foreground">
-            {order.deliveryChargePaisa > 0 ? npr(order.deliveryChargePaisa, locale) : o.toConfirm}
+            {order.deliveryConfirmed ? npr(order.deliveryChargePaisa, locale) : o.toConfirm}
           </dd>
         </div>
         <div className="flex justify-between text-base font-semibold">
-          <dt>{o.total}</dt>
+          <dt>{order.deliveryConfirmed ? o.totalConfirmed : o.total}</dt>
           <dd>{npr(order.totalPaisa, locale)}</dd>
         </div>
         {abroad && order.country === "IN" && (

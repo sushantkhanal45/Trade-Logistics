@@ -31,13 +31,15 @@ export type BuyerOrder = Pick<
   | "items"
   | "subtotalPaisa"
   | "deliveryChargePaisa"
+  | "deliveryConfirmed"
+  | "rejectionReason"
   | "totalPaisa"
   | "transactionId"
   | "expiresAt"
 > & { createdAt: Date };
 
 const buyerFields =
-  "orderNo status customerName mobile email country fulfilment address city region postalCode notes items subtotalPaisa deliveryChargePaisa totalPaisa transactionId expiresAt createdAt";
+  "orderNo status customerName mobile email country fulfilment address city region postalCode notes items subtotalPaisa deliveryChargePaisa deliveryConfirmed rejectionReason totalPaisa transactionId expiresAt createdAt";
 
 /** The order behind a private link, or null if the number or token is wrong. */
 export async function getBuyerOrder(orderNo: string, token: string): Promise<BuyerOrder | null> {
@@ -48,7 +50,18 @@ export async function getBuyerOrder(orderNo: string, token: string): Promise<Buy
     .lean<BuyerOrder>();
 }
 
-/** FR-14: the business QR and account details, set by the owner. Null until configured. */
+/** Setting key for the payment QR and account details (edited in /admin/settings, owner only). */
+export const PAYMENT_QR_KEY = "payment.qr";
+
+/** How the setting is stored: the image itself, since no file storage is set up (it is small). */
+export type PaymentQrSetting = {
+  image?: { mime: string; base64: string };
+  bankName?: string;
+  accountName?: string;
+  accountNumber?: string;
+};
+
+/** FR-14: the business QR and account details as shown to buyers. Null until an image is uploaded. */
 export type PaymentQr = {
   imageUrl: string;
   bankName?: string;
@@ -56,9 +69,13 @@ export type PaymentQr = {
   accountNumber?: string;
 };
 
-export async function getPaymentQr(): Promise<PaymentQr | null> {
+export async function getPaymentQrSetting(): Promise<PaymentQrSetting> {
   await connectDb();
-  const row = await SettingModel.findById("payment.qr").lean();
-  const value = row?.value as Partial<PaymentQr> | undefined;
-  return value?.imageUrl ? (value as PaymentQr) : null;
+  const row = await SettingModel.findById(PAYMENT_QR_KEY).lean();
+  return (row?.value as PaymentQrSetting | undefined) ?? {};
+}
+
+export async function getPaymentQr(): Promise<PaymentQr | null> {
+  const { image, ...account } = await getPaymentQrSetting();
+  return image ? { imageUrl: `data:${image.mime};base64,${image.base64}`, ...account } : null;
 }

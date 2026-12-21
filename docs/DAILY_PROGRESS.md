@@ -131,6 +131,27 @@ Work performed each day. Newest day first.
   - Indexes on quote requests by status and date.
 - Fixed: the admin session check now runs on every request (it could be frozen into a prerender), and admin pages got a loading screen so navigation works in production.
 
+### Code: Admin enquiries (FR-06, FR-07)
+- Admin "Enquiries" screen for contact and import & export inquiries: the same New / In progress / Handled / All inbox as quote requests, plus a filter by type.
+- Trade enquiries show goods, quantity and route. Call and WhatsApp buttons work for international numbers (+91…, +86…).
+- Quote requests and enquiries now share one status action and the same screen components.
+- Dashboard has a "Waiting for a reply" group; on phones the admin menu is a row of icons.
+
+### Code: Admin orders and payment QR setting (FR-14, FR-16, FR-19)
+- **Orders list** (`/admin/orders`): tabs Needs action (foreign totals to confirm, payments to check; the default), Waiting for payment, To fulfil, Closed, All, with counts. Search by order number, name or phone (however the phone is typed). 50 per page; queues oldest first, history newest first. Shows country for foreign orders and "overdue" for Nepal orders past their payment window.
+- **Order page** (`/admin/orders/<id>`): customer with Call / WhatsApp / Email, items with frozen prices, subtotal, delivery or freight, total, payment details, and an activity history (who did what, when, and why).
+- **What the admin can do** — only the steps that make sense for the order's status are offered, and the server enforces the same rules:
+  - Confirm the total for a foreign order: enter freight and export charges (total shown as you type). The order moves to "Waiting for payment", the payment window starts, and a "Send payment request on WhatsApp" button opens a message in the buyer's language (English or Nepali). The delivery charge for Nepal orders can be set the same way until payment.
+  - Confirm payment: transaction ID (filled in from what the buyer sent) and an optional paper bill number. Also works for payments reported by phone.
+  - Payment not found: the reason is shown to the buyer on their order page, and they can send the ID again.
+  - Then Start preparing → Dispatched (or Ready for pickup) → Completed.
+  - Cancel (with reason) before payment; mark refunded (with reason) after payment; add a note at any time.
+- If someone else changed the order in the meantime, the save is refused and the page shows the latest status instead of overwriting it. Every change is saved together with its activity record.
+- **Settings → Payment QR** (`/admin/settings`): upload or replace the QR image (PNG, JPG or WebP, up to 700 KB; the file is checked by its content, not its name) and the bank, account name and account number. Shown on buyers' order pages immediately; until a QR is uploaded, buyers are told it will be sent on WhatsApp. No file storage is set up yet, so the image is kept in the database.
+- Buyer order page: shows "Total to pay" once the total is confirmed, the confirmed delivery/freight (including a free delivery), and the reason when a payment wasn't found.
+- Tested in a browser against the local test database: India order confirmed with NPR 1,500 freight (buyer saw the QR, account details and new total); payment not found → buyer resent the ID → payment confirmed → prepared → dispatched → completed (buyer saw "Completed"); a fake image renamed to .png rejected; a cancel in one tab while a second tab saved a charge (second tab told and refreshed). Permission checks were tested too, then removed when the project moved to a single admin account.
+- Fixed while testing: forms without a note field failed validation; the charge heading said "Delivery charge" for foreign orders.
+
 ### Checks run
 - `npm run typecheck` passes.
 - `npm run lint` passes.
@@ -158,7 +179,6 @@ Work performed each day. Newest day first.
 
 ### Next
 - Connect MongoDB Atlas, seed demo data, re-test on the real cluster.
-- Admin orders: list, payment verification, confirming freight and total for foreign orders (FR-16, FR-19); QR upload setting.
 - Invoice after payment (FR-18).
 - Admin: inquiry list, product photos, staff management.
 - Google Sheets: monthly tabs for quotes, inquiries and orders; email alerts to the owner.

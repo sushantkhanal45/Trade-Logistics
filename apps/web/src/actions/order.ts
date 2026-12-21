@@ -36,7 +36,7 @@ export async function submitPaymentReference(_prev: PaymentRefState, formData: F
     await connectDb();
     const updated = await OrderModel.findOneAndUpdate(
       { orderNo, accessTokenHash: hashToken(token), status: "PENDING_PAYMENT" },
-      { $set: { transactionId, status: "PAYMENT_SUBMITTED" } },
+      { $set: { transactionId, status: "PAYMENT_SUBMITTED" }, $unset: { rejectionReason: 1 } },
     );
     return updated ? { status: "success" } : { status: "notPayable" };
   } catch (err) {
