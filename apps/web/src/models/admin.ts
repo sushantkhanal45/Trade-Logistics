@@ -16,6 +16,28 @@ const adminUserSchema = new Schema(
   { timestamps: { createdAt: true, updatedAt: false } },
 );
 
+/**
+ * Server-side admin sessions. The cookie holds a random token; only its SHA-256 hash is
+ * stored, so a database leak does not leak live sessions. Deleting a document signs that
+ * device out; MongoDB's TTL monitor removes expired ones.
+ */
+const adminSessionSchema = new Schema(
+  {
+    tokenHash: { type: String, required: true, unique: true },
+    adminId: { type: Schema.Types.ObjectId, ref: "AdminUser", required: true, index: true },
+    expiresAt: { type: Date, required: true },
+    userAgent: String,
+  },
+  { timestamps: { createdAt: true, updatedAt: false } },
+);
+adminSessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
+/** Failed sign-ins per email, for lockout. Each document expires on its own. */
+const loginAttemptSchema = new Schema({
+  email: { type: String, required: true, index: true },
+  at: { type: Date, default: Date.now, expires: 60 * 60 },
+});
+
 /** Key/value settings: QR image URL, bank details, contact info, delivery rules. */
 const settingSchema = new Schema(
   {
@@ -44,12 +66,18 @@ const auditLogSchema = new Schema(
 auditLogSchema.index({ entity: 1, entityId: 1 });
 
 export type AdminUser = InferSchemaType<typeof adminUserSchema>;
+export type AdminSession = InferSchemaType<typeof adminSessionSchema>;
+export type LoginAttempt = InferSchemaType<typeof loginAttemptSchema>;
 export type Setting = InferSchemaType<typeof settingSchema>;
 export type Counter = InferSchemaType<typeof counterSchema>;
 export type AuditLog = InferSchemaType<typeof auditLogSchema>;
 
 export const AdminUserModel =
   (models.AdminUser as Model<AdminUser>) ?? model("AdminUser", adminUserSchema);
+export const AdminSessionModel =
+  (models.AdminSession as Model<AdminSession>) ?? model("AdminSession", adminSessionSchema);
+export const LoginAttemptModel =
+  (models.LoginAttempt as Model<LoginAttempt>) ?? model("LoginAttempt", loginAttemptSchema);
 export const SettingModel = (models.Setting as Model<Setting>) ?? model("Setting", settingSchema);
 export const CounterModel = (models.Counter as Model<Counter>) ?? model("Counter", counterSchema);
 export const AuditLogModel = (models.AuditLog as Model<AuditLog>) ?? model("AuditLog", auditLogSchema);
