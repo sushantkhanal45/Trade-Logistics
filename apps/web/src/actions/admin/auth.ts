@@ -10,10 +10,10 @@ import { AdminUserModel, AuditLogModel, LoginAttemptModel } from "@/models";
 const MAX_FAILURES = 5;
 const LOCKOUT_MS = 15 * 60 * 1000;
 
-export type LoginState = { error?: "invalid" | "locked" | "server"; email?: string };
+export type LoginState = { error?: "missing" | "invalid" | "locked" | "server"; email?: string };
 
 const loginSchema = z.object({
-  email: z.string().trim().toLowerCase().max(120),
+  email: z.string().trim().toLowerCase().min(1).max(120),
   password: z.string().min(1).max(200),
   next: z.string().optional(),
 });
@@ -27,7 +27,12 @@ function safeNext(next: string | undefined): string {
 
 export async function login(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const parsed = loginSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { error: "invalid", email: String(formData.get("email") ?? "") };
+  if (!parsed.success) {
+    // Empty fields (e.g. submitted before the page hydrated) are not a failed attempt: nothing to count.
+    const email = String(formData.get("email") ?? "");
+    const missing = !email.trim() || !formData.get("password");
+    return { error: missing ? "missing" : "invalid", email };
+  }
   const { email, password, next } = parsed.data;
 
   try {

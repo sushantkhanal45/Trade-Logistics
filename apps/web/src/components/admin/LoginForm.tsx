@@ -5,6 +5,7 @@ import { login, type LoginState } from "@/actions/admin/auth";
 import { buttonClass, Field, inputClass } from "./form";
 
 const messages: Record<NonNullable<LoginState["error"]>, string> = {
+  missing: "Enter your email and password.",
   invalid: "That email and password don't match an active account.",
   locked: "Too many failed attempts. Wait 15 minutes, then try again.",
   server: "Something went wrong on our side. Please try again.",
