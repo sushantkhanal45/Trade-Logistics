@@ -1,16 +1,14 @@
 "use client";
 
 import { useActionState, useEffect, useId, useRef, useState } from "react";
-import { CircleCheck, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { submitQuote, type QuoteFormState } from "@/actions/quote";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { QuoteProductOption } from "@/lib/quote";
-import {
-  HONEYPOT_FIELD,
-  QUOTE_MAX_ITEMS,
-  quoteSchema,
-  type FieldErrorKey,
-} from "@/lib/validation/quote";
+import { fieldErrors, type FieldErrors } from "@/lib/validation/common";
+import { QUOTE_MAX_ITEMS, quoteSchema } from "@/lib/validation/quote";
+import { Field, FormAlert, Honeypot, SubmitButton } from "@/components/forms/Field";
+import { FormSuccess, SecondaryButton } from "@/components/forms/FormSuccess";
 import { cn } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
 import { useCart } from "@/store/cart";
@@ -53,10 +51,9 @@ function QuoteFormRound({
   onReset,
 }: QuoteFormProps & { onReset: () => void }) {
   const [state, formAction, pending] = useActionState(submitQuote, initialState);
-  const [clientErrors, setClientErrors] = useState<Partial<Record<string, FieldErrorKey>> | null>(null);
+  const [clientErrors, setClientErrors] = useState<FieldErrors | null>(null);
   const nextKey = useRef(1);
   const formRef = useRef<HTMLFormElement>(null);
-  const successRef = useRef<HTMLDivElement>(null);
   const listId = useId();
   const cartItems = useCart((s) => s.items);
 
@@ -86,7 +83,6 @@ function QuoteFormRound({
     if (clientErrors || state.status === "invalid") {
       formRef.current?.querySelector<HTMLElement>("[aria-invalid='true']")?.focus();
     }
-    if (state.status === "success") successRef.current?.focus();
   }, [clientErrors, state]);
   const err = (key: string) => errors[key];
   const errorText = (key: string) => {
@@ -97,37 +93,19 @@ function QuoteFormRound({
   if (state.status === "success") {
     const waHref = whatsappLink(t.whatsappMessage.replace("{ref}", state.refNo));
     return (
-      <div
-        ref={successRef}
-        tabIndex={-1}
-        role="status"
-        className="scroll-mt-24 rounded-lg border border-border bg-card p-6 outline-none md:p-8"
-      >
-        <CircleCheck aria-hidden className="size-8 text-primary" strokeWidth={1.5} />
-        <h2 className="mt-4 text-2xl font-semibold">{t.successTitle}</h2>
-        <p className="mt-3 text-muted-foreground">{t.successText}</p>
-        <p className="mt-1 font-mono text-2xl font-semibold tracking-wide">{state.refNo}</p>
-        <p className="mt-4 text-muted-foreground">{t.successNext}</p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          {waHref && (
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-11 items-center rounded-md bg-primary px-5 font-semibold text-on-primary hover:bg-primary-hover"
-            >
-              {t.successWhatsApp}
-            </a>
-          )}
-          <button
-            type="button"
-            onClick={onReset}
-            className="inline-flex h-11 items-center rounded-md border border-border px-5 font-semibold hover:bg-muted"
+      <FormSuccess title={t.successTitle} refLabel={t.successText} refNo={state.refNo} next={t.successNext}>
+        {waHref && (
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-11 items-center rounded-md bg-primary px-5 font-semibold text-on-primary hover:bg-primary-hover"
           >
-            {t.newRequest}
-          </button>
-        </div>
-      </div>
+            {t.successWhatsApp}
+          </a>
+        )}
+        <SecondaryButton onClick={onReset}>{t.newRequest}</SecondaryButton>
+      </FormSuccess>
     );
   }
 
@@ -170,25 +148,15 @@ function QuoteFormRound({
           return;
         }
         e.preventDefault();
-        const next: Partial<Record<string, FieldErrorKey>> = {};
-        for (const issue of result.error.issues) next[issue.path.join(".")] ??= issue.message as FieldErrorKey;
-        setClientErrors(next);
+        setClientErrors(fieldErrors(result.error.issues));
       }}
       className="space-y-10"
     >
       {(clientErrors || state.status === "invalid" || state.status === "error") && (
-        <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-          {state.status === "error" && !clientErrors ? t.errors.server : t.errors.summary}
-        </p>
+        <FormAlert>{state.status === "error" && !clientErrors ? t.errors.server : t.errors.summary}</FormAlert>
       )}
 
-      {/* Honeypot: off-screen and skipped by keyboard and screen readers. */}
-      <div aria-hidden className="absolute -left-[9999px] h-0 overflow-hidden">
-        <label>
-          Website
-          <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" />
-        </label>
-      </div>
+      <Honeypot />
 
       <fieldset className="space-y-4">
         <legend className="text-lg font-semibold">{t.itemsSection}</legend>
@@ -305,71 +273,7 @@ function QuoteFormRound({
         </Field>
       </fieldset>
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="h-12 w-full rounded-md bg-primary px-8 font-semibold text-on-primary transition-colors duration-200 hover:bg-primary-hover disabled:opacity-60 sm:w-auto"
-      >
-        {pending ? t.submitting : t.submit}
-      </button>
+      <SubmitButton pending={pending} label={t.submit} pendingLabel={t.submitting} />
     </form>
-  );
-}
-
-type FieldProps = {
-  id: string;
-  name?: string;
-  className: string;
-  "aria-invalid": boolean;
-  "aria-describedby"?: string;
-};
-
-/** Label, control, hint and error wired together for screen readers. */
-function Field({
-  label,
-  name,
-  hint,
-  error,
-  optional,
-  className,
-  children,
-}: {
-  label: string;
-  name?: string;
-  hint?: string;
-  error?: string;
-  optional?: string;
-  className?: string;
-  children: (props: FieldProps) => React.ReactNode;
-}) {
-  const id = useId();
-  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
-  return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-        {optional && <span className="ml-1 font-normal text-muted-foreground">({optional})</span>}
-      </label>
-      {children({
-        id,
-        name,
-        "aria-invalid": Boolean(error),
-        "aria-describedby": describedBy,
-        className: cn(
-          "h-11 w-full rounded-md border bg-card px-3 outline-none transition-colors focus:border-primary",
-          error ? "border-destructive" : "border-border",
-        ),
-      })}
-      {hint && (
-        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={`${id}-error`} className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-    </div>
   );
 }

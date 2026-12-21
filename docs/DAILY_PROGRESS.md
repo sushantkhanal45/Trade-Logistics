@@ -68,6 +68,16 @@ Work performed each day. Newest day first.
 - Tested in a browser against a local test database: empty submit, invalid mobile, cart prefill (2 catalog items + 1 typed item), saved record checked in the database (`RFQ-2026-12-00001`, mobile normalised, email lowercased), Nepali page at mobile width (`RFQ-2026-12-00002`), reset. No console errors.
 - Not yet: copy to the Google Sheet monthly tab, and the admin list of quote requests.
 
+### Code: Contact page (FR-06)
+- `/en/contact` and `/ne/contact` replace the placeholder.
+- Contact form: name, mobile, optional email, message. Same checks and spam protection as the quote form. Saved as a CONTACT inquiry with reference `INQ-YYYY-MM-NNNNN`.
+- "Reach us" panel: registered address; phone/WhatsApp number (shown as "+977 98XXXXXXXX") with Call and WhatsApp buttons; email. The number and email come from settings and stay hidden until the client supplies them.
+- Short link to Request a Quote for buyers with a list of goods.
+- Google Map below the form, loaded only when scrolled into view, plus an "Open in Google Maps" link. It points at Yasodhara Rural Municipality, Kapilvastu, until the client gives the exact coordinates (one setting in `src/config/site.ts`).
+- The WhatsApp button uses dark text: white text on WhatsApp green is too faint to read easily.
+- Shared form parts (field with label/hint/error, spam trap, error banner, submit button, success panel) moved to `src/components/forms/` and reused by the quote form.
+- Tested in a browser against a local test database: empty submit (errors and focus), wrong email, saved record checked in the database (`INQ-2026-12-00001`, mobile normalised), Nepali at mobile width (`INQ-2026-12-00002`), reset, map loads, and with no number or email set the call, email and WhatsApp links are hidden.
+
 ### Checks run
 - `npm run typecheck` passes.
 - `npm run lint` passes.
@@ -84,10 +94,12 @@ Work performed each day. Newest day first.
 ### Still open
 - MongoDB Atlas connection string (`MONGODB_URI` in `apps/web/.env.local`).
 - Business phone/WhatsApp number (needed before launch).
+- Business email, office hours and exact map location for the contact page.
 - Hosting (Vercel suggested).
 - Product list, prices, photos, logo.
 
 ### Next
 - Connect MongoDB Atlas, seed demo data, re-test on the real cluster.
 - Admin login and product / estimated-price management (including the quote request list).
-- Google Sheets: monthly tabs for quotes and orders.
+- Google Sheets: monthly tabs for quotes, inquiries and orders.
+- Re-run the production build once the admin pages build (currently blocked by an admin product page).

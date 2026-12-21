@@ -1,5 +1,19 @@
 import { z } from "zod";
 
+/** Error messages are keys, translated by the form's dictionary. */
+export type FieldErrorKey = "required" | "tooLong" | "mobile" | "email" | "quantity" | "items";
+export type FieldErrors = Partial<Record<string, FieldErrorKey>>;
+
+/** Honeypot field name: hidden from people, filled by bots. */
+export const HONEYPOT_FIELD = "company_website";
+
+/** First error per field path, e.g. { mobile: "mobile", "items.0.quantity": "quantity" }. */
+export function fieldErrors(issues: readonly z.core.$ZodIssue[]): FieldErrors {
+  const errors: FieldErrors = {};
+  for (const issue of issues) errors[issue.path.join(".")] ??= issue.message as FieldErrorKey;
+  return errors;
+}
+
 /**
  * Nepal mobile numbers: 10 digits starting 96/97/98, optionally prefixed with +977 or 977.
  * Normalised to the bare 10-digit form so lookups (e.g. order status) match.
@@ -13,7 +27,7 @@ export const nepalMobile = z
 export const optionalEmail = z
   .string()
   .trim()
-  .max(120)
+  .max(120, "tooLong")
   .transform((v) => v.toLowerCase())
   .pipe(z.union([z.literal(""), z.email("email")]))
   .transform((v) => v || undefined);

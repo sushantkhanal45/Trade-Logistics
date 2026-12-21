@@ -10,7 +10,15 @@ export const site = {
     ne: "पवन इन्टरनेशनल ट्रेड एण्ड लजिस्टिक्स",
   },
   shortName: "Pawan Trade",
+  /** One number for both WhatsApp and tap-to-call (PRD FR-06). */
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "",
+  /** Business email; hidden on the site until set (PRD: TBD). */
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "",
+  /**
+   * What the contact-page map points at. The exact pin is TBD in the PRD:
+   * replace with "lat,lng" coordinates once the client confirms it.
+   */
+  mapQuery: "Yasodhara Rural Municipality, Kapilvastu, Nepal",
   /** Publishing PAN / registration numbers is still TBD in the PRD. */
   showRegistrationNumbers: false,
   pan: "625403396",
