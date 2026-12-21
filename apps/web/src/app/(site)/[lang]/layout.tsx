@@ -1,0 +1,45 @@
+import type { Metadata } from "next";
+import "../../globals.css";
+import { mukta } from "../../fonts";
+import { locales } from "@/i18n/config";
+import { getDictionary, getLocale } from "@/i18n/dictionaries";
+import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
+import { WhatsAppFab } from "@/components/layout/WhatsAppFab";
+
+export async function generateStaticParams() {
+  return locales.map((l) => ({ lang: l }));
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const dict = await getDictionary();
+  return {
+    title: { default: dict.meta.title, template: `%s | ${dict.meta.title}` },
+    description: dict.meta.description,
+    alternates: { languages: { en: "/en", ne: "/ne" } },
+  };
+}
+
+export default async function SiteLayout({ children }: LayoutProps<"/[lang]">) {
+  const locale = await getLocale();
+  const dict = await getDictionary();
+
+  return (
+    <html lang={locale} className={`${mukta.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-2"
+        >
+          Skip to content
+        </a>
+        <Header locale={locale} dict={dict} />
+        <main id="main" className="flex-1">
+          {children}
+        </main>
+        <Footer locale={locale} dict={dict} />
+        <WhatsAppFab locale={locale} label={dict.whatsapp.label} greeting={dict.whatsapp.greeting} />
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,20 @@
+{
+  "name": "pawan-trade-logistics",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @pitl/web",
+    "build": "npm run build -w @pitl/web",
+    "start": "npm run start -w @pitl/web",
+    "lint": "npm run lint -w @pitl/web",
+    "typecheck": "npm run typecheck -w @pitl/web"
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true
+  }
+}

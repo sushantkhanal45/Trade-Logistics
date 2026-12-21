@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+/* Design tokens: see docs/design-system/MASTER.md */
+@theme {
+  --color-primary: #047857;
+  --color-primary-hover: #065f46;
+  --color-on-primary: #ffffff;
+  --color-accent: #ea580c;
+  --color-accent-hover: #c2410c;
+  --color-on-accent: #ffffff;
+  --color-background: #fafaf9;
+  --color-card: #ffffff;
+  --color-foreground: #0f172a;
+  --color-muted: #f5f5f4;
+  --color-muted-foreground: #475569;
+  --color-border: #e7e5e4;
+  --color-ring: #047857;
+  --color-destructive: #dc2626;
+  --color-whatsapp: #25d366;
+
+  --font-sans: var(--font-mukta), system-ui, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
+  a,
+  button {
+    cursor: pointer;
+  }
+}
+
+/* Subtle entrance motion; disabled for reduced-motion users. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise-in 350ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise {
+    animation: none;
+  }
+  * {
+    transition-duration: 0ms !important;
+  }
+}

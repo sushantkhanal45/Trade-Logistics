@@ -1,0 +1,56 @@
+{
+  "meta": {
+    "title": "Pawan International Trade and Logistics",
+    "description": "Wholesale and retail supply, import and export from Kapilvastu, Nepal. Browse products, order online and pay by QR."
+  },
+  "nav": {
+    "products": "Products",
+    "importExport": "Import & Export",
+    "quote": "Request a Quote",
+    "contact": "Contact",
+    "cart": "Cart",
+    "menu": "Menu",
+    "switchLanguage": "Switch language"
+  },
+  "home": {
+    "eyebrow": "Kapilvastu, Nepal",
+    "heroTitle": "Wholesale and retail supply, delivered with care",
+    "heroText": "Groceries, construction materials, electrical goods, textiles and more. Order online, pay by QR, and confirm on WhatsApp.",
+    "browse": "Browse products",
+    "requestQuote": "Request a quote",
+    "categoriesTitle": "Shop by category",
+    "howTitle": "How ordering works",
+    "steps": [
+      { "title": "Add to cart", "text": "Pick products and quantities. No account needed." },
+      { "title": "Pay by QR", "text": "Scan the business QR code with your bank or wallet app." },
+      { "title": "Confirm on WhatsApp", "text": "Send your order summary to us in one tap." }
+    ],
+    "trustTitle": "Registered business",
+    "trustText": "Private firm registered with the Office of Commerce, Supplies and Consumer Protection, Bhairahawa, with PAN registration at the Inland Revenue Office, Krishnanagar.",
+    "quoteTitle": "Buying in bulk?",
+    "quoteText": "Tell us what you need and where to deliver. We will reply with a quote."
+  },
+  "footer": {
+    "address": "Yasodhara Rural Municipality-5, Kapilvastu, Nepal",
+    "rights": "All rights reserved.",
+    "privacy": "Privacy",
+    "terms": "Terms"
+  },
+  "whatsapp": {
+    "label": "Chat with us on WhatsApp",
+    "greeting": "Hello, I would like to ask about your products."
+  },
+  "categories": {
+    "grocery": "Grocery & Grains",
+    "fruits-vegetables": "Fruits & Vegetables",
+    "construction": "Construction Materials",
+    "electrical": "Electrical & Electronics",
+    "textiles": "Textiles, Garments & Footwear",
+    "stationery": "Stationery & Books",
+    "machinery": "Machinery, Tools & Parts",
+    "fuel-coal": "Coal & Household Fuel"
+  },
+  "common": {
+    "comingSoon": "This page is coming soon."
+  }
+}
