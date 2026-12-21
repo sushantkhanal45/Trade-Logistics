@@ -39,6 +39,8 @@ export const productSchema = z.object({
   ),
   inStock: checkbox,
   cartBlocked: checkbox,
+  /** FR-19: may be ordered from outside Nepal. */
+  availableForExport: checkbox,
   status: z.enum(PRODUCT_STATUSES, "Choose a status."),
   sortOrder: z.coerce.number().int("Whole numbers only.").min(0).max(100_000).catch(0),
 });

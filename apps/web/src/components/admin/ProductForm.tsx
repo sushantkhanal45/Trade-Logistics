@@ -32,6 +32,7 @@ const fieldLabels: Record<ProductField, string> = {
   minOrderQty: "Minimum order quantity",
   inStock: "In stock",
   cartBlocked: "Quote only",
+  availableForExport: "Available for export",
   status: "Status",
   sortOrder: "Sort order",
 };
@@ -197,6 +198,7 @@ export function ProductForm({ action, categories, product, canEditPrices, public
         <div className="mt-5 flex flex-col gap-3">
           <Checkbox name="inStock" defaultChecked={product?.inStock ?? true} label="In stock" hint="Out-of-stock products stay visible but can't be ordered." />
           <Checkbox name="cartBlocked" defaultChecked={product?.cartBlocked ?? false} label="Quote only" hint="Hide “Add to cart” for this product; buyers can still request a quote." />
+          <Checkbox name="availableForExport" defaultChecked={product?.availableForExport ?? false} label="Available for export" hint="Buyers outside Nepal can order it. Leave off unless export of this product is allowed." />
         </div>
       </Section>
 

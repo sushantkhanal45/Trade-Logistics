@@ -38,6 +38,7 @@ export type ProductEditData = {
   minOrderQty: number | null;
   inStock: boolean;
   cartBlocked: boolean;
+  availableForExport: boolean;
   status: (typeof PRODUCT_STATUSES)[number];
   sortOrder: number;
   /** Public path when the product and its category are published, else null. */
@@ -137,6 +138,7 @@ export async function getProductForEdit(id: string): Promise<ProductEditData | n
     minOrderQty: p.minOrderQty ?? null,
     inStock: p.inStock,
     cartBlocked: p.cartBlocked,
+    availableForExport: p.availableForExport,
     status: p.status,
     sortOrder: p.sortOrder,
     publicPath:

@@ -30,6 +30,7 @@ function toDocument(data: ProductInput) {
     minOrderQty: data.minOrderQty,
     inStock: data.inStock,
     cartBlocked: data.cartBlocked,
+    availableForExport: data.availableForExport,
     status: data.status,
     sortOrder: data.sortOrder,
   };
