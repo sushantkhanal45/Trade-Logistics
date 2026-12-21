@@ -92,13 +92,44 @@ Work performed each day. Newest day first.
 - Tested in a browser against a local test database: all pages in English and Nepali, empty trade form (errors and focus), Indian number without `+` rejected, saved records checked (`INQ-2026-12-00003` with company name and route, `INQ-2026-12-00004` with `+91` number), footer links to the legal pages. No console errors.
 - Fixed while testing: the About text gave the Private Firm Registration Act year as AD; it is 2014 BS.
 
+### PRD update (v0.7): international orders
+- Buyers outside Nepal can now order (client decision): India first, every country selectable.
+- New FR-19 International orders: the order is placed at estimated prices and stays "Awaiting confirmation" until the business confirms freight, export documents and the final total; payment is then requested with the same business QR. Each product has an "available for export" flag.
+- FR-13 takes an international phone number and the country; FR-17 sheet gets a Country column; 3 new risks (QR acceptance abroad, export documents, exchange rate) and open questions 32–35 (EXIM code, bank QR abroad/UPI, VAT on exports, INR rate).
+
+### Code: Checkout with international orders (FR-13, FR-14, FR-15, FR-19)
+- **Checkout page** (`/checkout`, from the cart): country first (Nepal, India, then every country in the buyer's language), then contact, delivery or pickup, address, notes and two required checkboxes (WhatsApp contact, prices are estimates).
+  - Nepal: 10-digit mobile, delivery or pickup, address as one line (municipality, ward, tole, district).
+  - Abroad: phone with `+` and country code, delivery only, street, city, state and postal code; email recommended for the freight quote.
+  - Order summary beside the form: live prices, subtotal, "delivery confirmed with you" (Nepal) or "freight quoted after you order" (abroad); approximate rupees for India (fixed rate of 1 INR = 1.6 NPR, set in one place).
+  - Products not marked for export are struck through with a reason when a foreign country is chosen; the order can't be placed until they are removed or the country is changed.
+  - Every error shows at once, next to its field, and focus moves to the first one.
+- **Server checks when placing the order:** prices, availability, minimum quantity and the export flag are read again from the database; if a price changed since the page loaded, the buyer is told, the new total is shown and nothing they typed is lost. Spam field and a limit of 5 orders per phone per 15 minutes.
+- **Order record:** number `PITL-YYYY-MM-NNNNN`, items with prices frozen at order time, country and address fields, payment by QR. Nepal orders start "Waiting for payment" with a 24-hour window; foreign orders start "Awaiting confirmation" with nothing to pay yet.
+- **Private order page** (`/order/<number>?t=<key>`): no login, so each order gets a secret link (only a hash of the key is stored). Wrong or missing key shows "not found". Not indexed by search engines and the link is not sent to other sites.
+  - Shows status, items, totals, delivery details and a "Send order on WhatsApp" button with the order pre-written.
+  - Nepal, waiting for payment: the business QR with bank and account name (once the owner uploads it; until then "we will send the QR on WhatsApp"), amount, "write the order number in the remarks", the account name to expect, and the payment window. Then a transaction ID box; sending it moves the order to "Payment submitted" for the admin to verify.
+  - Abroad: "We are checking your order" with what happens next; no QR yet.
+- Products got an "available for export" setting (off by default). The admin product form has an "Available for export" checkbox ("Buyers outside Nepal can order it."); saving it refreshes the public catalog. Tested: ticking and unticking save correctly and survive a reload.
+- Nepali amounts now use Devanagari digits in the browser as well: Chrome printed Latin digits for Nepali while the server printed Devanagari.
+- Tested in a browser against the local test database: empty form errors; Nepal delivery order with transaction ID (`PITL-2026-12-00001`); India order with a non-export product blocked, then removed (`…-00002`, awaiting confirmation, INR shown); Nepali on a phone screen with a price changed during checkout (`…-00003`, no horizontal scroll); Nepal pickup with the WhatsApp message checked (`…-00004`); wrong and missing link keys. No console errors.
+- Fixed while testing: the phone and address errors only appeared after the other fields were fixed; the remove button was read out as "Edit cart"; an extra server request after the order was placed; quantities in the WhatsApp message.
+
 ### Code: Admin login and products (FR-09)
 - Admin login: email and password, scrypt hashes (Node crypto, no extra dependency), server-side sessions in MongoDB (only a SHA-256 of the token stored; 12-hour expiry; sign-out deletes it), httpOnly cookie limited to `/admin`, lockout after 5 failures in 15 minutes, same response time for unknown emails, `?next=` limited to `/admin` paths. `proxy.ts` only redirects early; every admin page and action checks the session again on the server.
 - Roles: OWNER can do everything; STAFF can edit products but change prices only with the "can edit prices" permission. Enforced on the server (tested by tampering with the read-only price field in the browser).
 - Products: dashboard counts that link to filtered lists; product list with search, category, status, no-price and out-of-stock filters and 50 per page; create/edit form with an error summary that takes focus; price history. Each price change is saved together with its history record in one transaction, and saving refreshes the public catalog.
 - `npm run admin:create -w @pitl/web -- --email … --name … --role OWNER` creates the first owner or resets a password (and signs out that user's sessions).
 - Fixed during browser testing: raw validation message on an empty category; dropdowns looked read-only; table overflow at laptop width; duplicate field ids during page transitions; database library pulled into the browser bundle; tall admin header on phones.
-- Not yet: product photos (needs a storage choice), staff management screen, quote request and inquiry lists in the admin.
+- Not yet: product photos (needs a storage choice), staff management screen, inquiry list in the admin.
+
+### Code: Category pages and admin quote requests
+- Category pages are paginated: 24 products per page with `?page=N`; an invalid page number shows page 1, a page past the end returns 404; previous/next links for search engines; "Page X of Y" on phones and "Showing 25–48 of 74" (Nepali digits in Nepali) on larger screens. Database index added for the listing order.
+- Admin "Quote requests" screen (`/admin/quotes`): New / In progress / Handled / All tabs with live counts (New by default); search by reference, name, business or mobile (the mobile matches however it is typed, e.g. "+977 981-…"); 50 per page; the dashboard tile links here.
+  - Detail page: customer details with Call / WhatsApp / Email buttons, the requested items linked to their catalogue products, and the message.
+  - Status change with an optional team note, recorded in the audit log, which doubles as the activity history. If a colleague changed the status meanwhile, the save is refused and the latest status is shown instead of overwriting it.
+  - Indexes on quote requests by status and date.
+- Fixed: the admin session check now runs on every request (it could be frozen into a prerender), and admin pages got a loading screen so navigation works in production.
 
 ### Checks run
 - `npm run typecheck` passes.
@@ -106,6 +137,7 @@ Work performed each day. Newest day first.
 - `npm run build` passes; all pages pre-rendered for `en` and `ne`.
 - `npm run build` passes after the MongoDB switch, the quote page (`/quote` partially prerendered), the admin pages, and the new content pages (all fully static).
 - Removing Prisma also cleared the 3 `npm audit` warnings.
+- `npm run build` passes with checkout (static) and the order page (static shell, order details loaded per request).
 - Dev server: `/` redirects to `/en` or `/ne` by browser language; all pages return 200; unknown pages return 404; Nepali text renders; desktop and mobile screenshots checked.
 
 ### Issues found
@@ -119,11 +151,14 @@ Work performed each day. Newest day first.
 - Business email, office hours and exact map location for the contact page.
 - Whether the PAN may be published (About page and footer).
 - Delivery areas, charges and pickup address; sale, cancellation and refund terms.
+- Payment QR image and bank/account details; whether the QR can be paid from India (UPI) or abroad.
+- EXIM code, VAT treatment of exports, and the INR rate to show; which products are available for export.
 - Hosting (Vercel suggested).
 - Product list, prices, photos, logo.
 
 ### Next
 - Connect MongoDB Atlas, seed demo data, re-test on the real cluster.
-- Checkout and QR payment (FR-13, FR-14), order confirmation with WhatsApp message.
-- Admin: quote request and inquiry lists, product photos, staff management.
+- Admin orders: list, payment verification, confirming freight and total for foreign orders (FR-16, FR-19); QR upload setting.
+- Invoice after payment (FR-18).
+- Admin: inquiry list, product photos, staff management.
 - Google Sheets: monthly tabs for quotes, inquiries and orders; email alerts to the owner.

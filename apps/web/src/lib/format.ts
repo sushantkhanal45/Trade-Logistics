@@ -1,9 +1,20 @@
 import type { Locale } from "@/i18n/config";
 
+const DEVANAGARI_DIGITS = "०१२३४५६७८९";
+
+/**
+ * Numbers for the site locale. Nepali is formatted as en-IN (same lakh grouping: 1,23,456)
+ * and the digits swapped for Devanagari by hand. Intl's ne-NP can't be trusted here:
+ * Node gives Devanagari digits, Chrome gives Latin ones, so server and browser would disagree.
+ */
+function localise(formatted: string, locale: Locale): string {
+  return locale === "ne" ? formatted.replace(/\d/g, (d) => DEVANAGARI_DIGITS[Number(d)]) : formatted;
+}
+
 /** NPR amounts: "NPR 3,200" in English, "रु. ३,२००" in Nepali (Intl's "नेरू" is not what people write). */
 export function formatNpr(amount: number, locale: Locale): string {
   if (locale === "ne") {
-    return `रु. ${new Intl.NumberFormat("ne-NP", { maximumFractionDigits: 0 }).format(amount)}`;
+    return `रु. ${localise(new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(amount), locale)}`;
   }
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -13,5 +24,19 @@ export function formatNpr(amount: number, locale: Locale): string {
 }
 
 export function formatNumber(value: number, locale: Locale): string {
-  return new Intl.NumberFormat(locale === "ne" ? "ne-NP" : "en-IN").format(value);
+  return localise(new Intl.NumberFormat("en-IN").format(value), locale);
+}
+
+/**
+ * Approximate Indian rupees for Indian buyers (FR-19). The NPR–INR rate is pegged;
+ * the rate lives in site config so the client can confirm or change it.
+ */
+export function formatInrApprox(nprAmount: number, inrRate: number, locale: Locale): string {
+  const inr = Math.round(nprAmount / inrRate);
+  const formatted = new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(inr);
+  return localise(formatted, locale);
 }

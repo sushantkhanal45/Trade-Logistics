@@ -20,6 +20,8 @@ export type ProductSummary = {
   inStock: boolean;
   /** PRD FR-12: only priced, in-stock, non-blocked products can go in the cart. */
   cartAllowed: boolean;
+  /** FR-19: can be ordered from outside Nepal (still needs cartAllowed). */
+  exportAllowed: boolean;
   imageUrl: string | null;
 };
 
@@ -55,12 +57,13 @@ type ProductRow = {
   minOrderQty?: number | null;
   inStock: boolean;
   cartBlocked: boolean;
+  availableForExport?: boolean;
   images: { url: string; sortOrder: number }[];
 };
 
 const categoryFields = "slug nameEn nameNe cartBlocked";
 const productFields =
-  "slug categoryId nameEn nameNe unit estimatedPricePaisa minOrderQty inStock cartBlocked images";
+  "slug categoryId nameEn nameNe unit estimatedPricePaisa minOrderQty inStock cartBlocked availableForExport images";
 
 const localName = (locale: Locale, en: string, ne?: string | null) => (locale === "ne" && ne) || en;
 
@@ -77,6 +80,7 @@ function toSummary(p: ProductRow, c: CategoryRow, locale: Locale): ProductSummar
     minQty: p.minOrderQty ?? null,
     inStock: p.inStock,
     cartAllowed: price !== null && p.inStock && !p.cartBlocked && !c.cartBlocked,
+    exportAllowed: Boolean(p.availableForExport),
     imageUrl: firstImage?.url ?? null,
   };
 }

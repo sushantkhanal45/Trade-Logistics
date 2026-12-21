@@ -1,0 +1,46 @@
+"use server";
+
+import { z } from "zod";
+import { connectDb } from "@/lib/db";
+import { hashToken } from "@/lib/order";
+import { requiredText } from "@/lib/validation/common";
+import { OrderModel } from "@/models";
+
+export type PaymentRefState =
+  | { status: "idle" }
+  | { status: "invalid" }
+  | { status: "notPayable" }
+  | { status: "error" }
+  | { status: "success" };
+
+const input = z.object({
+  orderNo: z.string().regex(/^PITL-\d{4}-\d{2}-\d{5}$/),
+  token: z.string().min(20).max(64),
+  transactionId: requiredText(60),
+});
+
+/**
+ * FR-14: after paying by QR the buyer gives the transaction ID. This only records it;
+ * the order is "Payment submitted" until the admin sees the money in the account.
+ */
+export async function submitPaymentReference(_prev: PaymentRefState, formData: FormData): Promise<PaymentRefState> {
+  const parsed = input.safeParse({
+    orderNo: formData.get("orderNo") ?? "",
+    token: formData.get("token") ?? "",
+    transactionId: formData.get("transactionId") ?? "",
+  });
+  if (!parsed.success) return { status: "invalid" };
+  const { orderNo, token, transactionId } = parsed.data;
+
+  try {
+    await connectDb();
+    const updated = await OrderModel.findOneAndUpdate(
+      { orderNo, accessTokenHash: hashToken(token), status: "PENDING_PAYMENT" },
+      { $set: { transactionId, status: "PAYMENT_SUBMITTED" } },
+    );
+    return updated ? { status: "success" } : { status: "notPayable" };
+  } catch (err) {
+    console.error("submitPaymentReference failed", err);
+    return { status: "error" };
+  }
+}

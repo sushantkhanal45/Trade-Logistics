@@ -4,6 +4,8 @@ import { Schema, model, models, type InferSchemaType, type Model } from "mongoos
 const { ObjectId } = Schema.Types;
 
 export const ORDER_STATUSES = [
+  /** International orders (FR-19): freight, export papers and total are confirmed before payment. */
+  "AWAITING_CONFIRMATION",
   "PENDING_PAYMENT",
   "PLACED",
   "PAYMENT_SUBMITTED",
@@ -35,10 +37,16 @@ const orderSchema = new Schema(
     status: { type: String, enum: ORDER_STATUSES, required: true },
     locale: { type: String, default: "en" },
     customerName: { type: String, required: true },
+    /** Nepal: 10-digit mobile. Elsewhere: E.164, e.g. +919876543210. */
     mobile: { type: String, required: true, index: true },
     email: String,
+    /** ISO 3166-1 alpha-2 of the delivery country (FR-19). */
+    country: { type: String, required: true, default: "NP" },
     fulfilment: { type: String, enum: FULFILMENTS, required: true },
     address: String,
+    city: String,
+    region: String,
+    postalCode: String,
     preferredDate: Date,
     notes: String,
     paymentMethod: { type: String, enum: PAYMENT_METHODS, required: true },
@@ -58,10 +66,13 @@ const orderSchema = new Schema(
     manualBillNo: String,
     expiresAt: Date,
     sheetSyncedAt: Date,
+    /** SHA-256 of the token in the buyer's private order link (no login). */
+    accessTokenHash: { type: String, required: true, unique: true },
   },
   { timestamps: true },
 );
 orderSchema.index({ status: 1, createdAt: -1 });
+orderSchema.index({ country: 1, status: 1, createdAt: -1 });
 
 export const INVOICE_STATUSES = ["ISSUED", "CANCELLED"] as const;
 

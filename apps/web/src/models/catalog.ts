@@ -42,6 +42,8 @@ const productSchema = new Schema(
     estimatedPricePaisa: { type: Number, default: null },
     inStock: { type: Boolean, default: true },
     cartBlocked: { type: Boolean, default: false },
+    /** FR-19: may be ordered from outside Nepal. Off until the admin confirms export is allowed. */
+    availableForExport: { type: Boolean, default: false },
     status: { type: String, enum: PRODUCT_STATUSES, default: "DRAFT" },
     sortOrder: { type: Number, default: 0 },
     images: { type: [productImageSchema], default: [] },

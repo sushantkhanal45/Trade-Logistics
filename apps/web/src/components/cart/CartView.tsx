@@ -20,7 +20,6 @@ type Labels = {
   deliveryNote: string;
   estimateNote: string;
   checkout: string;
-  checkoutSoon: string;
   unavailable: string;
   loading: string;
   quoteInstead: string;
@@ -142,17 +141,14 @@ export function CartView({ locale, labels: t }: { locale: Locale; labels: Labels
         </div>
         <p className="mt-3 text-sm text-muted-foreground">{t.deliveryNote}</p>
         <p className="mt-1 text-sm text-muted-foreground">{t.estimateNote}</p>
-        <button
-          type="button"
-          disabled
-          aria-describedby="checkout-soon"
-          className="mt-6 h-12 w-full rounded-md bg-accent font-semibold text-on-accent opacity-60"
-        >
-          {t.checkout}
-        </button>
-        <p id="checkout-soon" className="mt-2 text-center text-xs text-muted-foreground">
-          {t.checkoutSoon}
-        </p>
+        {subtotal > 0 && (
+          <Link
+            href={`/${locale}/checkout`}
+            className="mt-6 flex h-12 w-full items-center justify-center rounded-md bg-accent font-semibold text-on-accent transition-colors duration-200 hover:bg-accent-hover"
+          >
+            {t.checkout}
+          </Link>
+        )}
         <Link
           href={`/${locale}/quote?from=cart`}
           className="mt-4 block text-center text-sm font-medium text-primary hover:underline"
