@@ -3,9 +3,11 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { categorySlugs } from "@/config/site";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
-import { getCategoryProducts } from "@/lib/catalog";
+import { CATEGORY_PAGE_SIZE, getCategoryProducts } from "@/lib/catalog";
+import { formatNumber } from "@/lib/format";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
+import { Pagination } from "@/components/product/Pagination";
 
 export async function generateStaticParams() {
   return categorySlugs.map((category) => ({ category }));
@@ -19,12 +21,17 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/products/[
 
 type Props = PageProps<"/[lang]/products/[category]">;
 
-export default function CategoryPage({ params }: Props) {
+export default function CategoryPage({ params, searchParams }: Props) {
   return (
     <Suspense fallback={<CategorySkeleton />}>
-      <CategoryContent params={params} />
+      <CategoryContent params={params} searchParams={searchParams} />
     </Suspense>
   );
+}
+
+/** "?page=3" -> 3. Anything that isn't a plain positive whole number means page 1. */
+function parsePage(value: string | string[] | undefined): number {
+  return typeof value === "string" && /^[1-9]\d{0,5}$/.test(value) ? Number(value) : 1;
 }
 
 function CategorySkeleton() {
@@ -41,12 +48,21 @@ function CategorySkeleton() {
   );
 }
 
-async function CategoryContent({ params }: { params: Props["params"] }) {
+async function CategoryContent({ params, searchParams }: Pick<Props, "params" | "searchParams">) {
   const { category } = await params;
+  const page = parsePage((await searchParams).page);
   const locale = await getLocale();
   const dict = await getDictionary();
-  const data = await getCategoryProducts(category, locale);
+  const data = await getCategoryProducts(category, locale, page);
   if (!data) notFound();
+  // A page past the end (e.g. after products were removed) is a real 404, not an empty grid.
+  if (page > data.pageCount) notFound();
+
+  const t = dict.products;
+  const pageHref = (n: number) => `/${locale}/products/${category}${n > 1 ? `?page=${n}` : ""}`;
+  const from = (page - 1) * CATEGORY_PAGE_SIZE + 1;
+  const to = from + data.products.length - 1;
+  const num = (v: number) => formatNumber(v, locale);
 
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16">
@@ -68,6 +84,14 @@ async function CategoryContent({ params }: { params: Props["params"] }) {
         </p>
       ) : (
         <div className="mt-8">
+          {data.pageCount > 1 && (
+            <p className="mb-4 text-sm text-muted-foreground">
+              {t.showingRange
+                .replace("{from}", num(from))
+                .replace("{to}", num(to))
+                .replace("{total}", num(data.total))}
+            </p>
+          )}
           <ProductGrid>
             {data.products.map((p) => (
               <li key={p.id}>
@@ -75,6 +99,9 @@ async function CategoryContent({ params }: { params: Props["params"] }) {
               </li>
             ))}
           </ProductGrid>
+          <div className="mt-10">
+            <Pagination page={page} pageCount={data.pageCount} href={pageHref} locale={locale} labels={t} />
+          </div>
         </div>
       )}
     </div>

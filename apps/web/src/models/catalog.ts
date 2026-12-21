@@ -48,7 +48,8 @@ const productSchema = new Schema(
   },
   { timestamps: true },
 );
-productSchema.index({ categoryId: 1, status: 1 });
+// Category pages: filter by category + status, read in display order (also serves plain category lookups).
+productSchema.index({ categoryId: 1, status: 1, sortOrder: 1, _id: 1 });
 productSchema.index({ updatedAt: -1, _id: -1 }); // admin list order
 
 /** Every estimated-price change, with who made it (FR-09). */

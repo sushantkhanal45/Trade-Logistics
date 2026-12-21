@@ -115,10 +115,27 @@ export async function getCategories(locale: Locale): Promise<CategorySummary[]> 
   }));
 }
 
+/** 24 fills the grid evenly at 2, 3 and 4 columns. */
+export const CATEGORY_PAGE_SIZE = 24;
+
+export type CategoryPage = {
+  name: string;
+  products: ProductSummary[];
+  total: number;
+  page: number;
+  pageCount: number;
+};
+
+/**
+ * One page of a category. Each (category, locale, page) is cached separately.
+ * A page past the end returns an empty list with the real pageCount, so the
+ * caller can 404 it.
+ */
 export async function getCategoryProducts(
   categorySlug: string,
   locale: Locale,
-): Promise<{ name: string; products: ProductSummary[] } | null> {
+  page = 1,
+): Promise<CategoryPage | null> {
   "use cache";
   cacheLife("hours");
   cacheTag(CATALOG_TAG);
@@ -128,13 +145,25 @@ export async function getCategoryProducts(
     .select(categoryFields)
     .lean<CategoryRow>();
   if (!category) return null;
-  const products = await ProductModel.find({ categoryId: category._id, status: "PUBLISHED" })
-    .sort({ sortOrder: 1 })
-    .select(productFields)
-    .lean<ProductRow[]>();
+
+  const filter = { categoryId: category._id, status: "PUBLISHED" as const };
+  const [total, products] = await Promise.all([
+    ProductModel.countDocuments(filter),
+    ProductModel.find(filter)
+      // _id breaks ties so equal sortOrders never repeat or skip across pages.
+      .sort({ sortOrder: 1, _id: 1 })
+      .skip((page - 1) * CATEGORY_PAGE_SIZE)
+      .limit(CATEGORY_PAGE_SIZE)
+      .select(productFields)
+      .lean<ProductRow[]>(),
+  ]);
+
   return {
     name: localName(locale, category.nameEn, category.nameNe),
     products: products.map((p) => toSummary(p, category, locale)),
+    total,
+    page,
+    pageCount: Math.max(1, Math.ceil(total / CATEGORY_PAGE_SIZE)),
   };
 }
 
