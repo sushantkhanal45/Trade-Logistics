@@ -1,6 +1,9 @@
 // Catalog (FR-01, FR-09, FR-12). Requirement IDs refer to the PRD.
 // Money is stored in whole paisa (NPR × 100) so sums stay exact.
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+import { PRODUCT_STATUSES } from "./enums";
+
+export { PRODUCT_STATUSES };
 
 const { ObjectId } = Schema.Types;
 
@@ -17,8 +20,6 @@ const categorySchema = new Schema(
   },
   { timestamps: true },
 );
-
-export const PRODUCT_STATUSES = ["DRAFT", "PUBLISHED"] as const;
 
 const productImageSchema = new Schema({
   url: { type: String, required: true },
@@ -48,6 +49,7 @@ const productSchema = new Schema(
   { timestamps: true },
 );
 productSchema.index({ categoryId: 1, status: 1 });
+productSchema.index({ updatedAt: -1, _id: -1 }); // admin list order
 
 /** Every estimated-price change, with who made it (FR-09). */
 const priceChangeSchema = new Schema({

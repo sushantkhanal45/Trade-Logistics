@@ -3,9 +3,6 @@ import { nepalMobile, optionalEmail, optionalText, requiredText } from "./common
 
 export const QUOTE_MAX_ITEMS = 20;
 
-/** Honeypot field name: hidden from people, filled by bots. */
-export const HONEYPOT_FIELD = "company_website";
-
 export const quoteItemSchema = z.object({
   /** Set when the buyer picked a catalog product; the server re-reads its name and unit. */
   productId: z
@@ -30,6 +27,3 @@ export const quoteSchema = z.object({
 export type QuoteInput = z.input<typeof quoteSchema>;
 export type QuoteData = z.output<typeof quoteSchema>;
 export type QuoteItemInput = z.input<typeof quoteItemSchema>;
-
-/** Error keys the form translates; mirrors the messages used in the schemas above. */
-export type FieldErrorKey = "required" | "tooLong" | "mobile" | "email" | "quantity" | "items";

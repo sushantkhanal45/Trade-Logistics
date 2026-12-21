@@ -3,12 +3,13 @@
 import { Types } from "mongoose";
 import { connectDb } from "@/lib/db";
 import { nextReference } from "@/lib/reference-number";
-import { HONEYPOT_FIELD, quoteSchema, type FieldErrorKey } from "@/lib/validation/quote";
+import { fieldErrors, HONEYPOT_FIELD, type FieldErrors } from "@/lib/validation/common";
+import { quoteSchema } from "@/lib/validation/quote";
 import { ProductModel, QuoteRequestModel } from "@/models";
 
 export type QuoteFormState =
   | { status: "idle" }
-  | { status: "invalid"; errors: Partial<Record<string, FieldErrorKey>> }
+  | { status: "invalid"; errors: FieldErrors }
   | { status: "error" }
   | { status: "success"; refNo: string };
 
@@ -37,14 +38,7 @@ export async function submitQuote(_prev: QuoteFormState, formData: FormData): Pr
     items,
   });
 
-  if (!parsed.success) {
-    const errors: Partial<Record<string, FieldErrorKey>> = {};
-    for (const issue of parsed.error.issues) {
-      const key = issue.path.join(".");
-      errors[key] ??= issue.message as FieldErrorKey;
-    }
-    return { status: "invalid", errors };
-  }
+  if (!parsed.success) return { status: "invalid", errors: fieldErrors(parsed.error.issues) };
 
   const data = parsed.data;
 

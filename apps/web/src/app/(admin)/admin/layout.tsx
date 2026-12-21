@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 /** Separate root layout: the admin panel is English-only and has no public header/footer. */
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <html lang="en" className={`${mukta.variable} h-full antialiased`}>
+    <html lang="en" className={`${mukta.variable} h-full scroll-pb-28 antialiased`}>
       <body className="min-h-full bg-muted">{children}</body>
     </html>
   );

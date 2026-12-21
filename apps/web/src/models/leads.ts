@@ -38,6 +38,8 @@ const inquirySchema = new Schema(
     name: { type: String, required: true },
     mobile: { type: String, required: true },
     email: String,
+    /** Trade inquiries come from companies, so their name matters. */
+    businessName: String,
     message: { type: String, required: true },
     /** Trade inquiry extras. */
     details: {

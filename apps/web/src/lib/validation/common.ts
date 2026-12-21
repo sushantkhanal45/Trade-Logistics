@@ -1,5 +1,19 @@
 import { z } from "zod";
 
+/** Error messages are keys, translated by the form's dictionary. */
+export type FieldErrorKey = "required" | "tooLong" | "mobile" | "phone" | "email" | "quantity" | "items";
+export type FieldErrors = Partial<Record<string, FieldErrorKey>>;
+
+/** Honeypot field name: hidden from people, filled by bots. */
+export const HONEYPOT_FIELD = "company_website";
+
+/** First error per field path, e.g. { mobile: "mobile", "items.0.quantity": "quantity" }. */
+export function fieldErrors(issues: readonly z.core.$ZodIssue[]): FieldErrors {
+  const errors: FieldErrors = {};
+  for (const issue of issues) errors[issue.path.join(".")] ??= issue.message as FieldErrorKey;
+  return errors;
+}
+
 /**
  * Nepal mobile numbers: 10 digits starting 96/97/98, optionally prefixed with +977 or 977.
  * Normalised to the bare 10-digit form so lookups (e.g. order status) match.
@@ -10,10 +24,25 @@ export const nepalMobile = z
   .transform((v) => v.replace(/[\s-]/g, "").replace(/^(\+?977)/, ""))
   .pipe(z.string().regex(/^9[678]\d{8}$/, "mobile"));
 
+/**
+ * Any country's number for partners abroad: a Nepal mobile is normalised as above,
+ * anything else must start with + and a country code (E.164, 8–15 digits).
+ */
+export const internationalPhone = z
+  .string()
+  .trim()
+  .transform((v) => v.replace(/[\s().-]/g, ""))
+  .pipe(
+    z.union([
+      nepalMobile,
+      z.string().regex(/^\+[1-9]\d{7,14}$/, "phone"),
+    ], { error: "phone" }),
+  );
+
 export const optionalEmail = z
   .string()
   .trim()
-  .max(120)
+  .max(120, "tooLong")
   .transform((v) => v.toLowerCase())
   .pipe(z.union([z.literal(""), z.email("email")]))
   .transform((v) => v || undefined);

@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/config";
 import { getQuoteProductOptions } from "@/lib/quote";
 import { whatsappLink } from "@/lib/whatsapp";
 import { QuoteForm } from "@/components/quote/QuoteForm";
+import { Steps } from "@/components/content/PageIntro";
 
 export async function generateMetadata() {
   const dict = await getDictionary();
@@ -29,22 +30,9 @@ export default async function QuotePage({ searchParams }: PageProps<"/[lang]/quo
 
         <aside className="h-fit rounded-lg border border-border bg-card p-6 lg:sticky lg:top-24">
           <h2 className="font-semibold">{t.nextTitle}</h2>
-          <ol className="mt-5 space-y-5">
-            {t.next.map((step, i) => (
-              <li key={step.title} className="flex gap-4">
-                <span
-                  aria-hidden
-                  className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold text-primary"
-                >
-                  {i + 1}
-                </span>
-                <div>
-                  <p className="font-medium">{step.title}</p>
-                  <p className="mt-0.5 text-sm text-muted-foreground">{step.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <div className="mt-5">
+            <Steps steps={t.next} />
+          </div>
           <p className="mt-6 border-t border-border pt-5 text-sm text-muted-foreground">
             {whatsapp ? (
               <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">

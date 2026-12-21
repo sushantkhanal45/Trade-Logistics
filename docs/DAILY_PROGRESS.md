@@ -68,11 +68,43 @@ Work performed each day. Newest day first.
 - Tested in a browser against a local test database: empty submit, invalid mobile, cart prefill (2 catalog items + 1 typed item), saved record checked in the database (`RFQ-2026-12-00001`, mobile normalised, email lowercased), Nepali page at mobile width (`RFQ-2026-12-00002`), reset. No console errors.
 - Not yet: copy to the Google Sheet monthly tab, and the admin list of quote requests.
 
+### Code: Contact page (FR-06)
+- `/en/contact` and `/ne/contact` replace the placeholder.
+- Contact form: name, mobile, optional email, message. Same checks and spam protection as the quote form. Saved as a CONTACT inquiry with reference `INQ-YYYY-MM-NNNNN`.
+- "Reach us" panel: registered address; phone/WhatsApp number (shown as "+977 98XXXXXXXX") with Call and WhatsApp buttons; email. The number and email come from settings and stay hidden until the client supplies them.
+- Short link to Request a Quote for buyers with a list of goods.
+- Google Map below the form, loaded only when scrolled into view, plus an "Open in Google Maps" link. It points at Yasodhara Rural Municipality, Kapilvastu, until the client gives the exact coordinates (one setting in `src/config/site.ts`).
+- The WhatsApp button uses dark text: white text on WhatsApp green is too faint to read easily.
+- Shared form parts (field with label/hint/error, spam trap, error banner, submit button, success panel) moved to `src/components/forms/` and reused by the quote form.
+- Tested in a browser against a local test database: empty submit (errors and focus), wrong email, saved record checked in the database (`INQ-2026-12-00001`, mobile normalised), Nepali at mobile width (`INQ-2026-12-00002`), reset, map loads, and with no number or email set the call, email and WhatsApp links are hidden.
+
+### Code: Import & Export, About, Delivery, Privacy and Terms pages
+- Every page that was a "coming soon" placeholder now has real content; the placeholder component is removed.
+- **Import & Export (FR-07):** what the firm handles (import, export, wholesale supply); goods traded, taken from the list on the firm registration certificate; a note that goods needing a licence are traded only once it is obtained (a certificate condition); 3-step process; trade inquiry form.
+  - Trade inquiry: goods, quantity, from, to, details, name, optional company name, phone, optional email. Saved as a TRADE inquiry (`INQ-…`) with the goods and route kept together.
+  - Phone accepts a Nepal mobile or any international number starting with `+` and a country code, for partners in India and overseas. A number without `+` that is not a Nepal mobile is rejected with a clear message.
+  - No licences or countries served are claimed (PRD: only if the client supplies them).
+- **About (FR-08):** short description and a registration table taken from the certificate: firm name, type, proprietor, registered address, registering office, registration number and date (2083-08-15 BS), purpose. The PAN stays hidden behind a setting until publishing it is approved. Capital and the citizenship number are not shown.
+- **Footer:** registration number shown (the certificate requires it on signage); links to About, Products, Import & Export, Delivery & Pickup, Contact, Privacy, Terms. **Header:** About added.
+- **Delivery & Pickup (FR-05):** explains that delivery or pickup is confirmed per order; no areas, charges or timings stated, since the PRD says none may be invented until the client supplies them.
+- **Privacy:** describes what the site actually collects (form fields, cart kept in the browser for 7 days, Google Map on the contact page), why, and how to ask for changes. **Terms:** states that sale, cancellation and refund terms are being finalised and are confirmed per order until published.
+- Legal pages changed from one dynamic route to two static pages; the dynamic one failed Next 16's "URL data outside Suspense" check when opened from a link.
+- Tested in a browser against a local test database: all pages in English and Nepali, empty trade form (errors and focus), Indian number without `+` rejected, saved records checked (`INQ-2026-12-00003` with company name and route, `INQ-2026-12-00004` with `+91` number), footer links to the legal pages. No console errors.
+- Fixed while testing: the About text gave the Private Firm Registration Act year as AD; it is 2014 BS.
+
+### Code: Admin login and products (FR-09)
+- Admin login: email and password, scrypt hashes (Node crypto, no extra dependency), server-side sessions in MongoDB (only a SHA-256 of the token stored; 12-hour expiry; sign-out deletes it), httpOnly cookie limited to `/admin`, lockout after 5 failures in 15 minutes, same response time for unknown emails, `?next=` limited to `/admin` paths. `proxy.ts` only redirects early; every admin page and action checks the session again on the server.
+- Roles: OWNER can do everything; STAFF can edit products but change prices only with the "can edit prices" permission. Enforced on the server (tested by tampering with the read-only price field in the browser).
+- Products: dashboard counts that link to filtered lists; product list with search, category, status, no-price and out-of-stock filters and 50 per page; create/edit form with an error summary that takes focus; price history. Each price change is saved together with its history record in one transaction, and saving refreshes the public catalog.
+- `npm run admin:create -w @pitl/web -- --email … --name … --role OWNER` creates the first owner or resets a password (and signs out that user's sessions).
+- Fixed during browser testing: raw validation message on an empty category; dropdowns looked read-only; table overflow at laptop width; duplicate field ids during page transitions; database library pulled into the browser bundle; tall admin header on phones.
+- Not yet: product photos (needs a storage choice), staff management screen, quote request and inquiry lists in the admin.
+
 ### Checks run
 - `npm run typecheck` passes.
 - `npm run lint` passes.
 - `npm run build` passes; all pages pre-rendered for `en` and `ne`.
-- `npm run build` passes after the MongoDB switch and the quote page (`/quote` partially prerendered).
+- `npm run build` passes after the MongoDB switch, the quote page (`/quote` partially prerendered), the admin pages, and the new content pages (all fully static).
 - Removing Prisma also cleared the 3 `npm audit` warnings.
 - Dev server: `/` redirects to `/en` or `/ne` by browser language; all pages return 200; unknown pages return 404; Nepali text renders; desktop and mobile screenshots checked.
 
@@ -84,10 +116,14 @@ Work performed each day. Newest day first.
 ### Still open
 - MongoDB Atlas connection string (`MONGODB_URI` in `apps/web/.env.local`).
 - Business phone/WhatsApp number (needed before launch).
+- Business email, office hours and exact map location for the contact page.
+- Whether the PAN may be published (About page and footer).
+- Delivery areas, charges and pickup address; sale, cancellation and refund terms.
 - Hosting (Vercel suggested).
 - Product list, prices, photos, logo.
 
 ### Next
 - Connect MongoDB Atlas, seed demo data, re-test on the real cluster.
-- Admin login and product / estimated-price management (including the quote request list).
-- Google Sheets: monthly tabs for quotes and orders.
+- Checkout and QR payment (FR-13, FR-14), order confirmation with WhatsApp message.
+- Admin: quote request and inquiry lists, product photos, staff management.
+- Google Sheets: monthly tabs for quotes, inquiries and orders; email alerts to the owner.

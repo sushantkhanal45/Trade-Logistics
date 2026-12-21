@@ -14,25 +14,29 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={1.5} />
             {dict.footer.address}
           </p>
-          {site.showRegistrationNumbers && (
-            <p className="text-sm text-muted-foreground">
-              PAN {site.pan} · Reg. {site.firmRegistration}
-            </p>
-          )}
+          <p className="text-sm text-muted-foreground">
+            {dict.about.registrationNo} {site.firmRegistration}
+            {site.showPan && (
+              <>
+                {" · "}PAN {site.pan}
+              </>
+            )}
+          </p>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm md:justify-end">
-          <Link href={`/${locale}/products`} className="text-muted-foreground hover:text-foreground">
-            {dict.nav.products}
-          </Link>
-          <Link href={`/${locale}/contact`} className="text-muted-foreground hover:text-foreground">
-            {dict.nav.contact}
-          </Link>
-          <Link href={`/${locale}/legal/privacy`} className="text-muted-foreground hover:text-foreground">
-            {dict.footer.privacy}
-          </Link>
-          <Link href={`/${locale}/legal/terms`} className="text-muted-foreground hover:text-foreground">
-            {dict.footer.terms}
-          </Link>
+          {[
+            { href: "/about", label: dict.nav.about },
+            { href: "/products", label: dict.nav.products },
+            { href: "/import-export", label: dict.nav.importExport },
+            { href: "/delivery", label: dict.nav.delivery },
+            { href: "/contact", label: dict.nav.contact },
+            { href: "/legal/privacy", label: dict.footer.privacy },
+            { href: "/legal/terms", label: dict.footer.terms },
+          ].map((l) => (
+            <Link key={l.href} href={`/${locale}${l.href}`} className="text-muted-foreground hover:text-foreground">
+              {l.label}
+            </Link>
+          ))}
         </nav>
       </div>
       <div className="border-t border-border">
