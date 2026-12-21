@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Error messages are keys, translated by the form's dictionary. */
-export type FieldErrorKey = "required" | "tooLong" | "mobile" | "email" | "quantity" | "items";
+export type FieldErrorKey = "required" | "tooLong" | "mobile" | "phone" | "email" | "quantity" | "items";
 export type FieldErrors = Partial<Record<string, FieldErrorKey>>;
 
 /** Honeypot field name: hidden from people, filled by bots. */
@@ -23,6 +23,21 @@ export const nepalMobile = z
   .trim()
   .transform((v) => v.replace(/[\s-]/g, "").replace(/^(\+?977)/, ""))
   .pipe(z.string().regex(/^9[678]\d{8}$/, "mobile"));
+
+/**
+ * Any country's number for partners abroad: a Nepal mobile is normalised as above,
+ * anything else must start with + and a country code (E.164, 8–15 digits).
+ */
+export const internationalPhone = z
+  .string()
+  .trim()
+  .transform((v) => v.replace(/[\s().-]/g, ""))
+  .pipe(
+    z.union([
+      nepalMobile,
+      z.string().regex(/^\+[1-9]\d{7,14}$/, "phone"),
+    ], { error: "phone" }),
+  );
 
 export const optionalEmail = z
   .string()

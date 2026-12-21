@@ -10,7 +10,9 @@
     "contact": "Contact",
     "cart": "Cart",
     "menu": "Menu",
-    "switchLanguage": "Switch language"
+    "switchLanguage": "Switch language",
+    "about": "About",
+    "delivery": "Delivery & Pickup"
   },
   "home": {
     "eyebrow": "Kapilvastu, Nepal",
@@ -58,9 +60,6 @@
     "stationery": "Stationery & Books",
     "machinery": "Machinery, Tools & Parts",
     "fuel-coal": "Coal & Household Fuel"
-  },
-  "common": {
-    "comingSoon": "This page is coming soon."
   },
   "products": {
     "title": "Products",
@@ -141,7 +140,8 @@
       "quantity": "Enter a quantity above 0.",
       "items": "Add at least one item.",
       "summary": "Please fix the highlighted fields.",
-      "server": "We couldn't send your request. Please try again, or contact us directly."
+      "server": "We couldn't send your request. Please try again, or contact us directly.",
+      "phone": "Enter a Nepal mobile (98XXXXXXXX) or a number starting with + and the country code."
     },
     "successTitle": "Request received",
     "successText": "Your reference number is",
@@ -195,7 +195,8 @@
       "quantity": "Enter a quantity above 0.",
       "items": "Add at least one item.",
       "summary": "Please fix the highlighted fields.",
-      "server": "We couldn't send your message. Please try again."
+      "server": "We couldn't send your message. Please try again.",
+      "phone": "Enter a Nepal mobile (98XXXXXXXX) or a number starting with + and the country code."
     },
     "successTitle": "Message sent",
     "successText": "Your reference number is",
@@ -204,5 +205,172 @@
     "quoteTitle": "Need prices for a list of goods?",
     "quoteText": "A quote request lets you add products, quantities and a delivery location.",
     "quoteCta": "Request a quote"
+  },
+  "importExport": {
+    "title": "Import & Export",
+    "intro": "We are registered to import from India and overseas and to export goods from Nepal. Suppliers, buyers and trading partners can send us an inquiry.",
+    "servicesTitle": "What we handle",
+    "services": [
+      {
+        "title": "Import",
+        "text": "Goods bought from India and overseas suppliers for buyers in Nepal."
+      },
+      {
+        "title": "Export",
+        "text": "Goods from Nepal supplied to buyers in India and overseas."
+      },
+      {
+        "title": "Wholesale supply",
+        "text": "Bulk orders for shops, contractors and businesses across our product range."
+      }
+    ],
+    "goodsTitle": "Goods we trade",
+    "goodsIntro": "As listed on our firm registration:",
+    "goods": [
+      "Food items and grains",
+      "Groceries",
+      "Fruits and vegetables",
+      "Electrical and electronic goods",
+      "Stationery",
+      "Textiles and clothing",
+      "Machinery and spare parts",
+      "Tiles and marble",
+      "Raw materials for industry and construction",
+      "Coal"
+    ],
+    "goodsNote": "Goods that need a licence or permit are traded only after it has been obtained.",
+    "processTitle": "How a trade inquiry works",
+    "process": [
+      {
+        "title": "Send the details",
+        "text": "Goods, quantity, and where they come from and go to."
+      },
+      {
+        "title": "We reply",
+        "text": "Availability, price and terms by phone, WhatsApp or email."
+      },
+      {
+        "title": "Agree and arrange",
+        "text": "Documents, shipping and payment are agreed for each deal."
+      }
+    ],
+    "formTitle": "Send a trade inquiry",
+    "contactSection": "Your details",
+    "tradeSection": "The goods",
+    "name": "Full name",
+    "businessName": "Company name",
+    "mobile": "Phone / WhatsApp",
+    "mobileHint": "Nepal: 98XXXXXXXX. Other countries: start with + and the country code, e.g. +91…",
+    "email": "Email",
+    "emailHint": "Recommended if you are outside Nepal.",
+    "optional": "optional",
+    "goodsField": "Goods",
+    "goodsPlaceholder": "e.g. Basmati rice, PVC pipes",
+    "quantity": "Quantity",
+    "quantityPlaceholder": "e.g. 20 tonnes, 2 containers",
+    "origin": "From",
+    "originPlaceholder": "Country or city",
+    "destination": "To",
+    "destinationPlaceholder": "Country or city",
+    "message": "Details",
+    "messagePlaceholder": "Specification, packing, timeline, payment terms…",
+    "privacy": "We use these details only to reply to your inquiry.",
+    "submit": "Send inquiry",
+    "submitting": "Sending…",
+    "errors": {
+      "required": "Required.",
+      "tooLong": "Too long.",
+      "mobile": "Enter a 10-digit Nepal mobile number starting with 96, 97 or 98.",
+      "phone": "Enter a Nepal mobile (98XXXXXXXX) or a number starting with + and the country code.",
+      "email": "Enter a valid email or leave it empty.",
+      "quantity": "Enter a quantity above 0.",
+      "items": "Add at least one item.",
+      "summary": "Please fix the highlighted fields.",
+      "server": "We couldn't send your inquiry. Please try again."
+    },
+    "successTitle": "Inquiry received",
+    "successText": "Your reference number is",
+    "successNext": "We will reply on the phone number or email you gave.",
+    "newMessage": "Send another inquiry"
+  },
+  "about": {
+    "title": "About us",
+    "intro": "{name} is a private firm in Kapilvastu, Nepal. We supply groceries, construction materials, electrical goods, textiles and more to homes, shops and businesses, and we trade with India and overseas markets.",
+    "proprietorLabel": "Proprietor",
+    "proprietor": "Pawan Kumar Mishra",
+    "registrationTitle": "Registration",
+    "registrationText": "The firm is registered under the Private Firm Registration Act, 2014 BS.",
+    "firmName": "Firm name",
+    "firmType": "Type",
+    "firmTypeValue": "Private firm (sole proprietorship)",
+    "address": "Registered address",
+    "registeredWith": "Registered with",
+    "registeredWithValue": "Office of Commerce, Supplies and Consumer Protection, Bhairahawa",
+    "registrationNo": "Registration no.",
+    "registeredOn": "Registered on",
+    "registeredOnValue": "2083-08-15 BS",
+    "pan": "PAN",
+    "panWith": "Registered at the Inland Revenue Office, Krishnanagar",
+    "purpose": "Purpose",
+    "purposeValue": "Import from India and overseas, and export",
+    "contactCta": "Contact us",
+    "productsCta": "Browse products"
+  },
+  "delivery": {
+    "title": "Delivery & Pickup",
+    "intro": "You can have your order delivered or pick it up from us. Delivery areas, charges and timings depend on the order, so we confirm them when we reply to your order or quote request.",
+    "sections": [
+      {
+        "title": "Delivery",
+        "text": "Tell us your delivery location when you order or request a quote. We confirm whether we deliver there, the charge and the expected date."
+      },
+      {
+        "title": "Pickup",
+        "text": "Choose pickup when you order and we will tell you where and when to collect."
+      },
+      {
+        "title": "Bulk and trade orders",
+        "text": "Transport for large or cross-border orders is agreed for each deal."
+      }
+    ],
+    "note": "Fixed delivery areas and charges will be listed here once they are finalised.",
+    "contactCta": "Ask about delivery",
+    "quoteCta": "Request a quote"
+  },
+  "legal": {
+    "privacy": {
+      "title": "Privacy notice",
+      "updated": "Last updated: 21 December 2026",
+      "sections": [
+        {
+          "title": "What we collect",
+          "text": "Only what you type into our forms: your name, mobile number, email if you give one, business name, delivery location, the goods and quantities, and your message. You do not need an account to use this site."
+        },
+        {
+          "title": "Why we use it",
+          "text": "To reply to your quote request or inquiry, and to process and deliver your order. We do not sell your details or use them for advertising."
+        },
+        {
+          "title": "Your cart",
+          "text": "Your cart is saved in your own browser for up to 7 days so it is still there when you come back. It is not sent to us until you place an order."
+        },
+        {
+          "title": "Maps",
+          "text": "The contact page shows a Google Map. When it loads, Google receives your device's usual technical information under its own privacy policy."
+        },
+        {
+          "title": "How long we keep it",
+          "text": "Inquiries and orders are kept for as long as we need them to serve you and for the period business and tax records must be kept."
+        },
+        {
+          "title": "Your choices",
+          "text": "Contact us to see, correct or delete the details you sent, unless we must keep them by law."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of use",
+      "pending": "Our terms of sale, including cancellation, refund and return rules, are being finalised. Until they are published here, the terms for each order are confirmed with you directly before you pay."
+    }
   }
 }

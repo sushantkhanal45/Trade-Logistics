@@ -19,8 +19,11 @@ export const site = {
    * replace with "lat,lng" coordinates once the client confirms it.
    */
   mapQuery: "Yasodhara Rural Municipality, Kapilvastu, Nepal",
-  /** Publishing PAN / registration numbers is still TBD in the PRD. */
-  showRegistrationNumbers: false,
+  /**
+   * FR-08: the firm registration number and date are shown (the certificate requires them on signage).
+   * Publishing the PAN is still TBD in the PRD, so it stays hidden until the client approves.
+   */
+  showPan: false,
   pan: "625403396",
   firmRegistration: "54879/083/084/2083/08/15",
 } as const;

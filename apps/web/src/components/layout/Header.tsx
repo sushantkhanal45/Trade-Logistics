@@ -11,6 +11,7 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
     { href: `/${locale}/products`, label: dict.nav.products },
     { href: `/${locale}/import-export`, label: dict.nav.importExport },
     { href: `/${locale}/quote`, label: dict.nav.quote },
+    { href: `/${locale}/about`, label: dict.nav.about },
     { href: `/${locale}/contact`, label: dict.nav.contact },
   ];
 
