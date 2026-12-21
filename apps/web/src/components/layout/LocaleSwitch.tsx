@@ -8,9 +8,20 @@ import { localeLabels, locales, type Locale } from "@/i18n/config";
 /** Switches between /en/... and /ne/... keeping the rest of the path. */
 export function LocaleSwitch({ locale, label }: { locale: Locale; label: string }) {
   const pathname = usePathname() ?? `/${locale}`;
-  const other = locales.find((l) => l !== locale) ?? locale;
+  const other = otherLocale(locale);
   const href = pathname.replace(new RegExp(`^/${locale}(?=/|$)`), `/${other}`);
+  return <SwitchLink href={href} other={other} label={label} />;
+}
 
+/** Static version for the prerendered shell: links to the other language's home page. */
+export function LocaleSwitchFallback({ locale, label }: { locale: Locale; label: string }) {
+  const other = otherLocale(locale);
+  return <SwitchLink href={`/${other}`} other={other} label={label} />;
+}
+
+const otherLocale = (locale: Locale) => locales.find((l) => l !== locale) ?? locale;
+
+function SwitchLink({ href, other, label }: { href: string; other: Locale; label: string }) {
   return (
     <Link
       href={href}

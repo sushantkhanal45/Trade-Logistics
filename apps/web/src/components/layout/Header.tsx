@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { site } from "@/config/site";
-import { LocaleSwitch } from "./LocaleSwitch";
+import { LocaleSwitch, LocaleSwitchFallback } from "./LocaleSwitch";
 import { CartButton } from "./CartButton";
 
 export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
@@ -42,7 +43,10 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         </nav>
 
         <div className="ml-auto flex items-center gap-1 md:ml-0">
-          <LocaleSwitch locale={locale} label={dict.nav.switchLanguage} />
+          {/* Reads the URL, so it needs a boundary; the fallback links to the other language's home. */}
+          <Suspense fallback={<LocaleSwitchFallback locale={locale} label={dict.nav.switchLanguage} />}>
+            <LocaleSwitch locale={locale} label={dict.nav.switchLanguage} />
+          </Suspense>
           <CartButton href={`/${locale}/cart`} label={dict.nav.cart} />
         </div>
       </div>

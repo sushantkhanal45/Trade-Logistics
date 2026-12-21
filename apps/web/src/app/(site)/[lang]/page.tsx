@@ -2,32 +2,14 @@ import Link from "next/link";
 import {
   ArrowRight,
   BadgeCheck,
-  Cable,
-  Cog,
-  Flame,
-  HardHat,
   MessageCircle,
-  NotebookPen,
   QrCode,
-  Shirt,
-  ShoppingBasket,
   ShoppingCart,
-  Sprout,
   type LucideIcon,
 } from "lucide-react";
-import { categorySlugs, type CategorySlug } from "@/config/site";
+import { categorySlugs } from "@/config/site";
+import { CategoryIcon } from "@/components/product/CategoryIcon";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
-
-const categoryIcons: Record<CategorySlug, LucideIcon> = {
-  grocery: ShoppingBasket,
-  "fruits-vegetables": Sprout,
-  construction: HardHat,
-  electrical: Cable,
-  textiles: Shirt,
-  stationery: NotebookPen,
-  machinery: Cog,
-  "fuel-coal": Flame,
-};
 
 const stepIcons: LucideIcon[] = [ShoppingCart, QrCode, MessageCircle];
 
@@ -69,7 +51,6 @@ export default async function HomePage() {
         <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">{t.categoriesTitle}</h2>
         <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 md:gap-4">
           {categorySlugs.map((slug) => {
-            const Icon = categoryIcons[slug];
             return (
               <li key={slug}>
                 <Link
@@ -77,7 +58,7 @@ export default async function HomePage() {
                   className="group flex h-full flex-col gap-4 rounded-lg border border-border bg-card p-5 transition-colors duration-200 hover:border-primary"
                 >
                   <span className="grid size-11 place-items-center rounded-md bg-muted text-primary">
-                    <Icon aria-hidden className="size-5" strokeWidth={1.5} />
+                    <CategoryIcon slug={slug} className="size-5" />
                   </span>
                   <span className="font-medium leading-snug">{dict.categories[slug]}</span>
                   <ArrowRight

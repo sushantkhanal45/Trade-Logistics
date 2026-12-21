@@ -1,0 +1,216 @@
+import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import { isValidObjectId, type Types } from "mongoose";
+import { connectDb } from "./db";
+import { CategoryModel, ProductModel } from "@/models";
+import type { Locale } from "@/i18n/config";
+
+/** Tag to revalidate whenever the admin changes products, prices or categories. */
+export const CATALOG_TAG = "catalog";
+
+export type ProductSummary = {
+  id: string;
+  slug: string;
+  categorySlug: string;
+  name: string;
+  unit: string;
+  /** Estimated price per unit in NPR; null = "Ask for price". */
+  price: number | null;
+  minQty: number | null;
+  inStock: boolean;
+  /** PRD FR-12: only priced, in-stock, non-blocked products can go in the cart. */
+  cartAllowed: boolean;
+  imageUrl: string | null;
+};
+
+export type ProductDetail = ProductSummary & {
+  description: string | null;
+  categoryName: string;
+};
+
+export type CategorySummary = {
+  slug: string;
+  name: string;
+  productCount: number;
+};
+
+type CategoryRow = {
+  _id: Types.ObjectId;
+  slug: string;
+  nameEn: string;
+  nameNe?: string | null;
+  cartBlocked: boolean;
+};
+
+type ProductRow = {
+  _id: Types.ObjectId;
+  slug: string;
+  categoryId: Types.ObjectId;
+  nameEn: string;
+  nameNe?: string | null;
+  descriptionEn?: string | null;
+  descriptionNe?: string | null;
+  unit: string;
+  estimatedPricePaisa?: number | null;
+  minOrderQty?: number | null;
+  inStock: boolean;
+  cartBlocked: boolean;
+  images: { url: string; sortOrder: number }[];
+};
+
+const categoryFields = "slug nameEn nameNe cartBlocked";
+const productFields =
+  "slug categoryId nameEn nameNe unit estimatedPricePaisa minOrderQty inStock cartBlocked images";
+
+const localName = (locale: Locale, en: string, ne?: string | null) => (locale === "ne" && ne) || en;
+
+function toSummary(p: ProductRow, c: CategoryRow, locale: Locale): ProductSummary {
+  const price = p.estimatedPricePaisa != null ? p.estimatedPricePaisa / 100 : null;
+  const firstImage = [...p.images].sort((a, b) => a.sortOrder - b.sortOrder)[0];
+  return {
+    id: p._id.toString(),
+    slug: p.slug,
+    categorySlug: c.slug,
+    name: localName(locale, p.nameEn, p.nameNe),
+    unit: p.unit,
+    price,
+    minQty: p.minOrderQty ?? null,
+    inStock: p.inStock,
+    cartAllowed: price !== null && p.inStock && !p.cartBlocked && !c.cartBlocked,
+    imageUrl: firstImage?.url ?? null,
+  };
+}
+
+/** Summaries for products, dropping any whose category is missing or unpublished. */
+async function summarize(products: ProductRow[], locale: Locale): Promise<ProductSummary[]> {
+  const ids = [...new Set(products.map((p) => p.categoryId.toString()))];
+  const categories = await CategoryModel.find({ _id: { $in: ids }, isPublished: true })
+    .select(categoryFields)
+    .lean<CategoryRow[]>();
+  const byId = new Map(categories.map((c) => [c._id.toString(), c]));
+  return products.flatMap((p) => {
+    const c = byId.get(p.categoryId.toString());
+    return c ? [toSummary(p, c, locale)] : [];
+  });
+}
+
+export async function getCategories(locale: Locale): Promise<CategorySummary[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+
+  await connectDb();
+  const [rows, counts] = await Promise.all([
+    CategoryModel.find({ isPublished: true }).sort({ sortOrder: 1 }).select(categoryFields).lean<CategoryRow[]>(),
+    ProductModel.aggregate<{ _id: Types.ObjectId; n: number }>([
+      { $match: { status: "PUBLISHED" } },
+      { $group: { _id: "$categoryId", n: { $sum: 1 } } },
+    ]),
+  ]);
+  const countById = new Map(counts.map((c) => [c._id.toString(), c.n]));
+  return rows.map((c) => ({
+    slug: c.slug,
+    name: localName(locale, c.nameEn, c.nameNe),
+    productCount: countById.get(c._id.toString()) ?? 0,
+  }));
+}
+
+export async function getCategoryProducts(
+  categorySlug: string,
+  locale: Locale,
+): Promise<{ name: string; products: ProductSummary[] } | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+
+  await connectDb();
+  const category = await CategoryModel.findOne({ slug: categorySlug, isPublished: true })
+    .select(categoryFields)
+    .lean<CategoryRow>();
+  if (!category) return null;
+  const products = await ProductModel.find({ categoryId: category._id, status: "PUBLISHED" })
+    .sort({ sortOrder: 1 })
+    .select(productFields)
+    .lean<ProductRow[]>();
+  return {
+    name: localName(locale, category.nameEn, category.nameNe),
+    products: products.map((p) => toSummary(p, category, locale)),
+  };
+}
+
+export async function getProduct(
+  categorySlug: string,
+  slug: string,
+  locale: Locale,
+): Promise<ProductDetail | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+
+  await connectDb();
+  const category = await CategoryModel.findOne({ slug: categorySlug, isPublished: true })
+    .select(categoryFields)
+    .lean<CategoryRow>();
+  if (!category) return null;
+  const p = await ProductModel.findOne({ slug, categoryId: category._id, status: "PUBLISHED" })
+    .select(`${productFields} descriptionEn descriptionNe`)
+    .lean<ProductRow>();
+  if (!p) return null;
+  return {
+    ...toSummary(p, category, locale),
+    description: (locale === "ne" && p.descriptionNe) || p.descriptionEn || null,
+    categoryName: localName(locale, category.nameEn, category.nameNe),
+  };
+}
+
+/** Every published product as route params for prerendering. */
+export async function getProductParams(): Promise<{ category: string; slug: string }[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+
+  await connectDb();
+  const categories = await CategoryModel.find({ isPublished: true }).select("slug").lean<CategoryRow[]>();
+  const slugById = new Map(categories.map((c) => [c._id.toString(), c.slug]));
+  const rows = await ProductModel.find({ categoryId: { $in: [...slugById.keys()] }, status: "PUBLISHED" })
+    .select("slug categoryId")
+    .lean<Pick<ProductRow, "slug" | "categoryId">[]>();
+  return rows.map((r) => ({ category: slugById.get(r.categoryId.toString())!, slug: r.slug }));
+}
+
+const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+export async function searchProducts(query: string, locale: Locale): Promise<ProductSummary[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+
+  const q = query.trim();
+  if (!q) return [];
+  await connectDb();
+  const re = new RegExp(escapeRegex(q), "i");
+  const matchingCategories = await CategoryModel.find({
+    isPublished: true,
+    $or: [{ nameEn: re }, { nameNe: re }],
+  }).distinct("_id");
+  const rows = await ProductModel.find({
+    status: "PUBLISHED",
+    $or: [{ nameEn: re }, { nameNe: re }, { categoryId: { $in: matchingCategories } }],
+  })
+    .sort({ sortOrder: 1 })
+    .limit(48)
+    .select(productFields)
+    .lean<ProductRow[]>();
+  return summarize(rows, locale);
+}
+
+/** Live (uncached) prices for the cart and checkout: never trust stale data there. */
+export async function getProductsByIds(ids: string[], locale: Locale): Promise<ProductSummary[]> {
+  const valid = ids.filter((id) => isValidObjectId(id));
+  if (valid.length === 0) return [];
+  await connectDb();
+  const rows = await ProductModel.find({ _id: { $in: valid }, status: "PUBLISHED" })
+    .select(productFields)
+    .lean<ProductRow[]>();
+  return summarize(rows, locale);
+}

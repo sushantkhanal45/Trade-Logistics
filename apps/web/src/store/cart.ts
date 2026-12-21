@@ -60,5 +60,5 @@ export const useCart = create<CartState>()(
   ),
 );
 
-export const cartCount = (items: CartItem[]) =>
-  items.reduce((sum, i) => sum + i.quantity, 0);
+/** Number of different products (10 bags of cement count as one line). */
+export const cartCount = (items: CartItem[]) => items.length;

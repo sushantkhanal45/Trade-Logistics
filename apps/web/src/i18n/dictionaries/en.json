@@ -21,9 +21,18 @@
     "categoriesTitle": "Shop by category",
     "howTitle": "How ordering works",
     "steps": [
-      { "title": "Add to cart", "text": "Pick products and quantities. No account needed." },
-      { "title": "Pay by QR", "text": "Scan the business QR code with your bank or wallet app." },
-      { "title": "Confirm on WhatsApp", "text": "Send your order summary to us in one tap." }
+      {
+        "title": "Add to cart",
+        "text": "Pick products and quantities. No account needed."
+      },
+      {
+        "title": "Pay by QR",
+        "text": "Scan the business QR code with your bank or wallet app."
+      },
+      {
+        "title": "Confirm on WhatsApp",
+        "text": "Send your order summary to us in one tap."
+      }
     ],
     "trustTitle": "Registered business",
     "trustText": "Private firm registered with the Office of Commerce, Supplies and Consumer Protection, Bhairahawa, with PAN registration at the Inland Revenue Office, Krishnanagar.",
@@ -52,5 +61,108 @@
   },
   "common": {
     "comingSoon": "This page is coming soon."
+  },
+  "products": {
+    "title": "Products",
+    "intro": "Browse what we supply. Prices shown are estimates; final bills follow the actual order.",
+    "searchLabel": "Search products",
+    "searchPlaceholder": "Rice, cement, LED bulb…",
+    "search": "Search",
+    "resultsFor": "Results for",
+    "noResults": "No products match your search. Try another word, or request a quote.",
+    "allCategories": "All categories",
+    "productsCount": "products",
+    "estimatedPrice": "Estimated price",
+    "askForPrice": "Ask for price",
+    "per": "per",
+    "outOfStock": "Out of stock",
+    "minOrder": "Minimum order",
+    "unit": "Unit",
+    "home": "Home",
+    "emptyCategory": "No products in this category yet. Ask us for a quote.",
+    "notInCart": "This product is ordered by quote. Send us a request and we will reply with a price.",
+    "requestQuote": "Request a quote",
+    "askOnWhatsApp": "Ask on WhatsApp",
+    "whatsappMessage": "Hello, I am interested in {name} ({unit}). {url}",
+    "add": "Add to cart",
+    "added": "Added to cart",
+    "viewCart": "View cart",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "quantity": "Quantity"
+  },
+  "cart": {
+    "title": "Your cart",
+    "empty": "Your cart is empty.",
+    "browse": "Browse products",
+    "item": "Item",
+    "remove": "Remove",
+    "subtotal": "Estimated subtotal",
+    "deliveryNote": "Delivery charge, if any, is added at checkout.",
+    "estimateNote": "Prices are estimates based on the seller’s current price list.",
+    "checkout": "Proceed to checkout",
+    "checkoutSoon": "Checkout is coming soon.",
+    "unavailable": "No longer available — removed from the total.",
+    "priceChanged": "Price updated since you added it.",
+    "loading": "Loading your cart…",
+    "quoteInstead": "Buying in bulk? Request a quote instead"
+  },
+  "quote": {
+    "title": "Request a quote",
+    "intro": "Tell us what you need and where it should go. We reply with prices and delivery details.",
+    "contactSection": "Your details",
+    "itemsSection": "What you need",
+    "deliverySection": "Delivery",
+    "name": "Full name",
+    "mobile": "Mobile number",
+    "mobileHint": "10 digits, e.g. 98XXXXXXXX. We reply by phone or WhatsApp.",
+    "email": "Email",
+    "businessName": "Business name",
+    "optional": "optional",
+    "product": "Product",
+    "productHint": "Pick from our list or type anything we don't list.",
+    "quantity": "Quantity",
+    "unit": "Unit",
+    "unitPlaceholder": "kg, bag, piece…",
+    "addItem": "Add another item",
+    "removeItem": "Remove item",
+    "deliveryLocation": "Delivery location",
+    "deliveryHint": "Village / municipality, ward and district, or \"pickup\".",
+    "message": "Anything else?",
+    "messagePlaceholder": "Brand, grade, size, preferred delivery date…",
+    "submit": "Send request",
+    "submitting": "Sending…",
+    "fromCart": "Items from your cart were added below.",
+    "errors": {
+      "required": "Required.",
+      "tooLong": "Too long.",
+      "mobile": "Enter a 10-digit Nepal mobile number starting with 96, 97 or 98.",
+      "email": "Enter a valid email or leave it empty.",
+      "quantity": "Enter a quantity above 0.",
+      "items": "Add at least one item.",
+      "summary": "Please fix the highlighted fields.",
+      "server": "We couldn't send your request. Please try again, or contact us directly."
+    },
+    "successTitle": "Request received",
+    "successText": "Your reference number is",
+    "successNext": "Keep this number. We will contact you on the mobile number you gave.",
+    "successWhatsApp": "Send the reference on WhatsApp",
+    "newRequest": "Send another request",
+    "nextTitle": "What happens next",
+    "next": [
+      {
+        "title": "We check your list",
+        "text": "Availability, brands and the best price for your quantity."
+      },
+      {
+        "title": "We reply with a quote",
+        "text": "Price and delivery details by phone or WhatsApp."
+      },
+      {
+        "title": "You confirm",
+        "text": "Pay by scanning our business QR code. We confirm once payment is checked."
+      }
+    ],
+    "whatsappMessage": "Hello, I sent a quote request. Reference: {ref}"
   }
 }
