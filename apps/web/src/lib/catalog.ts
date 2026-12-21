@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { isValidObjectId, type Types } from "mongoose";
 import { connectDb } from "./db";
+import { photoUrl } from "./cloudinary";
 import { CategoryModel, ProductModel } from "@/models";
 import type { Locale } from "@/i18n/config";
 
@@ -22,12 +23,15 @@ export type ProductSummary = {
   cartAllowed: boolean;
   /** FR-19: can be ordered from outside Nepal (still needs cartAllowed). */
   exportAllowed: boolean;
+  /** Cover photo (Cloudinary delivery URL), or null for the category placeholder. */
   imageUrl: string | null;
 };
 
 export type ProductDetail = ProductSummary & {
   description: string | null;
   categoryName: string;
+  /** Every photo in display order; the first is imageUrl. */
+  photos: { url: string; width: number; height: number }[];
 };
 
 export type CategorySummary = {
@@ -58,7 +62,7 @@ type ProductRow = {
   inStock: boolean;
   cartBlocked: boolean;
   availableForExport?: boolean;
-  images: { url: string; sortOrder: number }[];
+  images: { publicId: string; width: number; height: number }[];
 };
 
 const categoryFields = "slug nameEn nameNe cartBlocked";
@@ -69,7 +73,6 @@ const localName = (locale: Locale, en: string, ne?: string | null) => (locale ==
 
 function toSummary(p: ProductRow, c: CategoryRow, locale: Locale): ProductSummary {
   const price = p.estimatedPricePaisa != null ? p.estimatedPricePaisa / 100 : null;
-  const firstImage = [...p.images].sort((a, b) => a.sortOrder - b.sortOrder)[0];
   return {
     id: p._id.toString(),
     slug: p.slug,
@@ -81,7 +84,7 @@ function toSummary(p: ProductRow, c: CategoryRow, locale: Locale): ProductSummar
     inStock: p.inStock,
     cartAllowed: price !== null && p.inStock && !p.cartBlocked && !c.cartBlocked,
     exportAllowed: Boolean(p.availableForExport),
-    imageUrl: firstImage?.url ?? null,
+    imageUrl: p.images[0] ? photoUrl(p.images[0].publicId) : null,
   };
 }
 
@@ -193,6 +196,10 @@ export async function getProduct(
     ...toSummary(p, category, locale),
     description: (locale === "ne" && p.descriptionNe) || p.descriptionEn || null,
     categoryName: localName(locale, category.nameEn, category.nameNe),
+    photos: p.images.flatMap(({ publicId, width, height }) => {
+      const url = photoUrl(publicId);
+      return url ? [{ url, width, height }] : [];
+    }),
   };
 }
 

@@ -33,4 +33,6 @@ npm run admin:create -w @pitl/web -- --email owner@example.com --name "Owner Nam
 
 With `ADMIN_EMAIL`, `ADMIN_NAME` and `ADMIN_PASSWORD` set in `apps/web/.env`, plain `npm run admin:create -w @pitl/web` is enough; otherwise it asks for the password without showing it. To move the account to another email address, add `--replace`. Both a reset and a move sign the account out of every device.
 
+Product photos are stored on Cloudinary. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` in `apps/web/.env`; without them the product form can't upload and products show their category placeholder. Photos go from the browser straight to Cloudinary (folder `pitl/products`) and are resized there on delivery.
+
 > The npm scripts call Node directly because the folder name contains `&`, which breaks Windows command shims.

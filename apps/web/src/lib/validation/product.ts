@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { PRODUCT_STATUSES } from "@/models/enums";
+import { MAX_PRODUCT_PHOTOS, PRODUCT_PHOTO_ID } from "@/lib/product-photos";
 
 // Admin is English-only, so messages are shown as written.
 
@@ -20,6 +21,31 @@ const checkbox = z
   .string()
   .optional()
   .transform((v) => v === "on");
+
+const photo = z.object({
+  publicId: z.string().regex(PRODUCT_PHOTO_ID, "A photo in the list was not uploaded through this form. Remove it and upload it again."),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+});
+
+/** The photo list arrives as JSON in one hidden field, in display order. */
+const photos = z
+  .string()
+  .default("[]")
+  .transform((v, ctx) => {
+    try {
+      return JSON.parse(v) as unknown;
+    } catch {
+      ctx.addIssue({ code: "custom", message: "The photo list was damaged. Reload the page and try again." });
+      return z.NEVER;
+    }
+  })
+  .pipe(
+    z
+      .array(photo, "The photo list was damaged. Reload the page and try again.")
+      .max(MAX_PRODUCT_PHOTOS, `Keep it to ${MAX_PRODUCT_PHOTOS} photos or fewer.`)
+      .refine((list) => new Set(list.map((p) => p.publicId)).size === list.length, "The same photo is listed twice."),
+  );
 
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -43,6 +69,7 @@ export const productSchema = z.object({
   availableForExport: checkbox,
   status: z.enum(PRODUCT_STATUSES, "Choose a status."),
   sortOrder: z.coerce.number().int("Whole numbers only.").min(0).max(100_000).catch(0),
+  photos,
 });
 
 export type ProductInput = z.output<typeof productSchema>;

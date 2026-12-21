@@ -1,6 +1,7 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Suspense, type ReactNode } from "react";
-import { Plus, Search, X } from "lucide-react";
+import { ImageOff, Plus, Search, X } from "lucide-react";
 import { formatNpr } from "@/lib/format";
 import { getCategoryOptions, listProducts, PRODUCTS_PAGE_SIZE, type ProductFilters, type ProductRow } from "@/lib/admin/products";
 import { buttonClass, inputClass } from "@/components/admin/form";
@@ -125,9 +126,14 @@ async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, 
               <tbody className="divide-y divide-border">
                 {products.map((p) => (
                   <tr key={p.id} className="group relative transition-colors hover:bg-muted/60">
-                    <td className="px-5 py-3.5">
-                      <ProductLink product={p} />
-                      {p.nameNe && <span lang="ne" className="block text-muted-foreground">{p.nameNe}</span>}
+                    <td className="px-5 py-3">
+                      <div className="flex items-center gap-3">
+                        <Thumb src={p.thumbUrl} />
+                        <div className="min-w-0">
+                          <ProductLink product={p} />
+                          {p.nameNe && <span lang="ne" className="block text-muted-foreground">{p.nameNe}</span>}
+                        </div>
+                      </div>
                     </td>
                     <td className="px-5 py-3.5">{p.categoryName}</td>
                     <td className="px-5 py-3.5 text-right">
@@ -147,8 +153,9 @@ async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, 
             {/* Narrow screens: one card per product. */}
             <ul className="divide-y divide-border lg:hidden">
               {products.map((p) => (
-                <li key={p.id} className="group relative flex items-start justify-between gap-4 px-4 py-4 hover:bg-muted/60">
-                  <div className="min-w-0">
+                <li key={p.id} className="group relative flex items-start gap-3 px-4 py-4 hover:bg-muted/60">
+                  <Thumb src={p.thumbUrl} />
+                  <div className="min-w-0 flex-1">
                     <ProductLink product={p} />
                     {p.nameNe && <span lang="ne" className="block text-sm text-muted-foreground">{p.nameNe}</span>}
                     <p className="mt-1 text-sm text-muted-foreground">{p.categoryName}</p>
@@ -182,6 +189,22 @@ function ProductLink({ product }: { product: ProductRow }) {
     >
       {product.nameEn}
     </Link>
+  );
+}
+
+/** Cover photo, or a quiet marker so products still missing photos stand out. */
+function Thumb({ src }: { src: string | null }) {
+  return (
+    <span className="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-md border border-border bg-muted text-muted-foreground">
+      {src ? (
+        <Image src={src} alt="" fill sizes="48px" className="object-cover" />
+      ) : (
+        <>
+          <ImageOff aria-hidden className="size-4" />
+          <span className="sr-only">No photo</span>
+        </>
+      )}
+    </span>
   );
 }
 

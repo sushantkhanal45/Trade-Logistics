@@ -21,11 +21,15 @@ const categorySchema = new Schema(
   { timestamps: true },
 );
 
-const productImageSchema = new Schema({
-  url: { type: String, required: true },
-  alt: String,
-  sortOrder: { type: Number, default: 0 },
-});
+/** A photo on Cloudinary. Array order is display order; the first is the cover. */
+const productImageSchema = new Schema(
+  {
+    publicId: { type: String, required: true },
+    width: { type: Number, required: true },
+    height: { type: Number, required: true },
+  },
+  { _id: false },
+);
 
 const productSchema = new Schema(
   {
