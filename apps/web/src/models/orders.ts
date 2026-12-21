@@ -1,0 +1,93 @@
+// Orders, payment, invoice (FR-13 to FR-16, FR-18). Money in whole paisa.
+import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+
+const { ObjectId } = Schema.Types;
+
+export const ORDER_STATUSES = [
+  "PENDING_PAYMENT",
+  "PLACED",
+  "PAYMENT_SUBMITTED",
+  "PAYMENT_VERIFIED",
+  "PROCESSING",
+  "DISPATCHED",
+  "READY_FOR_PICKUP",
+  "COMPLETED",
+  "CANCELLED",
+  "REFUNDED",
+] as const;
+export const FULFILMENTS = ["DELIVERY", "PICKUP"] as const;
+export const PAYMENT_METHODS = ["QR", "CASH"] as const;
+
+/** Prices are snapshotted at order time; invoices use these, not current prices. */
+const orderItemSchema = new Schema({
+  productId: { type: ObjectId, ref: "Product", default: null },
+  name: { type: String, required: true },
+  unit: { type: String, required: true },
+  quantity: { type: Number, required: true },
+  unitPricePaisa: { type: Number, required: true },
+  lineTotalPaisa: { type: Number, required: true },
+});
+
+const orderSchema = new Schema(
+  {
+    /** e.g. PITL-2083-09-00001 (year-month lets us find the Google Sheet tab) */
+    orderNo: { type: String, required: true, unique: true },
+    status: { type: String, enum: ORDER_STATUSES, required: true },
+    locale: { type: String, default: "en" },
+    customerName: { type: String, required: true },
+    mobile: { type: String, required: true, index: true },
+    email: String,
+    fulfilment: { type: String, enum: FULFILMENTS, required: true },
+    address: String,
+    preferredDate: Date,
+    notes: String,
+    paymentMethod: { type: String, enum: PAYMENT_METHODS, required: true },
+    items: { type: [orderItemSchema], required: true },
+    subtotalPaisa: { type: Number, required: true },
+    deliveryChargePaisa: { type: Number, default: 0 },
+    totalPaisa: { type: Number, required: true },
+    transactionId: String,
+    /** Private Google Drive link, never public. */
+    screenshotUrl: String,
+    whatsappConsent: { type: Boolean, default: false },
+    termsAccepted: { type: Boolean, default: false },
+    verifiedById: { type: ObjectId, ref: "AdminUser", default: null },
+    verifiedAt: Date,
+    rejectionReason: String,
+    /** Separate manual bill number if the firm issues one (FR-16). */
+    manualBillNo: String,
+    expiresAt: Date,
+    sheetSyncedAt: Date,
+  },
+  { timestamps: true },
+);
+orderSchema.index({ status: 1, createdAt: -1 });
+
+export const INVOICE_STATUSES = ["ISSUED", "CANCELLED"] as const;
+
+/**
+ * Generated automatically when payment is verified (FR-18). Never edited;
+ * corrections cancel and re-issue with the next number.
+ */
+const invoiceSchema = new Schema({
+  /** e.g. INV-2083-09-00001, sequential without gaps (see nextSequence) */
+  invoiceNo: { type: String, required: true, unique: true },
+  orderId: { type: ObjectId, ref: "Order", required: true, index: true },
+  status: { type: String, enum: INVOICE_STATUSES, default: "ISSUED" },
+  issuedAt: { type: Date, default: Date.now },
+  totalPaisa: { type: Number, required: true },
+  pdfUrl: String,
+  /** Random token for the buyer's private download link (no login). */
+  accessToken: { type: String, required: true, unique: true },
+  cancelReason: String,
+  /** The cancelled invoice this one re-issues, if any. */
+  replacesId: { type: ObjectId, ref: "Invoice" },
+});
+invoiceSchema.index({ replacesId: 1 }, { unique: true, sparse: true });
+
+export type Order = InferSchemaType<typeof orderSchema>;
+export type OrderItem = InferSchemaType<typeof orderItemSchema>;
+export type Invoice = InferSchemaType<typeof invoiceSchema>;
+
+export const OrderModel = (models.Order as Model<Order>) ?? model("Order", orderSchema);
+export const InvoiceModel = (models.Invoice as Model<Invoice>) ?? model("Invoice", invoiceSchema);

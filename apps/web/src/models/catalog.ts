@@ -1,0 +1,69 @@
+// Catalog (FR-01, FR-09, FR-12). Requirement IDs refer to the PRD.
+// Money is stored in whole paisa (NPR × 100) so sums stay exact.
+import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+
+const { ObjectId } = Schema.Types;
+
+const categorySchema = new Schema(
+  {
+    slug: { type: String, required: true, unique: true },
+    nameEn: { type: String, required: true },
+    nameNe: String,
+    imageUrl: String,
+    sortOrder: { type: Number, default: 0 },
+    isPublished: { type: Boolean, default: true },
+    /** Blocks every product in this category from the cart (e.g. fuel/coal until confirmed). */
+    cartBlocked: { type: Boolean, default: false },
+  },
+  { timestamps: true },
+);
+
+export const PRODUCT_STATUSES = ["DRAFT", "PUBLISHED"] as const;
+
+const productImageSchema = new Schema({
+  url: { type: String, required: true },
+  alt: String,
+  sortOrder: { type: Number, default: 0 },
+});
+
+const productSchema = new Schema(
+  {
+    slug: { type: String, required: true, unique: true },
+    categoryId: { type: ObjectId, ref: "Category", required: true },
+    nameEn: { type: String, required: true },
+    nameNe: String,
+    descriptionEn: String,
+    descriptionNe: String,
+    /** kg, bag, piece, box, litre... */
+    unit: { type: String, required: true },
+    minOrderQty: Number,
+    /** Estimated price per unit in paisa. Null = "Ask for price", not sellable via cart. */
+    estimatedPricePaisa: { type: Number, default: null },
+    inStock: { type: Boolean, default: true },
+    cartBlocked: { type: Boolean, default: false },
+    status: { type: String, enum: PRODUCT_STATUSES, default: "DRAFT" },
+    sortOrder: { type: Number, default: 0 },
+    images: { type: [productImageSchema], default: [] },
+  },
+  { timestamps: true },
+);
+productSchema.index({ categoryId: 1, status: 1 });
+
+/** Every estimated-price change, with who made it (FR-09). */
+const priceChangeSchema = new Schema({
+  productId: { type: ObjectId, ref: "Product", required: true, index: true },
+  oldPricePaisa: { type: Number, default: null },
+  newPricePaisa: { type: Number, default: null },
+  changedById: { type: ObjectId, ref: "AdminUser", required: true },
+  changedAt: { type: Date, default: Date.now },
+});
+
+export type Category = InferSchemaType<typeof categorySchema>;
+export type Product = InferSchemaType<typeof productSchema>;
+export type PriceChange = InferSchemaType<typeof priceChangeSchema>;
+
+// `models.X ??` reuses the compiled model across dev hot reloads.
+export const CategoryModel = (models.Category as Model<Category>) ?? model("Category", categorySchema);
+export const ProductModel = (models.Product as Model<Product>) ?? model("Product", productSchema);
+export const PriceChangeModel =
+  (models.PriceChange as Model<PriceChange>) ?? model("PriceChange", priceChangeSchema);

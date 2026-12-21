@@ -1,15 +1,20 @@
 import "server-only";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@/generated/prisma/client";
+import mongoose from "mongoose";
 
-const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+const globalForMongo = globalThis as unknown as { mongoose?: Promise<typeof mongoose> };
 
-function createClient() {
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) throw new Error("DATABASE_URL is not set");
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+/**
+ * Connects once and reuses the connection across hot reloads and requests.
+ * Call `await connectDb()` before using any model.
+ */
+export function connectDb() {
+  if (!globalForMongo.mongoose) {
+    const uri = process.env.MONGODB_URI;
+    if (!uri) throw new Error("MONGODB_URI is not set");
+    globalForMongo.mongoose = mongoose.connect(uri).catch((err) => {
+      globalForMongo.mongoose = undefined; // let the next request retry
+      throw err;
+    });
+  }
+  return globalForMongo.mongoose;
 }
-
-/** Single Prisma client, reused across hot reloads in development. */
-export const db = globalForPrisma.prisma ?? createClient();
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db;

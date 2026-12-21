@@ -16,14 +16,13 @@ docs/
 ## Getting started
 
 ```bash
-npm install                 # installs all workspaces, generates the Prisma client
-cp apps/web/.env.example apps/web/.env.local
-cp apps/web/.env.example apps/web/.env    # for the Prisma CLI
+npm install                 # installs all workspaces
+cp apps/web/.env.example apps/web/.env.local   # then set MONGODB_URI
 npm run dev                 # http://localhost:3000
 ```
 
 Other commands (run from the repo root): `npm run build`, `npm run lint`, `npm run typecheck`.
 
-Database commands: `npm run db:validate -w @pitl/web`, `npm run db:migrate -w @pitl/web`.
+Database: MongoDB through Mongoose. Models are in `apps/web/src/models/`; call `connectDb()` from `src/lib/db.ts` before querying. Load demo data with `npm run db:seed -w @pitl/web`.
 
 > The npm scripts call Node directly because the folder name contains `&`, which breaks Windows command shims.
