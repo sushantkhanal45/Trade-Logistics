@@ -16,7 +16,7 @@ export default async function DashboardPage() {
     { label: "Drafts", value: counts.drafts, href: "/admin/products?status=DRAFT" },
     { label: "Published without a price", value: counts.unpriced, href: "/admin/products?status=PUBLISHED&price=none" },
     { label: "Marked out of stock", value: counts.outOfStock, href: "/admin/products?status=PUBLISHED&stock=out" },
-    { label: "New quote requests", value: counts.newQuotes },
+    { label: "New quote requests", value: counts.newQuotes, href: "/admin/quotes" },
   ];
 
   return (

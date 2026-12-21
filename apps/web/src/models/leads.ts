@@ -1,7 +1,8 @@
 // Leads (FR-03, FR-07, FR-06).
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+import { LEAD_STATUSES } from "./enums";
 
-export const LEAD_STATUSES = ["NEW", "IN_PROGRESS", "HANDLED"] as const;
+export { LEAD_STATUSES };
 export const INQUIRY_TYPES = ["CONTACT", "TRADE"] as const;
 
 const quoteItemSchema = new Schema(
@@ -30,6 +31,9 @@ const quoteRequestSchema = new Schema(
   },
   { timestamps: { createdAt: true, updatedAt: false } },
 );
+// Admin inbox: one status tab, newest first; and the "All" tab.
+quoteRequestSchema.index({ status: 1, createdAt: -1, _id: -1 });
+quoteRequestSchema.index({ createdAt: -1, _id: -1 });
 
 const inquirySchema = new Schema(
   {
