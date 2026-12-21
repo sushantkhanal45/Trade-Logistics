@@ -3,13 +3,13 @@
  * PRODUCTS AND PRICES BELOW ARE DEMO DATA ONLY — replace with the client's real
  * product list before launch. Never run this against the production database.
  *
- * Run: npm run db:seed -w @pitl/web   (reads MONGODB_URI from .env.local)
+ * Run: npm run db:seed -w @pitl/web   (reads MONGODB_URI from .env)
  */
 import { config } from "dotenv";
 import mongoose from "mongoose";
 import { CategoryModel, ProductModel } from "../src/models";
 
-config({ path: ".env.local" });
+config({ path: ".env" });
 
 const categories = [
   { slug: "grocery", nameEn: "Grocery & Grains", nameNe: "किराना तथा गल्ला" },
@@ -56,7 +56,7 @@ const products: Demo[] = [
 
 async function main() {
   const uri = process.env.MONGODB_URI;
-  if (!uri) throw new Error("MONGODB_URI is not set (apps/web/.env.local)");
+  if (!uri) throw new Error("MONGODB_URI is not set (apps/web/.env)");
   await mongoose.connect(uri);
   await Promise.all([CategoryModel.syncIndexes(), ProductModel.syncIndexes()]);
 

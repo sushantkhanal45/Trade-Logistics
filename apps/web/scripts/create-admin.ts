@@ -3,6 +3,9 @@
  *
  *   npm run admin:create -w @pitl/web -- --email owner@example.com --name "Pawan"
  *
+ * --email and --name default to ADMIN_EMAIL and ADMIN_NAME in apps/web/.env, so with
+ * those and ADMIN_PASSWORD set, `npm run admin:create -w @pitl/web` needs no arguments.
+ *
  * Run it again with the same email to reset the password. To hand the account to a new
  * email address, add --replace. Either way, every signed-in device is signed out.
  *
@@ -15,7 +18,7 @@ import mongoose from "mongoose";
 import { hashPassword } from "../src/lib/auth/password";
 import { AdminSessionModel, AdminUserModel } from "../src/models";
 
-config({ path: ".env.local" });
+config({ path: ".env" });
 
 const MIN_PASSWORD = 10;
 
@@ -44,11 +47,11 @@ async function main() {
     },
   });
 
-  const email = values.email?.trim().toLowerCase();
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Pass a valid --email.");
+  const email = (values.email ?? process.env.ADMIN_EMAIL)?.trim().toLowerCase();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Pass a valid --email (or set ADMIN_EMAIL in apps/web/.env).");
 
   const uri = process.env.MONGODB_URI;
-  if (!uri) throw new Error("MONGODB_URI is not set (apps/web/.env.local).");
+  if (!uri) throw new Error("MONGODB_URI is not set (apps/web/.env).");
   await mongoose.connect(uri);
 
   const accounts = await AdminUserModel.find().select("email name").lean();
@@ -62,10 +65,10 @@ async function main() {
     throw new Error(`The admin account is ${existing.email}. To move it to ${email}, run again with --replace.`);
   }
 
-  const name = values.name?.trim() || existing?.name;
-  if (!name) throw new Error("Pass --name.");
+  const name = (values.name ?? process.env.ADMIN_NAME)?.trim() || existing?.name;
+  if (!name) throw new Error("Pass --name (or set ADMIN_NAME in apps/web/.env).");
 
-  const password = process.env.ADMIN_PASSWORD ?? (await askHidden(`Password for ${email}: `));
+  const password = process.env.ADMIN_PASSWORD || (await askHidden(`Password for ${email}: `));
   if (password.length < MIN_PASSWORD) throw new Error(`Use at least ${MIN_PASSWORD} characters.`);
   if (!process.env.ADMIN_PASSWORD && password !== (await askHidden("Repeat password: "))) {
     throw new Error("Passwords don't match.");

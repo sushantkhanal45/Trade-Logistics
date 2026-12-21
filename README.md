@@ -17,7 +17,7 @@ docs/
 
 ```bash
 npm install                 # installs all workspaces
-cp apps/web/.env.example apps/web/.env.local   # then set MONGODB_URI
+cp apps/web/.env.example apps/web/.env   # then set MONGODB_URI
 npm run dev                 # http://localhost:3000
 ```
 
@@ -31,6 +31,6 @@ Admin panel: `/admin`. There is no public sign-up; there is one admin account. C
 npm run admin:create -w @pitl/web -- --email owner@example.com --name "Owner Name"
 ```
 
-It asks for the password without showing it. To move the account to another email address, add `--replace`. Both a reset and a move sign the account out of every device.
+With `ADMIN_EMAIL`, `ADMIN_NAME` and `ADMIN_PASSWORD` set in `apps/web/.env`, plain `npm run admin:create -w @pitl/web` is enough; otherwise it asks for the password without showing it. To move the account to another email address, add `--replace`. Both a reset and a move sign the account out of every device.
 
 > The npm scripts call Node directly because the folder name contains `&`, which breaks Windows command shims.
