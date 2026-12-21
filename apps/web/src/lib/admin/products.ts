@@ -162,7 +162,7 @@ export async function getPriceHistory(productId: string, limit = 20): Promise<Pr
     id: r._id.toString(),
     oldPricePaisa: r.oldPricePaisa ?? null,
     newPricePaisa: r.newPricePaisa ?? null,
-    changedBy: names.get(r.changedById.toString()) ?? "Former staff",
+    changedBy: names.get(r.changedById.toString()) ?? "Unknown",
     changedAt: r.changedAt.toISOString(),
   }));
 }

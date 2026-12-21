@@ -19,7 +19,7 @@ export default function LoginPage({ searchParams }: PageProps<"/admin/login">) {
           </Suspense>
         </div>
         <p className="mt-6 text-sm text-muted-foreground">
-          Staff accounts are created by the owner. Forgot your password? Ask the owner to reset it.
+          Forgot your password? Ask whoever looks after the website to reset it.
         </p>
       </div>
     </main>

@@ -81,7 +81,7 @@ export async function leadActivity(entity: LeadEntity, id: string): Promise<Lead
     const data = (l.data ?? {}) as { from?: LeadStatus; to?: LeadStatus; note?: string };
     return {
       id: l._id.toString(),
-      actor: (l.actorId && names.get(l.actorId.toString())) ?? "Former staff",
+      actor: (l.actorId && names.get(l.actorId.toString())) ?? "Unknown",
       from: data.from ?? null,
       to: data.to ?? null,
       note: data.note ?? null,

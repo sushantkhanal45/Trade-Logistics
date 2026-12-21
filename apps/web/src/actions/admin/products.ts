@@ -4,7 +4,7 @@ import mongoose, { isValidObjectId } from "mongoose";
 import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
 import { connectDb } from "@/lib/db";
-import { can, requireAdmin } from "@/lib/auth/dal";
+import { requireAdmin } from "@/lib/auth/dal";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { productSchema, type ProductField, type ProductInput } from "@/lib/validation/product";
 import { AuditLogModel, CategoryModel, PriceChangeModel, ProductModel } from "@/models";
@@ -79,13 +79,6 @@ export async function saveProduct(
 
     const oldPrice = existing?.estimatedPricePaisa ?? null;
     const priceChanged = productId ? oldPrice !== doc.estimatedPricePaisa : doc.estimatedPricePaisa !== null;
-    if (priceChanged && !can(admin, "editPrices")) {
-      return {
-        status: "invalid",
-        errors: { price: "You don't have permission to change prices. Ask the owner." },
-      };
-    }
-
     await mongoose.connection.transaction(async (session) => {
       let id: string;
       if (productId) {

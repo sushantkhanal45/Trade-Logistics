@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { connectDb } from "@/lib/db";
-import { AdminUserModel, type ADMIN_ROLES } from "@/models";
+import { AdminUserModel } from "@/models";
 import { readSession } from "./session";
 
 /**
@@ -14,25 +14,7 @@ export type CurrentAdmin = {
   id: string;
   name: string;
   email: string;
-  role: (typeof ADMIN_ROLES)[number];
-  canEditPrices: boolean;
-  canVerifyPayments: boolean;
 };
-
-export type Permission = "editPrices" | "verifyPayments" | "manageStaff";
-
-/** Owners can do everything; staff get what the owner has ticked for them. */
-export function can(admin: CurrentAdmin, permission: Permission): boolean {
-  if (admin.role === "OWNER") return true;
-  switch (permission) {
-    case "editPrices":
-      return admin.canEditPrices;
-    case "verifyPayments":
-      return admin.canVerifyPayments;
-    case "manageStaff":
-      return false;
-  }
-}
 
 /** The signed-in, active admin, or null. Deduplicated per request. */
 export const getCurrentAdmin = cache(async (): Promise<CurrentAdmin | null> => {
@@ -40,16 +22,13 @@ export const getCurrentAdmin = cache(async (): Promise<CurrentAdmin | null> => {
   if (!adminId) return null;
   await connectDb();
   const user = await AdminUserModel.findOne({ _id: adminId, isActive: true })
-    .select("name email role canEditPrices canVerifyPayments")
+    .select("name email")
     .lean();
   if (!user) return null;
   return {
     id: user._id.toString(),
     name: user.name,
     email: user.email,
-    role: user.role,
-    canEditPrices: user.canEditPrices,
-    canVerifyPayments: user.canVerifyPayments,
   };
 });
 

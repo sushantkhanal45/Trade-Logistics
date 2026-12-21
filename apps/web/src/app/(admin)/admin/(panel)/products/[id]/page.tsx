@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { saveProduct } from "@/actions/admin/products";
-import { can, requireAdmin } from "@/lib/auth/dal";
+import { requireAdmin } from "@/lib/auth/dal";
 import { getCategoryOptions, getPriceHistory, getProductForEdit } from "@/lib/admin/products";
 import { formatNpr } from "@/lib/format";
 import { formatDateTime } from "@/lib/admin/format";
@@ -26,7 +26,7 @@ export default function EditProductPage({ params, searchParams }: PageProps<"/ad
 }
 
 async function EditProduct({ params, searchParams }: Pick<PageProps<"/admin/products/[id]">, "params" | "searchParams">) {
-  const admin = await requireAdmin();
+  await requireAdmin();
   const { id } = await params;
   const { created } = await searchParams;
 
@@ -54,7 +54,6 @@ async function EditProduct({ params, searchParams }: Pick<PageProps<"/admin/prod
           action={saveProduct.bind(null, product.id)}
           categories={categories}
           product={product}
-          canEditPrices={can(admin, "editPrices")}
           publicHref={product.publicPath ?? undefined}
         />
 

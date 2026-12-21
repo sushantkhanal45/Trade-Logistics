@@ -25,12 +25,12 @@ Other commands (run from the repo root): `npm run build`, `npm run lint`, `npm r
 
 Database: MongoDB through Mongoose. Models are in `apps/web/src/models/`; call `connectDb()` from `src/lib/db.ts` before querying. Load demo data with `npm run db:seed -w @pitl/web`.
 
-Admin panel: `/admin`. There is no public sign-up; create the first owner account (or reset a password) with:
+Admin panel: `/admin`. There is no public sign-up; there is one admin account. Create it (or reset its password) with:
 
 ```bash
-npm run admin:create -w @pitl/web -- --email owner@example.com --name "Owner Name" --role OWNER
+npm run admin:create -w @pitl/web -- --email owner@example.com --name "Owner Name"
 ```
 
-It asks for the password without showing it. Owners can do everything; staff can edit products but change prices only if `canEditPrices` is set on their account.
+It asks for the password without showing it. To move the account to another email address, add `--replace`. Both a reset and a move sign the account out of every device.
 
 > The npm scripts call Node directly because the folder name contains `&`, which breaks Windows command shims.

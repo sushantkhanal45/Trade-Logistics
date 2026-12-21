@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { saveProduct } from "@/actions/admin/products";
-import { can, requireAdmin } from "@/lib/auth/dal";
+import { requireAdmin } from "@/lib/auth/dal";
 import { getCategoryOptions } from "@/lib/admin/products";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { BackLink } from "@/components/admin/BackLink";
@@ -22,11 +22,11 @@ export default function NewProductPage() {
 }
 
 async function NewProductForm() {
-  const admin = await requireAdmin();
+  await requireAdmin();
   const categories = await getCategoryOptions();
   return (
     <div className="mt-8">
-      <ProductForm action={saveProduct.bind(null, null)} categories={categories} product={null} canEditPrices={can(admin, "editPrices")} />
+      <ProductForm action={saveProduct.bind(null, null)} categories={categories} product={null} />
     </div>
   );
 }

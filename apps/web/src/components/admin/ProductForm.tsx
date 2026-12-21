@@ -5,14 +5,13 @@ import Link from "next/link";
 import type { ProductFormState } from "@/actions/admin/products";
 import type { CategoryOption, ProductEditData } from "@/lib/admin/products";
 import { slugify, type ProductField } from "@/lib/validation/product";
-import { buttonClass, errorProps, Field, inputClass, lockedInputClass, textareaClass } from "./form";
+import { buttonClass, errorProps, Field, inputClass, textareaClass } from "./form";
 import { cn } from "@/lib/utils";
 
 type Props = {
   action: (state: ProductFormState, formData: FormData) => Promise<ProductFormState>;
   categories: CategoryOption[];
   product: ProductEditData | null;
-  canEditPrices: boolean;
   /** Public URL of the product, when it is published. */
   publicHref?: string;
 };
@@ -37,7 +36,7 @@ const fieldLabels: Record<ProductField, string> = {
   sortOrder: "Sort order",
 };
 
-export function ProductForm({ action, categories, product, canEditPrices, publicHref }: Props) {
+export function ProductForm({ action, categories, product, publicHref }: Props) {
   const [state, dispatch, pending] = useActionState(action, { status: "idle" });
   const errors: Partial<Record<ProductField, string>> = state.status === "invalid" ? state.errors : {};
   // Ids are unique per form instance: Next keeps the previous page mounted (hidden) during
@@ -172,15 +171,14 @@ export function ProductForm({ action, categories, product, canEditPrices, public
             htmlFor={fid("price")}
             optional
             error={err("price").error}
-            hint={canEditPrices ? "Leave empty to show “Ask for price”. Unpriced products can't be added to the cart." : "Only the owner or staff with price permission can change this."}
+            hint="Leave empty to show “Ask for price”. Unpriced products can't be added to the cart."
           >
             <input
               id={fid("price")}
               name="price"
               inputMode="decimal"
               defaultValue={price}
-              readOnly={!canEditPrices}
-              className={cn(inputClass, "tabular-nums", !canEditPrices && lockedInputClass)}
+              className={cn(inputClass, "tabular-nums")}
               {...err("price").props}
             />
           </Field>

@@ -9,9 +9,6 @@ export const inputClass =
   "focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/30 " +
   "aria-invalid:border-destructive";
 
-/** For inputs the current user may see but not change. (Not a :read-only variant: selects always match it.) */
-export const lockedInputClass = "bg-muted text-muted-foreground";
-
 export const textareaClass = cn(inputClass, "h-auto min-h-28 py-2 leading-relaxed");
 
 export function Field({
