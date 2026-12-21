@@ -1,0 +1,179 @@
+import "server-only";
+import { isValidObjectId, type Types } from "mongoose";
+import { connectDb } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth/dal";
+import { AdminUserModel, CategoryModel, PriceChangeModel, ProductModel, PRODUCT_STATUSES, QuoteRequestModel } from "@/models";
+
+// Admin reads are never cached: staff must see what is in the database right now.
+// Each export checks the session itself, so it is safe wherever it is called from.
+
+export type CategoryOption = { id: string; name: string; cartBlocked: boolean };
+
+export type ProductRow = {
+  id: string;
+  nameEn: string;
+  nameNe: string | null;
+  slug: string;
+  categoryName: string;
+  categorySlug: string;
+  unit: string;
+  pricePaisa: number | null;
+  inStock: boolean;
+  status: (typeof PRODUCT_STATUSES)[number];
+  updatedAt: string;
+};
+
+export type ProductFilters = { q?: string; category?: string; status?: string; price?: string; stock?: string };
+
+export type ProductEditData = {
+  id: string;
+  nameEn: string;
+  nameNe: string;
+  slug: string;
+  categoryId: string;
+  unit: string;
+  descriptionEn: string;
+  descriptionNe: string;
+  pricePaisa: number | null;
+  minOrderQty: number | null;
+  inStock: boolean;
+  cartBlocked: boolean;
+  status: (typeof PRODUCT_STATUSES)[number];
+  sortOrder: number;
+  /** Public path when the product and its category are published, else null. */
+  publicPath: string | null;
+};
+
+export type PriceHistoryEntry = {
+  id: string;
+  oldPricePaisa: number | null;
+  newPricePaisa: number | null;
+  changedBy: string;
+  changedAt: string;
+};
+
+export async function getCategoryOptions(): Promise<CategoryOption[]> {
+  await requireAdmin();
+  await connectDb();
+  const rows = await CategoryModel.find().sort({ sortOrder: 1 }).select("nameEn cartBlocked").lean();
+  return rows.map((c) => ({ id: c._id.toString(), name: c.nameEn, cartBlocked: c.cartBlocked }));
+}
+
+const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+export const PRODUCTS_PAGE_SIZE = 50;
+
+export type ProductPage = { rows: ProductRow[]; total: number; page: number; pageCount: number };
+
+/** One page of products, newest edits first. _id breaks ties so pages never overlap. */
+export async function listProducts(filters: ProductFilters, requestedPage = 1): Promise<ProductPage> {
+  await requireAdmin();
+  await connectDb();
+
+  const query: Record<string, unknown> = {};
+  const q = filters.q?.trim();
+  if (q) {
+    const re = new RegExp(escapeRegex(q.slice(0, 80)), "i");
+    query.$or = [{ nameEn: re }, { nameNe: re }, { slug: re }];
+  }
+  if (filters.category && isValidObjectId(filters.category)) query.categoryId = filters.category;
+  if (filters.status && (PRODUCT_STATUSES as readonly string[]).includes(filters.status)) {
+    query.status = filters.status;
+  }
+  if (filters.price === "none") query.estimatedPricePaisa = null;
+  if (filters.stock === "out") query.inStock = false;
+
+  const total = await ProductModel.countDocuments(query);
+  const pageCount = Math.max(1, Math.ceil(total / PRODUCTS_PAGE_SIZE));
+  const page = Math.min(Math.max(1, Math.floor(requestedPage) || 1), pageCount);
+
+  const [products, categories] = await Promise.all([
+    ProductModel.find(query)
+      .sort({ updatedAt: -1, _id: -1 })
+      .skip((page - 1) * PRODUCTS_PAGE_SIZE)
+      .limit(PRODUCTS_PAGE_SIZE)
+      .select("nameEn nameNe slug categoryId unit estimatedPricePaisa inStock status updatedAt")
+      .lean(),
+    CategoryModel.find().select("nameEn slug").lean(),
+  ]);
+  const categoryById = new Map(categories.map((c) => [c._id.toString(), c]));
+
+  const rows = products.map((p) => {
+    const c = categoryById.get(p.categoryId.toString());
+    return {
+      id: p._id.toString(),
+      nameEn: p.nameEn,
+      nameNe: p.nameNe ?? null,
+      slug: p.slug,
+      categoryName: c?.nameEn ?? "—",
+      categorySlug: c?.slug ?? "",
+      unit: p.unit,
+      pricePaisa: p.estimatedPricePaisa ?? null,
+      inStock: p.inStock,
+      status: p.status,
+      updatedAt: p.updatedAt.toISOString(),
+    };
+  });
+  return { rows, total, page, pageCount };
+}
+
+export async function getProductForEdit(id: string): Promise<ProductEditData | null> {
+  await requireAdmin();
+  if (!isValidObjectId(id)) return null;
+  await connectDb();
+  const p = await ProductModel.findById(id).lean();
+  if (!p) return null;
+  const category = await CategoryModel.findById(p.categoryId).select("slug isPublished").lean();
+  return {
+    id: p._id.toString(),
+    nameEn: p.nameEn,
+    nameNe: p.nameNe ?? "",
+    slug: p.slug,
+    categoryId: p.categoryId.toString(),
+    unit: p.unit,
+    descriptionEn: p.descriptionEn ?? "",
+    descriptionNe: p.descriptionNe ?? "",
+    pricePaisa: p.estimatedPricePaisa ?? null,
+    minOrderQty: p.minOrderQty ?? null,
+    inStock: p.inStock,
+    cartBlocked: p.cartBlocked,
+    status: p.status,
+    sortOrder: p.sortOrder,
+    publicPath:
+      p.status === "PUBLISHED" && category?.isPublished ? `/en/products/${category.slug}/${p.slug}` : null,
+  };
+}
+
+export async function getPriceHistory(productId: string, limit = 20): Promise<PriceHistoryEntry[]> {
+  await requireAdmin();
+  if (!isValidObjectId(productId)) return [];
+  await connectDb();
+  const rows = await PriceChangeModel.find({ productId }).sort({ changedAt: -1 }).limit(limit).lean();
+  const names = new Map(
+    (
+      await AdminUserModel.find({ _id: { $in: rows.map((r) => r.changedById) } })
+        .select("name")
+        .lean<{ _id: Types.ObjectId; name: string }[]>()
+    ).map((u) => [u._id.toString(), u.name]),
+  );
+  return rows.map((r) => ({
+    id: r._id.toString(),
+    oldPricePaisa: r.oldPricePaisa ?? null,
+    newPricePaisa: r.newPricePaisa ?? null,
+    changedBy: names.get(r.changedById.toString()) ?? "Former staff",
+    changedAt: r.changedAt.toISOString(),
+  }));
+}
+
+export async function getDashboardCounts() {
+  await requireAdmin();
+  await connectDb();
+  const [published, drafts, unpriced, outOfStock, newQuotes] = await Promise.all([
+    ProductModel.countDocuments({ status: "PUBLISHED" }),
+    ProductModel.countDocuments({ status: "DRAFT" }),
+    ProductModel.countDocuments({ status: "PUBLISHED", estimatedPricePaisa: null }),
+    ProductModel.countDocuments({ status: "PUBLISHED", inStock: false }),
+    QuoteRequestModel.countDocuments({ status: "NEW" }),
+  ]);
+  return { published, drafts, unpriced, outOfStock, newQuotes };
+}
