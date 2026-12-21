@@ -1,11 +1,5 @@
 import { Check } from "lucide-react";
-import type { LeadStatus } from "@/models/enums";
-
-export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
-  NEW: "New",
-  IN_PROGRESS: "In progress",
-  HANDLED: "Handled",
-};
+import { LEAD_STATUS_LABELS, type LeadStatus } from "@/models/enums";
 
 /** Text plus a distinct mark per status, so colour is never the only signal. */
 export function LeadStatusBadge({ status }: { status: LeadStatus }) {

@@ -4,7 +4,7 @@ import { startTransition, useActionState, useEffect, useId, useRef, useState, ty
 import type { LeadStatusState } from "@/actions/admin/leads";
 import { LEAD_STATUSES, type LeadStatus } from "@/models/enums";
 import { buttonClass, textareaClass } from "@/components/admin/form";
-import { LEAD_STATUS_LABELS } from "@/components/admin/LeadStatusBadge";
+import { LEAD_STATUS_LABELS } from "@/models/enums";
 import { cn } from "@/lib/utils";
 
 const HINTS: Record<LeadStatus, string> = {

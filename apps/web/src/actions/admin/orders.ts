@@ -2,10 +2,12 @@
 
 import mongoose, { isValidObjectId } from "mongoose";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { site } from "@/config/site";
 import { connectDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/dal";
+import { deliverOutbox, enqueueSheetSync } from "@/lib/outbox";
 import {
   CANCELLABLE,
   CHARGE_EDITABLE,
@@ -180,6 +182,8 @@ export async function updateOrder(id: string, _prev: OrderActionState, formData:
         ],
         { session },
       );
+      // FR-17: status, verifier, invoice and bill numbers are written back to the order's row.
+      await enqueueSheetSync("Order", id, session);
       return "saved" as const;
     });
 
@@ -194,6 +198,7 @@ export async function updateOrder(id: string, _prev: OrderActionState, formData:
     return { status: "error", message: "Could not save. Please try again." };
   }
 
+  after(deliverOutbox);
   // The list, the dashboard tile and this page all change.
   revalidatePath("/admin", "layout");
   return { status: "saved", at: Date.now(), message: done };

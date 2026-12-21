@@ -1,7 +1,10 @@
 "use server";
 
 import { z } from "zod";
+import mongoose from "mongoose";
+import { after } from "next/server";
 import { connectDb } from "@/lib/db";
+import { deliverOutbox, enqueueSheetSync } from "@/lib/outbox";
 import { hashToken } from "@/lib/order";
 import { requiredText } from "@/lib/validation/common";
 import { OrderModel } from "@/models";
@@ -34,10 +37,16 @@ export async function submitPaymentReference(_prev: PaymentRefState, formData: F
 
   try {
     await connectDb();
-    const updated = await OrderModel.findOneAndUpdate(
-      { orderNo, accessTokenHash: hashToken(token), status: "PENDING_PAYMENT" },
-      { $set: { transactionId, status: "PAYMENT_SUBMITTED" }, $unset: { rejectionReason: 1 } },
-    );
+    const updated = await mongoose.connection.transaction(async (session) => {
+      const order = await OrderModel.findOneAndUpdate(
+        { orderNo, accessTokenHash: hashToken(token), status: "PENDING_PAYMENT" },
+        { $set: { transactionId, status: "PAYMENT_SUBMITTED" }, $unset: { rejectionReason: 1 } },
+        { session },
+      );
+      if (order) await enqueueSheetSync("Order", order._id.toString(), session); // FR-17: transaction ID in the row
+      return order !== null;
+    });
+    if (updated) after(deliverOutbox);
     return updated ? { status: "success" } : { status: "notPayable" };
   } catch (err) {
     console.error("submitPaymentReference failed", err);

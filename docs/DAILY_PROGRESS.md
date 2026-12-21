@@ -173,6 +173,26 @@ Work performed each day. Newest day first.
   - Cart count badge text raised from 11 px to 12 px.
 - Admin screens maintained in the other workstream (dashboard, products list and form, quotes, enquiries, admin menu) have their own list of small tap targets and a "Filter" button that overflows at tablet width; passed on for fixing there.
 
+### Code: Product photos (Cloudinary)
+- Product form has a Photos section: up to 8 photos (JPG, PNG, WebP or iPhone HEIC, each under 10 MB), added by picking or dropping files, reordered with arrow buttons; the first is the cover. Save waits until uploads finish.
+- Photos go from the browser straight to Cloudinary, never through the website's server; the server only signs each upload, so files can only land in the site's own folder. Large phone photos are shrunk to 2000 px on arrival.
+- A photo taken off a product is deleted from Cloudinary after the save; one removed before saving is deleted at once.
+- Product page shows the cover large with clickable thumbnails; product cards, the cart and the admin product list show the cover. Cloudinary crops to a square around the subject and sends the size and format each screen needs.
+- Until the Cloudinary keys are set, the form says uploads aren't set up and products show their category placeholder.
+- Tested in a browser with Cloudinary's public demo images: gallery, square crops at the requested size, reorder and remove saved and reloaded, the removed photo sent for deletion, too-large and non-photo files refused with a message, and a refused upload reported next to the file.
+
+### Code: Google Sheet record (FR-17)
+- Every quote request, enquiry and order is copied as a row to one Google Sheet, one tab per month named from the reference number (e.g. "2026-12 Dec"), with the PRD's 23 columns. A new tab gets a bold, frozen header row that only the website (and the file owner) can edit.
+- Status changes, payment details, verifier, invoice number and bill number rewrite the same row; rows are found by reference number, so sorting the sheet by hand doesn't matter. Text is stored as text, so a name starting with "=" can't run as a formula.
+- The record and its "copy to sheet" job are saved together; the row is written after the buyer's page has loaded, so nobody waits for Google. If Google is unreachable it retries (1 minute, 2, 4 … up to 6 hours apart, for about a day and a half).
+- Until the Google keys are set, records wait and are copied once they are. The admin dashboard says so, and if writes keep failing it shows Google's error and a "Try again" button.
+- `/api/cron/outbox` retries failed writes on a schedule; it needs `CRON_SECRET`.
+- Tested against a stand-in for Google Sheets: tabs created per month, a status change updating its row (never a second row), rows sorted by hand, Google down then back, a change made while a row was being written, a tab deleted by hand, and no keys set. In the browser: a contact message and an order each queued their row, and the dashboard showed "not connected, 2 records waiting".
+
+### Setup: environment file
+- `apps/web/.env.local` is now `apps/web/.env` (still private). It holds the admin login (`ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD`), which `admin:create` uses when run without arguments.
+- Admin login: a sign-in sent before the page finished loading now says "Enter your email and password." instead of "Something went wrong".
+
 ### Checks run
 - `npm run typecheck` passes.
 - `npm run lint` passes.
@@ -188,7 +208,9 @@ Work performed each day. Newest day first.
 - A nonexistent product URL shows the "not found" page with `noindex`, but returns HTTP 200 because the page streams before the check. Acceptable for now.
 
 ### Still open
-- MongoDB Atlas connection string (`MONGODB_URI` in `apps/web/.env.local`).
+- MongoDB Atlas connection string (`MONGODB_URI` in `apps/web/.env`).
+- Cloudinary account keys for product photos.
+- Google service account and the record spreadsheet (owned by the client's Google account), plus a scheduler for `/api/cron/outbox` once hosting is chosen.
 - Business phone/WhatsApp number (needed before launch).
 - Business email, office hours and exact map location for the contact page.
 - Whether the PAN may be published (About page and footer).
@@ -201,5 +223,6 @@ Work performed each day. Newest day first.
 
 ### Next
 - Connect MongoDB Atlas, seed demo data, re-test on the real cluster.
-- Product photos (Cloudinary).
-- Google Sheets: monthly tabs for quotes, inquiries and orders; email alerts to the owner.
+- Email alerts to the owner and order confirmations to buyers (FR-10).
+- Payment screenshots and invoices in a private Google Drive folder, linked from the sheet row.
+- Admin screens: the tap-target list and the products "Filter" button overflow from the responsiveness pass.

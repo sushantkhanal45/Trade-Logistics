@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Plus } from "lucide-react";
+import { Plus, TriangleAlert } from "lucide-react";
 import { requireAdmin } from "@/lib/auth/dal";
 import { getDashboardCounts } from "@/lib/admin/products";
 import { countOrdersNeedingAction } from "@/lib/admin/orders";
+import { outboxHealth } from "@/lib/outbox";
+import { retrySheetSync } from "@/actions/admin/outbox";
 import { buttonClass } from "@/components/admin/form";
 import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
 import { cn } from "@/lib/utils";
@@ -34,7 +36,11 @@ export default function DashboardPage() {
 
 async function Overview() {
   const admin = await requireAdmin();
-  const [counts, ordersNeedingAction] = await Promise.all([getDashboardCounts(), countOrdersNeedingAction()]);
+  const [counts, ordersNeedingAction, sheet] = await Promise.all([
+    getDashboardCounts(),
+    countOrdersNeedingAction(),
+    outboxHealth(),
+  ]);
 
   // Each figure links to the list where staff can act on it.
   const waiting: Stat[] = [
@@ -53,9 +59,47 @@ async function Overview() {
   return (
     <>
       <p className="mt-1 text-muted-foreground">Signed in as {admin.name}.</p>
+      <SheetStatus {...sheet} />
       <StatGroup title="Needs attention" stats={waiting} highlight />
       <StatGroup title="Catalogue" stats={catalogue} />
     </>
+  );
+}
+
+/**
+ * Google Sheet copy (FR-17). Silent while it works; records that are merely queued for a
+ * moment are normal. Speaks up when the sheet isn't connected or writes keep failing.
+ */
+function SheetStatus({ configured, waiting, failed, lastError }: Awaited<ReturnType<typeof outboxHealth>>) {
+  const plural = (n: number) => (n === 1 ? "1 record" : `${n} records`);
+  if (!configured) {
+    if (waiting === 0) return null;
+    return (
+      <p className="mt-6 rounded-lg border border-border bg-muted/50 px-5 py-4 text-sm">
+        The Google Sheet isn&apos;t connected yet. {plural(waiting)} will be copied to it once it is.
+      </p>
+    );
+  }
+  if (failed === 0 && !(waiting > 0 && lastError)) return null;
+  return (
+    <div role="status" className="mt-6 flex flex-wrap items-start gap-x-6 gap-y-3 rounded-lg border border-destructive/30 bg-destructive/5 px-5 py-4 text-sm">
+      <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-destructive" />
+      <div className="min-w-0 flex-1">
+        <p className="font-medium">
+          {failed > 0
+            ? `${plural(failed)} could not be copied to the Google Sheet.`
+            : `Copying to the Google Sheet is failing; ${plural(waiting)} waiting. It retries by itself.`}
+        </p>
+        {lastError && <p className="mt-1 break-words text-muted-foreground">Google said: {lastError}</p>}
+      </div>
+      {failed > 0 && (
+        <form action={retrySheetSync}>
+          <button type="submit" className={buttonClass.outline}>
+            Try again
+          </button>
+        </form>
+      )}
+    </div>
   );
 }
 

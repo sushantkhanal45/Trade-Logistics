@@ -4,7 +4,7 @@ import { Mail, MessageCircle, Phone, Search, X } from "lucide-react";
 import type { LeadActivity, LeadTab } from "@/lib/admin/leads";
 import { formatDateTime, phoneDigits } from "@/lib/admin/format";
 import { buttonClass, inputClass } from "@/components/admin/form";
-import { LEAD_STATUS_LABELS } from "@/components/admin/LeadStatusBadge";
+import { LEAD_STATUS_LABELS } from "@/models/enums";
 import { cn } from "@/lib/utils";
 
 // Building blocks shared by the quote request and inquiry screens.

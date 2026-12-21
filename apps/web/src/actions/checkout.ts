@@ -1,6 +1,9 @@
 "use server";
 
+import mongoose from "mongoose";
+import { after } from "next/server";
 import { connectDb } from "@/lib/db";
+import { deliverOutbox, enqueueSheetSync } from "@/lib/outbox";
 import { getProductsByIds } from "@/lib/catalog";
 import { HOME_COUNTRY } from "@/lib/countries";
 import { newAccessToken } from "@/lib/order";
@@ -100,32 +103,44 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     if (Number(formData.get("seenSubtotalPaisa")) !== subtotalPaisa) return { status: "priceChanged" };
 
     const { token, hash } = newAccessToken();
-    const orderNo = await nextReference("PITL");
-    await OrderModel.create({
-      orderNo,
-      accessTokenHash: hash,
-      // Domestic orders pay now by QR; international ones wait for freight and export checks (FR-19).
-      status: domestic ? "PENDING_PAYMENT" : "AWAITING_CONFIRMATION",
-      locale: field("locale") === "ne" ? "ne" : "en",
-      customerName: data.name,
-      mobile: data.phone,
-      email: data.email,
-      country: data.country,
-      fulfilment: data.fulfilment,
-      address: data.address,
-      city: data.city,
-      region: data.region,
-      postalCode: data.postalCode,
-      notes: data.notes,
-      paymentMethod: "QR",
-      items,
-      subtotalPaisa,
-      deliveryChargePaisa: 0,
-      totalPaisa: subtotalPaisa,
-      whatsappConsent: data.whatsappConsent,
-      termsAccepted: data.estimateAccepted,
-      expiresAt: domestic ? new Date(Date.now() + site.paymentWindowHours * 3600_000) : undefined,
+    // The order and its Google Sheet job are saved together (FR-17); the row is written
+    // after the response, and retried later if Google is unreachable.
+    const orderNo = await mongoose.connection.transaction(async (session) => {
+      const orderNo = await nextReference("PITL", session);
+      const [order] = await OrderModel.create(
+        [
+          {
+            orderNo,
+            accessTokenHash: hash,
+            // Domestic orders pay now by QR; international ones wait for freight and export checks (FR-19).
+            status: domestic ? "PENDING_PAYMENT" : "AWAITING_CONFIRMATION",
+            locale: field("locale") === "ne" ? "ne" : "en",
+            customerName: data.name,
+            mobile: data.phone,
+            email: data.email,
+            country: data.country,
+            fulfilment: data.fulfilment,
+            address: data.address,
+            city: data.city,
+            region: data.region,
+            postalCode: data.postalCode,
+            notes: data.notes,
+            paymentMethod: "QR",
+            items,
+            subtotalPaisa,
+            deliveryChargePaisa: 0,
+            totalPaisa: subtotalPaisa,
+            whatsappConsent: data.whatsappConsent,
+            termsAccepted: data.estimateAccepted,
+            expiresAt: domestic ? new Date(Date.now() + site.paymentWindowHours * 3600_000) : undefined,
+          },
+        ],
+        { session },
+      );
+      await enqueueSheetSync("Order", order._id.toString(), session);
+      return orderNo;
     });
+    after(deliverOutbox);
 
     return { status: "success", orderNo, token };
   } catch (err) {

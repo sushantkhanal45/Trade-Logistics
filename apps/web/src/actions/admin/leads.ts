@@ -2,12 +2,14 @@
 
 import mongoose, { isValidObjectId, type Model } from "mongoose";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { connectDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/dal";
+import { deliverOutbox, enqueueSheetSync } from "@/lib/outbox";
 import type { LeadEntity } from "@/lib/admin/leads";
 import { AuditLogModel, InquiryModel, LEAD_STATUSES, QuoteRequestModel } from "@/models";
-import type { LeadStatus } from "@/models/enums";
+import { LEAD_STATUS_LABELS, type LeadStatus } from "@/models/enums";
 
 export type LeadStatusState =
   | { status: "idle" }
@@ -24,7 +26,6 @@ const input = z.object({
   note: z.string().trim().max(NOTE_MAX, `Keep the note under ${NOTE_MAX} characters.`),
 });
 
-const LABELS: Record<LeadStatus, string> = { NEW: "New", IN_PROGRESS: "In progress", HANDLED: "Handled" };
 
 const TARGETS: Record<LeadEntity, { model: Model<{ status: LeadStatus }>; action: string; noun: string }> = {
   QuoteRequest: { model: QuoteRequestModel as Model<{ status: LeadStatus }>, action: "quote", noun: "request" },
@@ -75,6 +76,8 @@ export async function updateLeadStatus(
         ],
         { session },
       );
+      // The sheet row shows the status, not notes.
+      if (from !== to) await enqueueSheetSync(entity, id, session);
       return "saved" as const;
     });
 
@@ -84,7 +87,7 @@ export async function updateLeadStatus(
       revalidatePath("/admin", "layout");
       return {
         status: "error",
-        message: `Someone else changed this ${target.noun} to “${LABELS[current.status]}” meanwhile. The page now shows the latest; check it and try again.`,
+        message: `Someone else changed this ${target.noun} to “${LEAD_STATUS_LABELS[current.status]}” meanwhile. The page now shows the latest; check it and try again.`,
       };
     }
   } catch (err) {
@@ -92,6 +95,7 @@ export async function updateLeadStatus(
     return { status: "error", message: "Could not save. Please try again." };
   }
 
+  if (from !== to) after(deliverOutbox);
   // The list, the dashboard counts and this page all change.
   revalidatePath("/admin", "layout");
   return { status: "saved", at: Date.now() };
