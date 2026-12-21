@@ -1,30 +1,35 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
-import { Mail, MessageCircle, Phone } from "lucide-react";
-import { updateQuoteStatus } from "@/actions/admin/quotes";
-import { getQuote, type QuoteActivity } from "@/lib/admin/quotes";
+import { updateLeadStatus } from "@/actions/admin/leads";
+import { getQuote } from "@/lib/admin/quotes";
 import { formatDateTime, formatQuantity } from "@/lib/admin/format";
-import { buttonClass } from "@/components/admin/form";
 import { BackLink } from "@/components/admin/BackLink";
-import { LEAD_STATUS_LABELS, LeadStatusBadge } from "@/components/admin/LeadStatusBadge";
-import { QuoteStatusForm } from "@/components/admin/QuoteStatusForm";
-import { cn } from "@/lib/utils";
+import { LeadStatusBadge } from "@/components/admin/LeadStatusBadge";
+import { LeadStatusForm } from "@/components/admin/LeadStatusForm";
+import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
+import { ActivityList, ContactActions, Detail, Missing, Section } from "@/components/admin/leads";
 
 export const metadata = { title: "Quote request | Admin" };
 
-export default async function QuotePage({ params }: PageProps<"/admin/quotes/[id]">) {
+export default function QuotePage({ params }: PageProps<"/admin/quotes/[id]">) {
+  return (
+    <div className="max-w-[1100px]">
+      <BackLink href="/admin/quotes">Quote requests</BackLink>
+      <Suspense fallback={<ContentSkeleton className="mt-2" />}>
+        <QuoteDetailView params={params} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function QuoteDetailView({ params }: Pick<PageProps<"/admin/quotes/[id]">, "params">) {
   const { id } = await params;
   const quote = await getQuote(id);
   if (!quote) notFound();
 
-  // Mobiles are stored as the bare 10-digit Nepal number.
-  const intl = `977${quote.mobile}`;
-  const greeting = `Namaste ${quote.name}, this is about your quote request ${quote.refNo}.`;
-
   return (
-    <div className="max-w-[1100px]">
-      <BackLink href="/admin/quotes">Quote requests</BackLink>
+    <>
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
         <h1 className="text-3xl font-semibold tracking-tight">{quote.name}</h1>
         <LeadStatusBadge status={quote.status} />
@@ -47,30 +52,7 @@ export default async function QuotePage({ params }: PageProps<"/admin/quotes/[id
                 {quote.deliveryLocation ?? <Missing />}
               </Detail>
             </dl>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <a href={`tel:+${intl}`} className={buttonClass.outline}>
-                <Phone aria-hidden className="size-4" strokeWidth={1.75} />
-                Call
-              </a>
-              <a
-                href={`https://wa.me/${intl}?text=${encodeURIComponent(greeting)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={buttonClass.outline}
-              >
-                <MessageCircle aria-hidden className="size-4 text-whatsapp" strokeWidth={1.75} />
-                WhatsApp
-              </a>
-              {quote.email && (
-                <a
-                  href={`mailto:${quote.email}?subject=${encodeURIComponent(`Your quote request ${quote.refNo}`)}`}
-                  className={buttonClass.outline}
-                >
-                  <Mail aria-hidden className="size-4" strokeWidth={1.75} />
-                  Email
-                </a>
-              )}
-            </div>
+            <ContactActions mobile={quote.mobile} email={quote.email} name={quote.name} refNo={quote.refNo} />
           </Section>
 
           <Section title={`Items (${quote.items.length})`} flush>
@@ -96,9 +78,7 @@ export default async function QuotePage({ params }: PageProps<"/admin/quotes/[id
                         </>
                       )}
                     </td>
-                    <td className="px-5 py-3 text-right whitespace-nowrap tabular-nums">
-                      {formatQuantity(item.quantity, item.unit)}
-                    </td>
+                    <td className="px-5 py-3 text-right whitespace-nowrap tabular-nums">{formatQuantity(item.quantity, item.unit)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -116,64 +96,13 @@ export default async function QuotePage({ params }: PageProps<"/admin/quotes/[id
 
         <aside className="flex flex-col gap-6 xl:sticky xl:top-10">
           <Section title="Update">
-            <QuoteStatusForm action={updateQuoteStatus.bind(null, quote.id)} current={quote.status} />
+            <LeadStatusForm action={updateLeadStatus.bind(null, "QuoteRequest", quote.id)} current={quote.status} />
           </Section>
           <Section title="Activity">
-            <ol className="flex flex-col gap-4 text-sm">
-              {quote.activity.map((a) => (
-                <ActivityEntry key={a.id} entry={a} />
-              ))}
-              <li>
-                <p>Request received from the website</p>
-                <p className="text-muted-foreground tabular-nums">{formatDateTime(quote.createdAt)}</p>
-              </li>
-            </ol>
+            <ActivityList activity={quote.activity} receivedAt={quote.createdAt} />
           </Section>
         </aside>
       </div>
-    </div>
+    </>
   );
-}
-
-function ActivityEntry({ entry }: { entry: QuoteActivity }) {
-  return (
-    <li>
-      <p>
-        <span className="font-medium">{entry.actor}</span>{" "}
-        {entry.from && entry.to ? (
-          <>
-            moved it from {LEAD_STATUS_LABELS[entry.from]} to <span className="font-medium">{LEAD_STATUS_LABELS[entry.to]}</span>
-          </>
-        ) : (
-          "added a note"
-        )}
-      </p>
-      {entry.note && (
-        <p className="mt-1 rounded-md bg-muted px-3 py-2 leading-relaxed whitespace-pre-wrap">{entry.note}</p>
-      )}
-      <p className="mt-1 text-muted-foreground tabular-nums">{formatDateTime(entry.at)}</p>
-    </li>
-  );
-}
-
-function Section({ title, flush, children }: { title: string; flush?: boolean; children: ReactNode }) {
-  return (
-    <section className={cn("rounded-lg border border-border bg-card", flush ? "pt-5" : "p-5")}>
-      <h2 className={cn("font-semibold", flush ? "mb-4 px-5" : "mb-4")}>{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-function Detail({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
-  return (
-    <div className={className}>
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 break-words">{children}</dd>
-    </div>
-  );
-}
-
-function Missing() {
-  return <span className="text-muted-foreground">Not given</span>;
 }

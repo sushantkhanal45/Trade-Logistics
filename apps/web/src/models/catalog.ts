@@ -21,11 +21,15 @@ const categorySchema = new Schema(
   { timestamps: true },
 );
 
-const productImageSchema = new Schema({
-  url: { type: String, required: true },
-  alt: String,
-  sortOrder: { type: Number, default: 0 },
-});
+/** A photo on Cloudinary. Array order is display order; the first is the cover. */
+const productImageSchema = new Schema(
+  {
+    publicId: { type: String, required: true },
+    width: { type: Number, required: true },
+    height: { type: Number, required: true },
+  },
+  { _id: false },
+);
 
 const productSchema = new Schema(
   {
@@ -42,6 +46,8 @@ const productSchema = new Schema(
     estimatedPricePaisa: { type: Number, default: null },
     inStock: { type: Boolean, default: true },
     cartBlocked: { type: Boolean, default: false },
+    /** FR-19: may be ordered from outside Nepal. Off until the admin confirms export is allowed. */
+    availableForExport: { type: Boolean, default: false },
     status: { type: String, enum: PRODUCT_STATUSES, default: "DRAFT" },
     sortOrder: { type: Number, default: 0 },
     images: { type: [productImageSchema], default: [] },

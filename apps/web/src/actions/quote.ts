@@ -1,7 +1,9 @@
 "use server";
 
-import { Types } from "mongoose";
+import mongoose, { Types } from "mongoose";
+import { after } from "next/server";
 import { connectDb } from "@/lib/db";
+import { deliverOutbox, enqueueSheetSync } from "@/lib/outbox";
 import { nextReference } from "@/lib/reference-number";
 import { fieldErrors, HONEYPOT_FIELD, type FieldErrors } from "@/lib/validation/common";
 import { quoteSchema } from "@/lib/validation/quote";
@@ -61,17 +63,29 @@ export async function submitQuote(_prev: QuoteFormState, formData: FormData): Pr
         : { name: item.name, unit: item.unit, quantity: item.quantity };
     });
 
-    const refNo = await nextReference("RFQ");
-    await QuoteRequestModel.create({
-      refNo,
-      name: data.name,
-      mobile: data.mobile,
-      email: data.email,
-      businessName: data.businessName,
-      deliveryLocation: data.deliveryLocation,
-      message: data.message,
-      items,
+    // The request and its Google Sheet job are saved together (FR-17); the sheet is
+    // written after the response, and retried later if Google is unreachable.
+    const refNo = await mongoose.connection.transaction(async (session) => {
+      const refNo = await nextReference("RFQ", session);
+      const [quote] = await QuoteRequestModel.create(
+        [
+          {
+            refNo,
+            name: data.name,
+            mobile: data.mobile,
+            email: data.email,
+            businessName: data.businessName,
+            deliveryLocation: data.deliveryLocation,
+            message: data.message,
+            items,
+          },
+        ],
+        { session },
+      );
+      await enqueueSheetSync("QuoteRequest", quote._id.toString(), session);
+      return refNo;
     });
+    after(deliverOutbox);
 
     return { status: "success", refNo };
   } catch (err) {

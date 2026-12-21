@@ -1,7 +1,16 @@
 import { z } from "zod";
 
 /** Error messages are keys, translated by the form's dictionary. */
-export type FieldErrorKey = "required" | "tooLong" | "mobile" | "phone" | "email" | "quantity" | "items";
+export type FieldErrorKey =
+  | "required"
+  | "tooLong"
+  | "mobile"
+  | "phone"
+  | "email"
+  | "quantity"
+  | "items"
+  | "country"
+  | "consent";
 export type FieldErrors = Partial<Record<string, FieldErrorKey>>;
 
 /** Honeypot field name: hidden from people, filled by bots. */

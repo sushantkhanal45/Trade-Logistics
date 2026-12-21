@@ -4,6 +4,8 @@ import { Schema, model, models, type InferSchemaType, type Model } from "mongoos
 const { ObjectId } = Schema.Types;
 
 export const ORDER_STATUSES = [
+  /** International orders (FR-19): freight, export papers and total are confirmed before payment. */
+  "AWAITING_CONFIRMATION",
   "PENDING_PAYMENT",
   "PLACED",
   "PAYMENT_SUBMITTED",
@@ -35,16 +37,24 @@ const orderSchema = new Schema(
     status: { type: String, enum: ORDER_STATUSES, required: true },
     locale: { type: String, default: "en" },
     customerName: { type: String, required: true },
+    /** Nepal: 10-digit mobile. Elsewhere: E.164, e.g. +919876543210. */
     mobile: { type: String, required: true, index: true },
     email: String,
+    /** ISO 3166-1 alpha-2 of the delivery country (FR-19). */
+    country: { type: String, required: true, default: "NP" },
     fulfilment: { type: String, enum: FULFILMENTS, required: true },
     address: String,
+    city: String,
+    region: String,
+    postalCode: String,
     preferredDate: Date,
     notes: String,
     paymentMethod: { type: String, enum: PAYMENT_METHODS, required: true },
     items: { type: [orderItemSchema], required: true },
     subtotalPaisa: { type: Number, required: true },
     deliveryChargePaisa: { type: Number, default: 0 },
+    /** Set when staff confirm the delivery/freight charge, so a confirmed 0 reads "free", not "to be confirmed". */
+    deliveryConfirmed: { type: Boolean, default: false },
     totalPaisa: { type: Number, required: true },
     transactionId: String,
     /** Private Google Drive link, never public. */
@@ -58,10 +68,13 @@ const orderSchema = new Schema(
     manualBillNo: String,
     expiresAt: Date,
     sheetSyncedAt: Date,
+    /** SHA-256 of the token in the buyer's private order link (no login). */
+    accessTokenHash: { type: String, required: true, unique: true },
   },
   { timestamps: true },
 );
 orderSchema.index({ status: 1, createdAt: -1 });
+orderSchema.index({ country: 1, status: 1, createdAt: -1 });
 
 export const INVOICE_STATUSES = ["ISSUED", "CANCELLED"] as const;
 
@@ -72,18 +85,22 @@ export const INVOICE_STATUSES = ["ISSUED", "CANCELLED"] as const;
 const invoiceSchema = new Schema({
   /** e.g. INV-2083-09-00001, sequential without gaps (see nextSequence) */
   invoiceNo: { type: String, required: true, unique: true },
-  orderId: { type: ObjectId, ref: "Order", required: true, index: true },
+  orderId: { type: ObjectId, ref: "Order", required: true },
   status: { type: String, enum: INVOICE_STATUSES, default: "ISSUED" },
   issuedAt: { type: Date, default: Date.now },
   totalPaisa: { type: Number, required: true },
+  /**
+   * Unused for now: the invoice is a printable page, which buyers open through their
+   * order's private link (so it needs no token of its own) and staff from the admin.
+   */
   pdfUrl: String,
-  /** Random token for the buyer's private download link (no login). */
-  accessToken: { type: String, required: true, unique: true },
   cancelReason: String,
   /** The cancelled invoice this one re-issues, if any. */
   replacesId: { type: ObjectId, ref: "Invoice" },
 });
 invoiceSchema.index({ replacesId: 1 }, { unique: true, sparse: true });
+/** At most one valid invoice per order; cancelled ones stay for the record. */
+invoiceSchema.index({ orderId: 1 }, { unique: true, partialFilterExpression: { status: "ISSUED" } });
 
 export type Order = InferSchemaType<typeof orderSchema>;
 export type OrderItem = InferSchemaType<typeof orderItemSchema>;

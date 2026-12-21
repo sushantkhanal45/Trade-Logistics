@@ -1,0 +1,391 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { startTransition, useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Trash2 } from "lucide-react";
+import { getCartProducts } from "@/actions/cart";
+import { placeOrder, type CheckoutState, type LineProblem } from "@/actions/checkout";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
+import type { ProductSummary } from "@/lib/catalog";
+import { HOME_COUNTRY } from "@/lib/countries";
+import { formatInrApprox, formatNpr, formatNumber } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { fieldErrors, type FieldErrors } from "@/lib/validation/common";
+import { checkoutSchema } from "@/lib/validation/checkout";
+import { useCart } from "@/store/cart";
+import { Field, FormAlert, Honeypot, SubmitButton } from "@/components/forms/Field";
+
+type Labels = Dictionary["checkout"];
+
+const initialState: CheckoutState = { status: "idle" };
+const subscribe = () => () => {};
+
+export function CheckoutForm({
+  locale,
+  countries,
+  inrRate,
+  labels: t,
+}: {
+  locale: Locale;
+  countries: { code: string; name: string }[];
+  inrRate: number;
+  labels: Labels;
+}) {
+  const router = useRouter();
+  const items = useCart((s) => s.items);
+  const removeItem = useCart((s) => s.remove);
+  const clearCart = useCart((s) => s.clear);
+  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+
+  const [state, formAction, pending] = useActionState(placeOrder, initialState);
+  const [clientErrors, setClientErrors] = useState<FieldErrors | null>(null);
+  const [country, setCountry] = useState(HOME_COUNTRY);
+  const [fulfilment, setFulfilment] = useState<"DELIVERY" | "PICKUP">("DELIVERY");
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const domestic = country === HOME_COUNTRY;
+  const effectiveFulfilment = domestic ? fulfilment : "DELIVERY";
+
+  // Live prices and availability. Reloaded when the server says something changed.
+  const ids = useMemo(() => items.map((i) => i.productId).sort().join(","), [items]);
+  const reloadKey = state.status === "priceChanged" || state.status === "cartChanged" ? state : null;
+  const [products, setProducts] = useState<Map<string, ProductSummary> | null>(null);
+  // After success the cart is cleared while we navigate away; a reload then would be cut off mid-request.
+  const placed = state.status === "success";
+  useEffect(() => {
+    if (!hydrated || placed) return;
+    let cancelled = false;
+    getCartProducts({ ids: ids ? ids.split(",") : [], locale }).then((list) => {
+      if (!cancelled) setProducts(new Map(list.map((p) => [p.id, p])));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [hydrated, placed, ids, locale, reloadKey]);
+
+  // Order placed: the cart is done; go to the order's private page.
+  useEffect(() => {
+    if (state.status !== "success") return;
+    clearCart();
+    router.replace(`/${locale}/order/${state.orderNo}?t=${encodeURIComponent(state.token)}`);
+  }, [state, clearCart, router, locale]);
+
+  const errors = clientErrors ?? (state.status === "invalid" ? state.errors : {});
+  const errorText = (key: string) => {
+    const e = errors[key];
+    return e ? t.errors[e] : undefined;
+  };
+
+  useEffect(() => {
+    if (clientErrors || state.status === "invalid") {
+      formRef.current?.querySelector<HTMLElement>("[aria-invalid='true']")?.focus();
+    }
+  }, [clientErrors, state]);
+
+  if (!hydrated || (items.length > 0 && products === null)) {
+    return <p className="mt-8 text-muted-foreground">{t.loading}</p>;
+  }
+  if (items.length === 0 && state.status !== "success") {
+    return (
+      <div className="mt-8 rounded-lg border border-border bg-card p-8 text-center">
+        <p className="text-muted-foreground">{t.empty}</p>
+        <Link
+          href={`/${locale}/products`}
+          className="mt-4 inline-flex h-11 items-center rounded-md bg-primary px-5 font-semibold text-on-primary hover:bg-primary-hover"
+        >
+          {t.browse}
+        </Link>
+      </div>
+    );
+  }
+
+  const serverProblems = state.status === "cartChanged" ? state.problems : {};
+  const lines = items.map((item) => {
+    const p = products?.get(item.productId);
+    let problem: LineProblem | undefined = serverProblems[item.productId];
+    if (!p || !p.cartAllowed || p.price === null) problem = "unavailable";
+    else if (!domestic && !p.exportAllowed) problem = "notForExport";
+    else if (problem === "notForExport") problem = undefined; // country changed back to Nepal
+    // Same rounding as the server, so the totals match to the paisa.
+    const unitPaisa = p?.price != null ? Math.round(p.price * 100) : 0;
+    const linePaisa = problem ? 0 : Math.round(unitPaisa * item.quantity);
+    return { item, product: p, problem, linePaisa };
+  });
+  const blocked = lines.some((l) => l.problem);
+  const subtotalPaisa = lines.reduce((sum, l) => sum + l.linePaisa, 0);
+  const subtotal = subtotalPaisa / 100;
+  const payload = lines.map((l) => ({ productId: l.item.productId, quantity: l.item.quantity }));
+
+  const notice =
+    state.status === "priceChanged"
+      ? t.priceChanged
+      : state.status === "cartChanged"
+        ? t.cartChanged
+        : state.status === "tooMany"
+          ? t.tooMany
+          : state.status === "error"
+            ? t.errors.server
+            : clientErrors || state.status === "invalid"
+              ? t.errors.summary
+              : null;
+
+  return (
+    <form
+      ref={formRef}
+      noValidate
+      // Submitted by hand rather than through `action`: React resets a form after its action
+      // runs, and a buyer whose price changed must not lose everything they typed.
+      onSubmit={(e) => {
+        e.preventDefault();
+        const form = new FormData(e.currentTarget);
+        const get = (k: string) => String(form.get(k) ?? "");
+        const result = checkoutSchema.safeParse({
+          country: get("country"),
+          name: get("name"),
+          phone: get("phone"),
+          email: get("email"),
+          fulfilment: get("fulfilment"),
+          address: get("address"),
+          city: get("city"),
+          region: get("region"),
+          postalCode: get("postalCode"),
+          notes: get("notes"),
+          whatsappConsent: form.get("whatsappConsent") === "on",
+          estimateAccepted: form.get("estimateAccepted") === "on",
+          lines: payload,
+        });
+        if (blocked || !result.success) {
+          setClientErrors(result.success ? null : fieldErrors(result.error.issues));
+          return;
+        }
+        setClientErrors(null);
+        startTransition(() => formAction(form));
+      }}
+      className="mt-8 grid gap-10 lg:grid-cols-[1fr_380px]"
+    >
+      <div className="space-y-10">
+        {notice && <FormAlert>{notice}</FormAlert>}
+        <Honeypot />
+        <input type="hidden" name="locale" value={locale} />
+        <input type="hidden" name="lines" value={JSON.stringify(payload)} />
+        <input type="hidden" name="seenSubtotalPaisa" value={subtotalPaisa} />
+
+        <fieldset className="space-y-4">
+          <legend className="mb-4 text-lg font-semibold">{t.countrySection}</legend>
+          <Field label={t.country} name="country" error={errorText("country")}>
+            {(props) => (
+              <select
+                {...props}
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                autoComplete="country"
+                className={cn(props.className, "bg-card")}
+              >
+                {countries.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+          {!domestic && <p className="rounded-md bg-muted px-4 py-3 text-sm">{t.abroadNote}</p>}
+        </fieldset>
+
+        <fieldset className="grid gap-5 sm:grid-cols-2">
+          <legend className="mb-4 text-lg font-semibold">{t.contactSection}</legend>
+          <Field label={t.name} name="name" error={errorText("name")}>
+            {(props) => <input {...props} autoComplete="name" maxLength={80} />}
+          </Field>
+          <Field
+            key={domestic ? "np" : "intl"}
+            label={domestic ? t.phoneNepal : t.phoneAbroad}
+            hint={domestic ? t.phoneNepalHint : t.phoneAbroadHint}
+            name="phone"
+            error={errorText("phone")}
+          >
+            {(props) => <input {...props} type="tel" inputMode="tel" autoComplete="tel" maxLength={24} />}
+          </Field>
+          <Field
+            label={t.email}
+            optional={t.optional}
+            hint={domestic ? undefined : t.emailHintAbroad}
+            name="email"
+            error={errorText("email")}
+            className="sm:col-span-2"
+          >
+            {(props) => <input {...props} type="email" autoComplete="email" maxLength={120} />}
+          </Field>
+        </fieldset>
+
+        <fieldset className="space-y-5">
+          <legend className="mb-4 text-lg font-semibold">{t.fulfilmentSection}</legend>
+          {domestic ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {(["DELIVERY", "PICKUP"] as const).map((option) => (
+                <label
+                  key={option}
+                  className={cn(
+                    "flex cursor-pointer gap-3 rounded-lg border bg-card p-4 transition-colors",
+                    fulfilment === option ? "border-primary ring-1 ring-primary" : "border-border hover:border-primary/50",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="fulfilment"
+                    value={option}
+                    checked={fulfilment === option}
+                    onChange={() => setFulfilment(option)}
+                    className="mt-1 size-4 accent-[var(--color-primary)]"
+                  />
+                  <span>
+                    <span className="block font-medium">{option === "DELIVERY" ? t.delivery : t.pickup}</span>
+                    <span className="mt-0.5 block text-sm text-muted-foreground">
+                      {option === "DELIVERY" ? t.deliveryHint : t.pickupHint}
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          ) : (
+            <input type="hidden" name="fulfilment" value="DELIVERY" />
+          )}
+
+          {effectiveFulfilment === "DELIVERY" &&
+            (domestic ? (
+              <Field label={t.addressNepal} hint={t.addressNepalHint} name="address" error={errorText("address")}>
+                {(props) => <input {...props} autoComplete="street-address" maxLength={200} />}
+              </Field>
+            ) : (
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Field label={t.addressAbroad} name="address" error={errorText("address")} className="sm:col-span-2">
+                  {(props) => <input {...props} autoComplete="street-address" maxLength={200} />}
+                </Field>
+                <Field label={t.city} name="city" error={errorText("city")}>
+                  {(props) => <input {...props} autoComplete="address-level2" maxLength={80} />}
+                </Field>
+                <Field label={t.region} optional={t.optional} name="region" error={errorText("region")}>
+                  {(props) => <input {...props} autoComplete="address-level1" maxLength={80} />}
+                </Field>
+                <Field label={t.postalCode} optional={t.optional} name="postalCode" error={errorText("postalCode")}>
+                  {(props) => <input {...props} autoComplete="postal-code" maxLength={20} />}
+                </Field>
+              </div>
+            ))}
+
+          <Field label={t.notes} optional={t.optional} name="notes" error={errorText("notes")}>
+            {(props) => (
+              <textarea
+                {...props}
+                rows={3}
+                maxLength={500}
+                placeholder={t.notesPlaceholder}
+                className={cn(props.className, "h-auto py-3")}
+              />
+            )}
+          </Field>
+        </fieldset>
+
+        <fieldset className="space-y-3">
+          <Consent name="whatsappConsent" label={t.whatsappConsent} error={errorText("whatsappConsent")} />
+          <Consent name="estimateAccepted" label={t.estimateAccepted} error={errorText("estimateAccepted")} />
+        </fieldset>
+
+        <div className="lg:hidden">
+          <SubmitButton pending={pending || state.status === "success"} label={t.placeOrder} pendingLabel={t.placingOrder} />
+        </div>
+      </div>
+
+      <aside className="h-fit rounded-lg border border-border bg-card p-6 lg:sticky lg:top-24">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="text-lg font-semibold">{t.summaryTitle}</h2>
+          <Link href={`/${locale}/cart`} className="-my-3 py-3 text-sm font-medium text-primary hover:underline">
+            {t.edit}
+          </Link>
+        </div>
+        <ul className="mt-4 divide-y divide-border">
+          {lines.map(({ item, product, problem, linePaisa }) => (
+            <li key={item.productId} className="flex items-start justify-between gap-3 py-3">
+              <div className="min-w-0">
+                <p className={cn("font-medium", problem && "text-muted-foreground line-through")}>
+                  {product?.name ?? "—"}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {formatNumber(item.quantity, locale)} × {product?.unit}
+                </p>
+                {problem && <p className="mt-1 text-sm text-destructive">{t[problem]}</p>}
+              </div>
+              {problem ? (
+                <button
+                  type="button"
+                  onClick={() => removeItem(item.productId)}
+                  aria-label={t.remove.replace("{name}", product?.name ?? "")}
+                  className="grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-destructive"
+                >
+                  <Trash2 aria-hidden className="size-4" strokeWidth={1.5} />
+                </button>
+              ) : (
+                <p className="shrink-0 font-medium">{formatNpr(linePaisa / 100, locale)}</p>
+              )}
+            </li>
+          ))}
+        </ul>
+
+        <dl className="mt-4 space-y-2 border-t border-border pt-4 text-sm">
+          <div className="flex justify-between gap-4">
+            <dt>{t.subtotal}</dt>
+            <dd>{formatNpr(subtotal, locale)}</dd>
+          </div>
+          <div className="flex justify-between gap-4">
+            <dt>{t.delivery_charge}</dt>
+            <dd className="text-right text-muted-foreground">
+              {effectiveFulfilment === "PICKUP" ? "—" : domestic ? t.deliveryLater : t.freightLater}
+            </dd>
+          </div>
+        </dl>
+        <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-border pt-4">
+          <p className="font-medium">{t.total}</p>
+          <p className="text-2xl font-semibold">{formatNpr(subtotal, locale)}</p>
+        </div>
+        {country === "IN" && (
+          <p className="mt-1 text-right text-sm text-muted-foreground">
+            {t.inrApprox
+              .replace("{amount}", formatInrApprox(subtotal, inrRate, locale))
+              .replace("{rate}", String(inrRate))}
+          </p>
+        )}
+        <p className="mt-3 text-xs text-muted-foreground">{t.estimateNote}</p>
+        {blocked && <p className="mt-3 text-sm text-destructive">{t.fixCart}</p>}
+
+        <div className="mt-6 hidden lg:block [&>button]:w-full">
+          <SubmitButton pending={pending || state.status === "success"} label={t.placeOrder} pendingLabel={t.placingOrder} />
+        </div>
+      </aside>
+    </form>
+  );
+}
+
+function Consent({ name, label, error }: { name: string; label: string; error?: string }) {
+  const errorId = `${name}-error`;
+  return (
+    <div>
+      <label className="flex cursor-pointer items-start gap-3">
+        <input
+          type="checkbox"
+          name={name}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? errorId : undefined}
+          className="mt-1 size-4 shrink-0 accent-[var(--color-primary)]"
+        />
+        <span className="text-sm">{label}</span>
+      </label>
+      {error && (
+        <p id={errorId} className="mt-1 pl-7 text-sm text-destructive">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

@@ -92,13 +92,106 @@ Work performed each day. Newest day first.
 - Tested in a browser against a local test database: all pages in English and Nepali, empty trade form (errors and focus), Indian number without `+` rejected, saved records checked (`INQ-2026-12-00003` with company name and route, `INQ-2026-12-00004` with `+91` number), footer links to the legal pages. No console errors.
 - Fixed while testing: the About text gave the Private Firm Registration Act year as AD; it is 2014 BS.
 
+### PRD update (v0.7): international orders
+- Buyers outside Nepal can now order (client decision): India first, every country selectable.
+- New FR-19 International orders: the order is placed at estimated prices and stays "Awaiting confirmation" until the business confirms freight, export documents and the final total; payment is then requested with the same business QR. Each product has an "available for export" flag.
+- FR-13 takes an international phone number and the country; FR-17 sheet gets a Country column; 3 new risks (QR acceptance abroad, export documents, exchange rate) and open questions 32–35 (EXIM code, bank QR abroad/UPI, VAT on exports, INR rate).
+
+### Code: Checkout with international orders (FR-13, FR-14, FR-15, FR-19)
+- **Checkout page** (`/checkout`, from the cart): country first (Nepal, India, then every country in the buyer's language), then contact, delivery or pickup, address, notes and two required checkboxes (WhatsApp contact, prices are estimates).
+  - Nepal: 10-digit mobile, delivery or pickup, address as one line (municipality, ward, tole, district).
+  - Abroad: phone with `+` and country code, delivery only, street, city, state and postal code; email recommended for the freight quote.
+  - Order summary beside the form: live prices, subtotal, "delivery confirmed with you" (Nepal) or "freight quoted after you order" (abroad); approximate rupees for India (fixed rate of 1 INR = 1.6 NPR, set in one place).
+  - Products not marked for export are struck through with a reason when a foreign country is chosen; the order can't be placed until they are removed or the country is changed.
+  - Every error shows at once, next to its field, and focus moves to the first one.
+- **Server checks when placing the order:** prices, availability, minimum quantity and the export flag are read again from the database; if a price changed since the page loaded, the buyer is told, the new total is shown and nothing they typed is lost. Spam field and a limit of 5 orders per phone per 15 minutes.
+- **Order record:** number `PITL-YYYY-MM-NNNNN`, items with prices frozen at order time, country and address fields, payment by QR. Nepal orders start "Waiting for payment" with a 24-hour window; foreign orders start "Awaiting confirmation" with nothing to pay yet.
+- **Private order page** (`/order/<number>?t=<key>`): no login, so each order gets a secret link (only a hash of the key is stored). Wrong or missing key shows "not found". Not indexed by search engines and the link is not sent to other sites.
+  - Shows status, items, totals, delivery details and a "Send order on WhatsApp" button with the order pre-written.
+  - Nepal, waiting for payment: the business QR with bank and account name (once the owner uploads it; until then "we will send the QR on WhatsApp"), amount, "write the order number in the remarks", the account name to expect, and the payment window. Then a transaction ID box; sending it moves the order to "Payment submitted" for the admin to verify.
+  - Abroad: "We are checking your order" with what happens next; no QR yet.
+- Products got an "available for export" setting (off by default). The admin product form has an "Available for export" checkbox ("Buyers outside Nepal can order it."); saving it refreshes the public catalog. Tested: ticking and unticking save correctly and survive a reload.
+- Nepali amounts now use Devanagari digits in the browser as well: Chrome printed Latin digits for Nepali while the server printed Devanagari.
+- Tested in a browser against the local test database: empty form errors; Nepal delivery order with transaction ID (`PITL-2026-12-00001`); India order with a non-export product blocked, then removed (`…-00002`, awaiting confirmation, INR shown); Nepali on a phone screen with a price changed during checkout (`…-00003`, no horizontal scroll); Nepal pickup with the WhatsApp message checked (`…-00004`); wrong and missing link keys. No console errors.
+- Fixed while testing: the phone and address errors only appeared after the other fields were fixed; the remove button was read out as "Edit cart"; an extra server request after the order was placed; quantities in the WhatsApp message.
+
 ### Code: Admin login and products (FR-09)
 - Admin login: email and password, scrypt hashes (Node crypto, no extra dependency), server-side sessions in MongoDB (only a SHA-256 of the token stored; 12-hour expiry; sign-out deletes it), httpOnly cookie limited to `/admin`, lockout after 5 failures in 15 minutes, same response time for unknown emails, `?next=` limited to `/admin` paths. `proxy.ts` only redirects early; every admin page and action checks the session again on the server.
 - Roles: OWNER can do everything; STAFF can edit products but change prices only with the "can edit prices" permission. Enforced on the server (tested by tampering with the read-only price field in the browser).
 - Products: dashboard counts that link to filtered lists; product list with search, category, status, no-price and out-of-stock filters and 50 per page; create/edit form with an error summary that takes focus; price history. Each price change is saved together with its history record in one transaction, and saving refreshes the public catalog.
 - `npm run admin:create -w @pitl/web -- --email … --name … --role OWNER` creates the first owner or resets a password (and signs out that user's sessions).
 - Fixed during browser testing: raw validation message on an empty category; dropdowns looked read-only; table overflow at laptop width; duplicate field ids during page transitions; database library pulled into the browser bundle; tall admin header on phones.
-- Not yet: product photos (needs a storage choice), staff management screen, quote request and inquiry lists in the admin.
+- Not yet: product photos (needs a storage choice), staff management screen, inquiry list in the admin.
+
+### Code: Category pages and admin quote requests
+- Category pages are paginated: 24 products per page with `?page=N`; an invalid page number shows page 1, a page past the end returns 404; previous/next links for search engines; "Page X of Y" on phones and "Showing 25–48 of 74" (Nepali digits in Nepali) on larger screens. Database index added for the listing order.
+- Admin "Quote requests" screen (`/admin/quotes`): New / In progress / Handled / All tabs with live counts (New by default); search by reference, name, business or mobile (the mobile matches however it is typed, e.g. "+977 981-…"); 50 per page; the dashboard tile links here.
+  - Detail page: customer details with Call / WhatsApp / Email buttons, the requested items linked to their catalogue products, and the message.
+  - Status change with an optional team note, recorded in the audit log, which doubles as the activity history. If a colleague changed the status meanwhile, the save is refused and the latest status is shown instead of overwriting it.
+  - Indexes on quote requests by status and date.
+- Fixed: the admin session check now runs on every request (it could be frozen into a prerender), and admin pages got a loading screen so navigation works in production.
+
+### Code: Admin enquiries (FR-06, FR-07)
+- Admin "Enquiries" screen for contact and import & export inquiries: the same New / In progress / Handled / All inbox as quote requests, plus a filter by type.
+- Trade enquiries show goods, quantity and route. Call and WhatsApp buttons work for international numbers (+91…, +86…).
+- Quote requests and enquiries now share one status action and the same screen components.
+- Dashboard has a "Waiting for a reply" group; on phones the admin menu is a row of icons.
+
+### Code: Admin orders and payment QR setting (FR-14, FR-16, FR-19)
+- **Orders list** (`/admin/orders`): tabs Needs action (foreign totals to confirm, payments to check; the default), Waiting for payment, To fulfil, Closed, All, with counts. Search by order number, name or phone (however the phone is typed). 50 per page; queues oldest first, history newest first. Shows country for foreign orders and "overdue" for Nepal orders past their payment window.
+- **Order page** (`/admin/orders/<id>`): customer with Call / WhatsApp / Email, items with frozen prices, subtotal, delivery or freight, total, payment details, and an activity history (who did what, when, and why).
+- **What the admin can do** — only the steps that make sense for the order's status are offered, and the server enforces the same rules:
+  - Confirm the total for a foreign order: enter freight and export charges (total shown as you type). The order moves to "Waiting for payment", the payment window starts, and a "Send payment request on WhatsApp" button opens a message in the buyer's language (English or Nepali). The delivery charge for Nepal orders can be set the same way until payment.
+  - Confirm payment: transaction ID (filled in from what the buyer sent) and an optional paper bill number. Also works for payments reported by phone.
+  - Payment not found: the reason is shown to the buyer on their order page, and they can send the ID again.
+  - Then Start preparing → Dispatched (or Ready for pickup) → Completed.
+  - Cancel (with reason) before payment; mark refunded (with reason) after payment; add a note at any time.
+- If someone else changed the order in the meantime, the save is refused and the page shows the latest status instead of overwriting it. Every change is saved together with its activity record.
+- **Settings → Payment QR** (`/admin/settings`): upload or replace the QR image (PNG, JPG or WebP, up to 700 KB; the file is checked by its content, not its name) and the bank, account name and account number. Shown on buyers' order pages immediately; until a QR is uploaded, buyers are told it will be sent on WhatsApp. No file storage is set up yet, so the image is kept in the database.
+- Buyer order page: shows "Total to pay" once the total is confirmed, the confirmed delivery/freight (including a free delivery), and the reason when a payment wasn't found.
+- Tested in a browser against the local test database: India order confirmed with NPR 1,500 freight (buyer saw the QR, account details and new total); payment not found → buyer resent the ID → payment confirmed → prepared → dispatched → completed (buyer saw "Completed"); a fake image renamed to .png rejected; a cancel in one tab while a second tab saved a charge (second tab told and refreshed). Permission checks were tested too, then removed when the project moved to a single admin account.
+- Fixed while testing: forms without a note field failed validation; the charge heading said "Delivery charge" for foreign orders.
+
+### Code: Single admin account
+- Admin is now a single account with no roles; any admin can change prices. `admin:create` resets or (with `--replace`) moves that one account and signs it out everywhere.
+
+### Code: Invoice after payment (FR-18)
+- Confirming a payment issues an invoice numbered `INV-YYYY-MM-NNNNN`. The payment and the invoice are saved together, so invoice numbers never skip, and an order can have only one valid invoice.
+- Marking an order refunded cancels its invoice with the reason. The invoice stays on record with a "Cancelled" banner; it is never edited or deleted.
+- The invoice shows the firm (English and Nepali names, address, registration number), the buyer, the payment date and transaction ID, items with quantity, rate and amount, subtotal, delivery or freight, and total. PAN/VAT details are left off until the tax-invoice format is confirmed.
+- Buyers see "Invoice INV-…" with a "View invoice" button on their private order page; the invoice opens through the same private link (a wrong link shows "not found"). Admins open it from the order's Payment section. Both have "Print or save as PDF"; printing hides the site header, footer and WhatsApp button.
+- Tested in a browser: payment confirmed → invoice issued and listed in the order activity → buyer and admin invoice pages (English and Nepali) → print preview → refund → invoice shown as cancelled.
+
+### Code: Responsiveness pass
+- Checked every public page (English and Nepali) and every admin page at 320, 375, 768, 1024 and 1440 px for sideways scrolling, tap targets under 44 px and text under 12 px.
+- Fixed:
+  - Admin order page scrolled sideways on phones; its items table now shows quantity and price under the product name on phones, with the totals below the table.
+  - Invoice items table no longer needs sideways scrolling on phones.
+  - Mobile menu strip: hidden desktop scrollbar (shown on Windows), fade at the edge to show there is more, 44 px tall links.
+  - Footer links, breadcrumbs, "Edit cart", "Open in Google Maps", the bulk-quote links and the logo are now at least 44 px tall to tap.
+  - The WhatsApp button no longer covers the copyright line at the bottom of the page.
+  - Cart count badge text raised from 11 px to 12 px.
+- Admin screens maintained in the other workstream (dashboard, products list and form, quotes, enquiries, admin menu) have their own list of small tap targets and a "Filter" button that overflows at tablet width; passed on for fixing there.
+
+### Code: Product photos (Cloudinary)
+- Product form has a Photos section: up to 8 photos (JPG, PNG, WebP or iPhone HEIC, each under 10 MB), added by picking or dropping files, reordered with arrow buttons; the first is the cover. Save waits until uploads finish.
+- Photos go from the browser straight to Cloudinary, never through the website's server; the server only signs each upload, so files can only land in the site's own folder. Large phone photos are shrunk to 2000 px on arrival.
+- A photo taken off a product is deleted from Cloudinary after the save; one removed before saving is deleted at once.
+- Product page shows the cover large with clickable thumbnails; product cards, the cart and the admin product list show the cover. Cloudinary crops to a square around the subject and sends the size and format each screen needs.
+- Until the Cloudinary keys are set, the form says uploads aren't set up and products show their category placeholder.
+- Tested in a browser with Cloudinary's public demo images: gallery, square crops at the requested size, reorder and remove saved and reloaded, the removed photo sent for deletion, too-large and non-photo files refused with a message, and a refused upload reported next to the file.
+
+### Code: Google Sheet record (FR-17)
+- Every quote request, enquiry and order is copied as a row to one Google Sheet, one tab per month named from the reference number (e.g. "2026-12 Dec"), with the PRD's 23 columns. A new tab gets a bold, frozen header row that only the website (and the file owner) can edit.
+- Status changes, payment details, verifier, invoice number and bill number rewrite the same row; rows are found by reference number, so sorting the sheet by hand doesn't matter. Text is stored as text, so a name starting with "=" can't run as a formula.
+- The record and its "copy to sheet" job are saved together; the row is written after the buyer's page has loaded, so nobody waits for Google. If Google is unreachable it retries (1 minute, 2, 4 … up to 6 hours apart, for about a day and a half).
+- Until the Google keys are set, records wait and are copied once they are. The admin dashboard says so, and if writes keep failing it shows Google's error and a "Try again" button.
+- `/api/cron/outbox` retries failed writes on a schedule; it needs `CRON_SECRET`.
+- Tested against a stand-in for Google Sheets: tabs created per month, a status change updating its row (never a second row), rows sorted by hand, Google down then back, a change made while a row was being written, a tab deleted by hand, and no keys set. In the browser: a contact message and an order each queued their row, and the dashboard showed "not connected, 2 records waiting".
+
+### Setup: environment file
+- `apps/web/.env.local` is now `apps/web/.env` (still private). It holds the admin login (`ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD`), which `admin:create` uses when run without arguments.
+- Admin login: a sign-in sent before the page finished loading now says "Enter your email and password." instead of "Something went wrong".
 
 ### Checks run
 - `npm run typecheck` passes.
@@ -106,6 +199,7 @@ Work performed each day. Newest day first.
 - `npm run build` passes; all pages pre-rendered for `en` and `ne`.
 - `npm run build` passes after the MongoDB switch, the quote page (`/quote` partially prerendered), the admin pages, and the new content pages (all fully static).
 - Removing Prisma also cleared the 3 `npm audit` warnings.
+- `npm run build` passes with checkout (static) and the order page (static shell, order details loaded per request).
 - Dev server: `/` redirects to `/en` or `/ne` by browser language; all pages return 200; unknown pages return 404; Nepali text renders; desktop and mobile screenshots checked.
 
 ### Issues found
@@ -114,16 +208,21 @@ Work performed each day. Newest day first.
 - A nonexistent product URL shows the "not found" page with `noindex`, but returns HTTP 200 because the page streams before the check. Acceptable for now.
 
 ### Still open
-- MongoDB Atlas connection string (`MONGODB_URI` in `apps/web/.env.local`).
+- MongoDB Atlas connection string (`MONGODB_URI` in `apps/web/.env`).
+- Cloudinary account keys for product photos.
+- Google service account and the record spreadsheet (owned by the client's Google account), plus a scheduler for `/api/cron/outbox` once hosting is chosen.
 - Business phone/WhatsApp number (needed before launch).
 - Business email, office hours and exact map location for the contact page.
 - Whether the PAN may be published (About page and footer).
 - Delivery areas, charges and pickup address; sale, cancellation and refund terms.
+- Payment QR image and bank/account details; whether the QR can be paid from India (UPI) or abroad.
+- EXIM code, VAT treatment of exports, and the INR rate to show; which products are available for export.
 - Hosting (Vercel suggested).
 - Product list, prices, photos, logo.
+- Tax-invoice format: the firm is VAT-registered; confirm with the accountant whether invoices must show PAN and VAT.
 
 ### Next
 - Connect MongoDB Atlas, seed demo data, re-test on the real cluster.
-- Checkout and QR payment (FR-13, FR-14), order confirmation with WhatsApp message.
-- Admin: quote request and inquiry lists, product photos, staff management.
-- Google Sheets: monthly tabs for quotes, inquiries and orders; email alerts to the owner.
+- Email alerts to the owner and order confirmations to buyers (FR-10).
+- Payment screenshots and invoices in a private Google Drive folder, linked from the sheet row.
+- Admin screens: the tap-target list and the products "Filter" button overflow from the responsiveness pass.

@@ -1,19 +1,32 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { saveProduct } from "@/actions/admin/products";
-import { can, requireAdmin } from "@/lib/auth/dal";
+import { requireAdmin } from "@/lib/auth/dal";
 import { getCategoryOptions, getPriceHistory, getProductForEdit } from "@/lib/admin/products";
 import { formatNpr } from "@/lib/format";
 import { formatDateTime } from "@/lib/admin/format";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { BackLink } from "@/components/admin/BackLink";
 import { StatusBadge } from "@/components/admin/StatusBadge";
+import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
 
 export const metadata = { title: "Edit product | Admin" };
 
 const npr = (paisa: number | null) => (paisa === null ? "Ask for price" : formatNpr(paisa / 100, "en"));
 
-export default async function EditProductPage({ params, searchParams }: PageProps<"/admin/products/[id]">) {
-  const admin = await requireAdmin();
+export default function EditProductPage({ params, searchParams }: PageProps<"/admin/products/[id]">) {
+  return (
+    <div className="max-w-[1100px]">
+      <BackLink href="/admin/products">Products</BackLink>
+      <Suspense fallback={<ContentSkeleton className="mt-2" />}>
+        <EditProduct params={params} searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function EditProduct({ params, searchParams }: Pick<PageProps<"/admin/products/[id]">, "params" | "searchParams">) {
+  await requireAdmin();
   const { id } = await params;
   const { created } = await searchParams;
 
@@ -25,8 +38,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
   if (!product) notFound();
 
   return (
-    <div className="max-w-[1100px]">
-      <BackLink href="/admin/products">Products</BackLink>
+    <>
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
         <h1 className="text-3xl font-semibold tracking-tight">{product.nameEn}</h1>
         <StatusBadge status={product.status} />
@@ -42,7 +54,6 @@ export default async function EditProductPage({ params, searchParams }: PageProp
           action={saveProduct.bind(null, product.id)}
           categories={categories}
           product={product}
-          canEditPrices={can(admin, "editPrices")}
           publicHref={product.publicPath ?? undefined}
         />
 
@@ -68,6 +79,6 @@ export default async function EditProductPage({ params, searchParams }: PageProp
           )}
         </aside>
       </div>
-    </div>
+    </>
   );
 }

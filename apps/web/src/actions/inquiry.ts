@@ -1,10 +1,26 @@
 "use server";
 
+import mongoose from "mongoose";
+import { after } from "next/server";
 import { connectDb } from "@/lib/db";
+import { deliverOutbox, enqueueSheetSync } from "@/lib/outbox";
 import { nextReference } from "@/lib/reference-number";
 import { fieldErrors, HONEYPOT_FIELD, type FieldErrors } from "@/lib/validation/common";
 import { contactInquirySchema, tradeInquirySchema } from "@/lib/validation/inquiry";
-import { InquiryModel } from "@/models";
+import { InquiryModel, type Inquiry } from "@/models";
+
+/** Saves the inquiry and its Google Sheet job together (FR-17); returns the reference. */
+async function saveInquiry(fields: Omit<Inquiry, "refNo" | "status" | "createdAt" | "sheetSyncedAt">): Promise<string> {
+  await connectDb();
+  const refNo = await mongoose.connection.transaction(async (session) => {
+    const refNo = await nextReference("INQ", session);
+    const [inquiry] = await InquiryModel.create([{ ...fields, refNo }], { session });
+    await enqueueSheetSync("Inquiry", inquiry._id.toString(), session);
+    return refNo;
+  });
+  after(deliverOutbox);
+  return refNo;
+}
 
 export type InquiryFormState =
   | { status: "idle" }
@@ -26,9 +42,7 @@ export async function submitContactInquiry(_prev: InquiryFormState, formData: Fo
   if (!parsed.success) return { status: "invalid", errors: fieldErrors(parsed.error.issues) };
 
   try {
-    await connectDb();
-    const refNo = await nextReference("INQ");
-    await InquiryModel.create({ refNo, type: "CONTACT", ...parsed.data });
+    const refNo = await saveInquiry({ type: "CONTACT", ...parsed.data });
     return { status: "success", refNo };
   } catch (err) {
     console.error("submitContactInquiry failed", err);
@@ -56,9 +70,7 @@ export async function submitTradeInquiry(_prev: InquiryFormState, formData: Form
 
   const { goods, quantity, origin, destination, ...contact } = parsed.data;
   try {
-    await connectDb();
-    const refNo = await nextReference("INQ");
-    await InquiryModel.create({ refNo, type: "TRADE", ...contact, details: { goods, quantity, origin, destination } });
+    const refNo = await saveInquiry({ type: "TRADE", ...contact, details: { goods, quantity, origin, destination } });
     return { status: "success", refNo };
   } catch (err) {
     console.error("submitTradeInquiry failed", err);

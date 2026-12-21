@@ -21,7 +21,7 @@ export function CartButton({ href, label }: { href: string; label: string }) {
     >
       <ShoppingCart aria-hidden className="size-5" strokeWidth={1.5} />
       {count > 0 && (
-        <span className="absolute right-1 top-1 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-semibold leading-5 text-on-accent">
+        <span className="absolute right-1 top-1 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-semibold leading-5 text-on-accent">
           {count}
         </span>
       )}

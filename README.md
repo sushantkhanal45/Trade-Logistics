@@ -17,7 +17,7 @@ docs/
 
 ```bash
 npm install                 # installs all workspaces
-cp apps/web/.env.example apps/web/.env.local   # then set MONGODB_URI
+cp apps/web/.env.example apps/web/.env   # then set MONGODB_URI
 npm run dev                 # http://localhost:3000
 ```
 
@@ -25,12 +25,16 @@ Other commands (run from the repo root): `npm run build`, `npm run lint`, `npm r
 
 Database: MongoDB through Mongoose. Models are in `apps/web/src/models/`; call `connectDb()` from `src/lib/db.ts` before querying. Load demo data with `npm run db:seed -w @pitl/web`.
 
-Admin panel: `/admin`. There is no public sign-up; create the first owner account (or reset a password) with:
+Admin panel: `/admin`. There is no public sign-up; there is one admin account. Create it (or reset its password) with:
 
 ```bash
-npm run admin:create -w @pitl/web -- --email owner@example.com --name "Owner Name" --role OWNER
+npm run admin:create -w @pitl/web -- --email owner@example.com --name "Owner Name"
 ```
 
-It asks for the password without showing it. Owners can do everything; staff can edit products but change prices only if `canEditPrices` is set on their account.
+With `ADMIN_EMAIL`, `ADMIN_NAME` and `ADMIN_PASSWORD` set in `apps/web/.env`, plain `npm run admin:create -w @pitl/web` is enough; otherwise it asks for the password without showing it. To move the account to another email address, add `--replace`. Both a reset and a move sign the account out of every device.
+
+Product photos are stored on Cloudinary. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` in `apps/web/.env`; without them the product form can't upload and products show their category placeholder. Photos go from the browser straight to Cloudinary (folder `pitl/products`) and are resized there on delivery.
+
+Google Sheet record (FR-17): every quote request, enquiry and order is copied to one Google Sheet, one tab per month (e.g. `2026-12 Dec`, from the reference number), and status changes update the same row. Set `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY` and `GOOGLE_SHEET_ID` (see `.env.example`). Writes go through an outbox in MongoDB: the record and its sheet job are saved in one transaction, the row is written after the response, and failures retry with backoff for about a day and a half. Schedule `GET /api/cron/outbox` (every 15 minutes, with `Authorization: Bearer $CRON_SECRET`) so retries happen even when nobody is using the site. The admin dashboard says when the sheet isn't connected or writes keep failing.
 
 > The npm scripts call Node directly because the folder name contains `&`, which breaks Windows command shims.

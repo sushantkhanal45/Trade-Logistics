@@ -1,0 +1,93 @@
+"use server";
+
+import mongoose from "mongoose";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { connectDb } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth/dal";
+import { getPaymentQrSetting, PAYMENT_QR_KEY, type PaymentQrSetting } from "@/lib/order";
+import { QR_MAX_BYTES } from "@/lib/validation/payment-qr";
+import { AuditLogModel, SettingModel } from "@/models";
+
+export type PaymentQrState =
+  | { status: "idle" }
+  | { status: "saved"; at: number }
+  | { status: "invalid"; field: string; message: string }
+  | { status: "error"; message: string };
+
+const text = (max: number) => z.string().trim().max(max, `Keep it under ${max} characters.`);
+const fields = z.object({ bankName: text(80), accountName: text(120), accountNumber: text(40) });
+
+/** Identify the image by its first bytes, not by the name or type the browser sent. */
+function sniffImage(bytes: Uint8Array): string | null {
+  const starts = (...sig: number[]) => sig.every((b, i) => bytes[i] === b);
+  if (starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return "image/png";
+  if (starts(0xff, 0xd8, 0xff)) return "image/jpeg";
+  if (starts(0x52, 0x49, 0x46, 0x46) && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP") return "image/webp";
+  return null;
+}
+
+/** FR-14: the QR buyers pay to and the account details shown under it. */
+export async function savePaymentQr(_prev: PaymentQrState, formData: FormData): Promise<PaymentQrState> {
+  const admin = await requireAdmin();
+
+  const parsed = fields.safeParse({
+    bankName: formData.get("bankName") ?? "",
+    accountName: formData.get("accountName") ?? "",
+    accountNumber: formData.get("accountNumber") ?? "",
+  });
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    return { status: "invalid", field: String(issue?.path[0] ?? ""), message: issue?.message ?? "Check the form." };
+  }
+
+  const file = formData.get("qr");
+  let image: PaymentQrSetting["image"];
+  if (file instanceof File && file.size > 0) {
+    if (file.size > QR_MAX_BYTES) return { status: "invalid", field: "qr", message: "The image is over 700 KB. Crop it to the QR code or save it smaller." };
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const mime = sniffImage(bytes);
+    if (!mime) return { status: "invalid", field: "qr", message: "Upload a PNG, JPG or WebP image." };
+    image = { mime, base64: Buffer.from(bytes).toString("base64") };
+  }
+
+  try {
+    await connectDb();
+    const current = await getPaymentQrSetting();
+    const remove = formData.get("removeQr") === "on";
+    const next: PaymentQrSetting = {
+      ...(image ? { image } : !remove && current.image ? { image: current.image } : {}),
+      ...(parsed.data.bankName && { bankName: parsed.data.bankName }),
+      ...(parsed.data.accountName && { accountName: parsed.data.accountName }),
+      ...(parsed.data.accountNumber && { accountNumber: parsed.data.accountNumber }),
+    };
+
+    await mongoose.connection.transaction(async (session) => {
+      await SettingModel.updateOne({ _id: PAYMENT_QR_KEY }, { $set: { value: next } }, { upsert: true, session });
+      await AuditLogModel.create(
+        [
+          {
+            actorId: admin.id,
+            action: "settings.payment-qr",
+            entity: "Setting",
+            entityId: PAYMENT_QR_KEY,
+            // The image itself is not copied into the log; only whether it changed.
+            data: {
+              image: image ? "replaced" : remove && current.image ? "removed" : "unchanged",
+              bankName: next.bankName ?? null,
+              accountName: next.accountName ?? null,
+              accountNumber: next.accountNumber ?? null,
+            },
+          },
+        ],
+        { session },
+      );
+    });
+  } catch (err) {
+    console.error("savePaymentQr failed", err);
+    return { status: "error", message: "Could not save. Please try again." };
+  }
+
+  revalidatePath("/admin/settings");
+  return { status: "saved", at: Date.now() };
+}

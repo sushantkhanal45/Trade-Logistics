@@ -19,6 +19,10 @@ export const site = {
    * replace with "lat,lng" coordinates once the client confirms it.
    */
   mapQuery: "Yasodhara Rural Municipality, Kapilvastu, Nepal",
+  /** NPR per 1 INR (fixed peg), used only for the approximate INR shown to Indian buyers (FR-19, TBD). */
+  inrRate: 1.6,
+  /** Hours a domestic QR order waits for payment before it lapses (FR-14 default, TBD). */
+  paymentWindowHours: 24,
   /**
    * FR-08: the firm registration number and date are shown (the certificate requires them on signage).
    * Publishing the PAN is still TBD in the PRD, so it stays hidden until the client approves.

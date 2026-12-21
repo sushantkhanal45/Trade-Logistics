@@ -2,7 +2,9 @@ import "server-only";
 import { isValidObjectId, type Types } from "mongoose";
 import { connectDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/dal";
-import { AdminUserModel, CategoryModel, PriceChangeModel, ProductModel, PRODUCT_STATUSES, QuoteRequestModel } from "@/models";
+import { photoUrl } from "@/lib/cloudinary";
+import type { ProductPhoto } from "@/lib/product-photos";
+import { AdminUserModel, CategoryModel, InquiryModel, PriceChangeModel, ProductModel, PRODUCT_STATUSES, QuoteRequestModel } from "@/models";
 
 // Admin reads are never cached: staff must see what is in the database right now.
 // Each export checks the session itself, so it is safe wherever it is called from.
@@ -21,6 +23,8 @@ export type ProductRow = {
   inStock: boolean;
   status: (typeof PRODUCT_STATUSES)[number];
   updatedAt: string;
+  /** Cover photo, if any. */
+  thumbUrl: string | null;
 };
 
 export type ProductFilters = { q?: string; category?: string; status?: string; price?: string; stock?: string };
@@ -38,10 +42,13 @@ export type ProductEditData = {
   minOrderQty: number | null;
   inStock: boolean;
   cartBlocked: boolean;
+  availableForExport: boolean;
   status: (typeof PRODUCT_STATUSES)[number];
   sortOrder: number;
   /** Public path when the product and its category are published, else null. */
   publicPath: string | null;
+  /** In display order. url is null only if Cloudinary is not configured. */
+  photos: (ProductPhoto & { url: string | null })[];
 };
 
 export type PriceHistoryEntry = {
@@ -92,7 +99,7 @@ export async function listProducts(filters: ProductFilters, requestedPage = 1): 
       .sort({ updatedAt: -1, _id: -1 })
       .skip((page - 1) * PRODUCTS_PAGE_SIZE)
       .limit(PRODUCTS_PAGE_SIZE)
-      .select("nameEn nameNe slug categoryId unit estimatedPricePaisa inStock status updatedAt")
+      .select({ nameEn: 1, nameNe: 1, slug: 1, categoryId: 1, unit: 1, estimatedPricePaisa: 1, inStock: 1, status: 1, updatedAt: 1, images: { $slice: 1 } })
       .lean(),
     CategoryModel.find().select("nameEn slug").lean(),
   ]);
@@ -112,6 +119,7 @@ export async function listProducts(filters: ProductFilters, requestedPage = 1): 
       inStock: p.inStock,
       status: p.status,
       updatedAt: p.updatedAt.toISOString(),
+      thumbUrl: p.images[0] ? photoUrl(p.images[0].publicId) : null,
     };
   });
   return { rows, total, page, pageCount };
@@ -137,10 +145,12 @@ export async function getProductForEdit(id: string): Promise<ProductEditData | n
     minOrderQty: p.minOrderQty ?? null,
     inStock: p.inStock,
     cartBlocked: p.cartBlocked,
+    availableForExport: p.availableForExport,
     status: p.status,
     sortOrder: p.sortOrder,
     publicPath:
       p.status === "PUBLISHED" && category?.isPublished ? `/en/products/${category.slug}/${p.slug}` : null,
+    photos: p.images.map(({ publicId, width, height }) => ({ publicId, width, height, url: photoUrl(publicId) })),
   };
 }
 
@@ -160,7 +170,7 @@ export async function getPriceHistory(productId: string, limit = 20): Promise<Pr
     id: r._id.toString(),
     oldPricePaisa: r.oldPricePaisa ?? null,
     newPricePaisa: r.newPricePaisa ?? null,
-    changedBy: names.get(r.changedById.toString()) ?? "Former staff",
+    changedBy: names.get(r.changedById.toString()) ?? "Unknown",
     changedAt: r.changedAt.toISOString(),
   }));
 }
@@ -168,12 +178,13 @@ export async function getPriceHistory(productId: string, limit = 20): Promise<Pr
 export async function getDashboardCounts() {
   await requireAdmin();
   await connectDb();
-  const [published, drafts, unpriced, outOfStock, newQuotes] = await Promise.all([
+  const [published, drafts, unpriced, outOfStock, newQuotes, newInquiries] = await Promise.all([
     ProductModel.countDocuments({ status: "PUBLISHED" }),
     ProductModel.countDocuments({ status: "DRAFT" }),
     ProductModel.countDocuments({ status: "PUBLISHED", estimatedPricePaisa: null }),
     ProductModel.countDocuments({ status: "PUBLISHED", inStock: false }),
     QuoteRequestModel.countDocuments({ status: "NEW" }),
+    InquiryModel.countDocuments({ status: "NEW" }),
   ]);
-  return { published, drafts, unpriced, outOfStock, newQuotes };
+  return { published, drafts, unpriced, outOfStock, newQuotes, newInquiries };
 }

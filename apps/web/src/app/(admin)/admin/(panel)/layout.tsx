@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ExternalLink, LogOut } from "lucide-react";
+import { ExternalLink, LogOut, Settings } from "lucide-react";
 import { site } from "@/config/site";
 import { logout } from "@/actions/admin/auth";
 import { requireAdmin } from "@/lib/auth/dal";
@@ -21,17 +21,26 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
             <p className="text-xs font-medium uppercase tracking-wider text-primary">Admin</p>
             <p className="font-semibold leading-tight">{site.shortName}</p>
           </div>
-          {/* Phones: sign out from the top bar; the full account block is desktop-only. */}
-          <form action={logout} className="md:hidden">
-            <button type="submit" aria-label="Sign out" className={cn(buttonClass.ghost, "w-11 px-0")}>
-              <LogOut aria-hidden className="size-5" strokeWidth={1.5} />
-            </button>
-          </form>
+          {/* Phones: settings and sign out sit in the top bar; the full account block is desktop-only. */}
+          <div className="flex md:hidden">
+            <Link href="/admin/settings" aria-label="Settings" className={cn(buttonClass.ghost, "w-11 px-0")}>
+              <Settings aria-hidden className="size-5" strokeWidth={1.5} />
+            </Link>
+            <form action={logout}>
+              <button type="submit" aria-label="Sign out" className={cn(buttonClass.ghost, "w-11 px-0")}>
+                <LogOut aria-hidden className="size-5" strokeWidth={1.5} />
+              </button>
+            </form>
+          </div>
         </div>
         <Suspense fallback={<AdminNavLinks pathname={null} />}>
           <AdminNav />
         </Suspense>
         <div className="hidden flex-col gap-1 md:mt-auto md:flex">
+          <Link href="/admin/settings" className={cn(buttonClass.ghost, "justify-start")}>
+            <Settings aria-hidden className="size-4" strokeWidth={1.5} />
+            Settings
+          </Link>
           <Link href="/en" target="_blank" className={cn(buttonClass.ghost, "justify-start")}>
             <ExternalLink aria-hidden className="size-4" strokeWidth={1.5} />
             View website

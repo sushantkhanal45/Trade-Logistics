@@ -5,14 +5,14 @@ import Link from "next/link";
 import type { ProductFormState } from "@/actions/admin/products";
 import type { CategoryOption, ProductEditData } from "@/lib/admin/products";
 import { slugify, type ProductField } from "@/lib/validation/product";
-import { buttonClass, errorProps, Field, inputClass, lockedInputClass, textareaClass } from "./form";
+import { ProductPhotos } from "./ProductPhotos";
+import { buttonClass, errorProps, Field, inputClass, textareaClass } from "./form";
 import { cn } from "@/lib/utils";
 
 type Props = {
   action: (state: ProductFormState, formData: FormData) => Promise<ProductFormState>;
   categories: CategoryOption[];
   product: ProductEditData | null;
-  canEditPrices: boolean;
   /** Public URL of the product, when it is published. */
   publicHref?: string;
 };
@@ -28,15 +28,17 @@ const fieldLabels: Record<ProductField, string> = {
   slug: "URL name",
   descriptionEn: "Description (English)",
   descriptionNe: "Description (Nepali)",
+  photos: "Photos",
   price: "Estimated price",
   minOrderQty: "Minimum order quantity",
   inStock: "In stock",
   cartBlocked: "Quote only",
+  availableForExport: "Available for export",
   status: "Status",
   sortOrder: "Sort order",
 };
 
-export function ProductForm({ action, categories, product, canEditPrices, publicHref }: Props) {
+export function ProductForm({ action, categories, product, publicHref }: Props) {
   const [state, dispatch, pending] = useActionState(action, { status: "idle" });
   const errors: Partial<Record<ProductField, string>> = state.status === "invalid" ? state.errors : {};
   // Ids are unique per form instance: Next keeps the previous page mounted (hidden) during
@@ -49,6 +51,7 @@ export function ProductForm({ action, categories, product, canEditPrices, public
   const [nameEn, setNameEn] = useState(product?.nameEn ?? "");
   const [slug, setSlug] = useState(product?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(product));
+  const [photosBusy, setPhotosBusy] = useState(false);
 
   // Dispatching ourselves (instead of <form action>) stops React from resetting the
   // fields after submit, so a validation error never wipes what was typed.
@@ -164,6 +167,16 @@ export function ProductForm({ action, categories, product, canEditPrices, public
         </div>
       </Section>
 
+      <Section title="Photos">
+        <ProductPhotos
+          id={fid("photos")}
+          initial={product?.photos ?? []}
+          productName={nameEn}
+          error={errors.photos}
+          onBusyChange={setPhotosBusy}
+        />
+      </Section>
+
       <Section title="Price and ordering" description="Prices are estimates. The invoice uses the price at the time of the order.">
         <div className="grid gap-5 sm:grid-cols-2">
           <Field
@@ -171,15 +184,14 @@ export function ProductForm({ action, categories, product, canEditPrices, public
             htmlFor={fid("price")}
             optional
             error={err("price").error}
-            hint={canEditPrices ? "Leave empty to show “Ask for price”. Unpriced products can't be added to the cart." : "Only the owner or staff with price permission can change this."}
+            hint="Leave empty to show “Ask for price”. Unpriced products can't be added to the cart."
           >
             <input
               id={fid("price")}
               name="price"
               inputMode="decimal"
               defaultValue={price}
-              readOnly={!canEditPrices}
-              className={cn(inputClass, "tabular-nums", !canEditPrices && lockedInputClass)}
+              className={cn(inputClass, "tabular-nums")}
               {...err("price").props}
             />
           </Field>
@@ -197,6 +209,7 @@ export function ProductForm({ action, categories, product, canEditPrices, public
         <div className="mt-5 flex flex-col gap-3">
           <Checkbox name="inStock" defaultChecked={product?.inStock ?? true} label="In stock" hint="Out-of-stock products stay visible but can't be ordered." />
           <Checkbox name="cartBlocked" defaultChecked={product?.cartBlocked ?? false} label="Quote only" hint="Hide “Add to cart” for this product; buyers can still request a quote." />
+          <Checkbox name="availableForExport" defaultChecked={product?.availableForExport ?? false} label="Available for export" hint="Buyers outside Nepal can order it. Leave off unless export of this product is allowed." />
         </div>
       </Section>
 
@@ -215,8 +228,8 @@ export function ProductForm({ action, categories, product, canEditPrices, public
       </Section>
 
       <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-3 border-t border-border bg-background/95 px-4 py-4 backdrop-blur md:-mx-10 md:px-10">
-        <button type="submit" disabled={pending} className={buttonClass.primary}>
-          {pending ? "Saving…" : product ? "Save changes" : "Create product"}
+        <button type="submit" disabled={pending || photosBusy} className={buttonClass.primary}>
+          {pending ? "Saving…" : photosBusy ? "Waiting for photos…" : product ? "Save changes" : "Create product"}
         </button>
         <Link href="/admin/products" className={buttonClass.outline}>
           {product ? "Back to products" : "Cancel"}

@@ -57,6 +57,9 @@ const inquirySchema = new Schema(
   },
   { timestamps: { createdAt: true, updatedAt: false } },
 );
+// Admin inbox, as for quote requests.
+inquirySchema.index({ status: 1, createdAt: -1, _id: -1 });
+inquirySchema.index({ createdAt: -1, _id: -1 });
 
 export type QuoteRequest = InferSchemaType<typeof quoteRequestSchema>;
 export type Inquiry = InferSchemaType<typeof inquirySchema>;

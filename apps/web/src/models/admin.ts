@@ -1,16 +1,11 @@
 // Admin users, settings, numbering, audit log.
 import { Schema, model, models, type ClientSession, type InferSchemaType, type Model } from "mongoose";
 
-export const ADMIN_ROLES = ["OWNER", "STAFF"] as const;
-
 const adminUserSchema = new Schema(
   {
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     name: { type: String, required: true },
     passwordHash: { type: String, required: true },
-    role: { type: String, enum: ADMIN_ROLES, default: "STAFF" },
-    canVerifyPayments: { type: Boolean, default: false },
-    canEditPrices: { type: Boolean, default: false },
     isActive: { type: Boolean, default: true },
   },
   { timestamps: { createdAt: true, updatedAt: false } },

@@ -16,9 +16,9 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
+    <header className="sticky top-0 z-40 print:hidden border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-6 px-4 md:px-6">
-        <Link href={`/${locale}`} className="flex items-center gap-2 font-semibold tracking-tight">
+        <Link href={`/${locale}`} className="flex min-h-11 min-w-11 items-center gap-2 font-semibold tracking-tight">
           <span
             aria-hidden
             className="grid size-8 place-items-center rounded-md bg-primary text-sm font-bold text-on-primary"
@@ -52,14 +52,16 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         </div>
       </div>
 
-      {/* Mobile nav: horizontal scroll strip keeps every link one tap away */}
+      {/* Mobile nav: a swipeable strip keeps every link one tap away. The scrollbar
+          is hidden (it showed as a desktop bar on Windows); the right edge fades
+          out instead, so a cut-off link reads as "more this way". */}
       <nav aria-label="Main mobile" className="border-t border-border md:hidden">
-        <ul className="mx-auto flex max-w-[1200px] gap-1 overflow-x-auto px-2 py-1">
+        <ul className="mx-auto flex max-w-[1200px] gap-1 overflow-x-auto px-2 [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {links.map((l) => (
-            <li key={l.href} className="shrink-0">
+            <li key={l.href} className="shrink-0 last:pr-6">
               <Link
                 href={l.href}
-                className="block rounded-md px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="flex min-h-11 items-center rounded-md px-3 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
               >
                 {l.label}
               </Link>

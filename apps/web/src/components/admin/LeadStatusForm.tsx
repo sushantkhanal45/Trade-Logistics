@@ -1,27 +1,27 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useId, useRef, useState, type FormEvent } from "react";
-import type { QuoteStatusState } from "@/actions/admin/quotes";
+import type { LeadStatusState } from "@/actions/admin/leads";
 import { LEAD_STATUSES, type LeadStatus } from "@/models/enums";
 import { buttonClass, textareaClass } from "@/components/admin/form";
-import { LEAD_STATUS_LABELS } from "@/components/admin/LeadStatusBadge";
+import { LEAD_STATUS_LABELS } from "@/models/enums";
 import { cn } from "@/lib/utils";
 
 const HINTS: Record<LeadStatus, string> = {
   NEW: "Nobody has replied yet",
-  IN_PROGRESS: "Contacted, price being worked out",
-  HANDLED: "Quoted, ordered or closed",
+  IN_PROGRESS: "Someone is following it up",
+  HANDLED: "Answered, ordered or closed",
 };
 
 /**
  * Status change plus an optional note for colleagues. Submitted through a transition
  * rather than the form's action, so a failed save keeps what was typed.
  */
-export function QuoteStatusForm({
+export function LeadStatusForm({
   action,
   current,
 }: {
-  action: (prev: QuoteStatusState, formData: FormData) => Promise<QuoteStatusState>;
+  action: (prev: LeadStatusState, formData: FormData) => Promise<LeadStatusState>;
   current: LeadStatus;
 }) {
   const id = useId();
