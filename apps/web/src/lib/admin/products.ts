@@ -2,7 +2,7 @@ import "server-only";
 import { isValidObjectId, type Types } from "mongoose";
 import { connectDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/dal";
-import { AdminUserModel, CategoryModel, PriceChangeModel, ProductModel, PRODUCT_STATUSES, QuoteRequestModel } from "@/models";
+import { AdminUserModel, CategoryModel, InquiryModel, PriceChangeModel, ProductModel, PRODUCT_STATUSES, QuoteRequestModel } from "@/models";
 
 // Admin reads are never cached: staff must see what is in the database right now.
 // Each export checks the session itself, so it is safe wherever it is called from.
@@ -170,12 +170,13 @@ export async function getPriceHistory(productId: string, limit = 20): Promise<Pr
 export async function getDashboardCounts() {
   await requireAdmin();
   await connectDb();
-  const [published, drafts, unpriced, outOfStock, newQuotes] = await Promise.all([
+  const [published, drafts, unpriced, outOfStock, newQuotes, newInquiries] = await Promise.all([
     ProductModel.countDocuments({ status: "PUBLISHED" }),
     ProductModel.countDocuments({ status: "DRAFT" }),
     ProductModel.countDocuments({ status: "PUBLISHED", estimatedPricePaisa: null }),
     ProductModel.countDocuments({ status: "PUBLISHED", inStock: false }),
     QuoteRequestModel.countDocuments({ status: "NEW" }),
+    InquiryModel.countDocuments({ status: "NEW" }),
   ]);
-  return { published, drafts, unpriced, outOfStock, newQuotes };
+  return { published, drafts, unpriced, outOfStock, newQuotes, newInquiries };
 }

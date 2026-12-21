@@ -15,3 +15,10 @@ export const formatDateTime = (iso: string) => dateTimeFormat.format(new Date(is
 /** "50 kg", but "10 × 25 kg bag" when the unit is itself a pack size. */
 export const formatQuantity = (quantity: number, unit: string) =>
   /^\d/.test(unit) ? `${quantity} × ${unit}` : `${quantity} ${unit}`;
+
+/**
+ * International form of a stored phone number, digits only, for tel: and wa.me links.
+ * Nepal mobiles are stored as 10 bare digits; numbers from abroad keep their "+country" prefix.
+ */
+export const phoneDigits = (mobile: string) =>
+  mobile.startsWith("+") ? mobile.slice(1).replace(/\D/g, "") : `977${mobile.replace(/\D/g, "")}`;

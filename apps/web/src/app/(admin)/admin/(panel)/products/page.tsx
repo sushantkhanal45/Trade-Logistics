@@ -1,16 +1,34 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Plus, Search, X } from "lucide-react";
 import { formatNpr } from "@/lib/format";
 import { getCategoryOptions, listProducts, PRODUCTS_PAGE_SIZE, type ProductFilters, type ProductRow } from "@/lib/admin/products";
 import { buttonClass, inputClass } from "@/components/admin/form";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { Pager } from "@/components/admin/Pager";
+import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Products | Admin" };
 
-export default async function ProductsPage({ searchParams }: PageProps<"/admin/products">) {
+export default function ProductsPage({ searchParams }: PageProps<"/admin/products">) {
+  return (
+    <div className="max-w-[1100px]">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 className="text-3xl font-semibold tracking-tight">Products</h1>
+        <Link href="/admin/products/new" className={buttonClass.primary}>
+          <Plus aria-hidden className="size-5" strokeWidth={1.5} />
+          Add product
+        </Link>
+      </div>
+      <Suspense fallback={<ContentSkeleton className="mt-2" />}>
+        <ProductList searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, "searchParams">) {
   const sp = await searchParams;
   const pick = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
   const filters: ProductFilters = {
@@ -36,20 +54,11 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
   };
 
   return (
-    <div className="max-w-[1100px]">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Products</h1>
-          <p className="mt-1 text-muted-foreground">
-            {total} {total === 1 ? "product" : "products"}
-            {filtered && " match these filters"}
-          </p>
-        </div>
-        <Link href="/admin/products/new" className={buttonClass.primary}>
-          <Plus aria-hidden className="size-5" strokeWidth={1.5} />
-          Add product
-        </Link>
-      </div>
+    <>
+      <p className="mt-1 text-muted-foreground">
+        {total} {total === 1 ? "product" : "products"}
+        {filtered && " match these filters"}
+      </p>
 
       <form method="get" className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-[1fr_200px_160px_auto]" role="search">
         <label className="relative col-span-2 sm:col-span-1">
@@ -159,7 +168,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
       </div>
 
       <Pager page={page} pageCount={pageCount} pageSize={PRODUCTS_PAGE_SIZE} shown={products.length} total={total} href={pageHref} />
-    </div>
+    </>
   );
 }
 
