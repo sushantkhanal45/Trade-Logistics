@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
+import { io } from "next/cache";
 import type { Types } from "mongoose";
 import { connectDb } from "@/lib/db";
 import { AdminSessionModel } from "@/models";
@@ -32,6 +33,8 @@ export async function createSession(adminId: Types.ObjectId): Promise<void> {
 export async function readSession(): Promise<Types.ObjectId | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
+  // Expiry is checked against the clock, so this must run per request, never in a prerender.
+  await io();
   await connectDb();
   const session = await AdminSessionModel.findOne({
     tokenHash: hashToken(token),
