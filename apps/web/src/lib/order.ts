@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
+import type { Types } from "mongoose";
 import { connectDb } from "./db";
 import { OrderModel, SettingModel, type Order } from "@/models";
 
@@ -36,7 +37,7 @@ export type BuyerOrder = Pick<
   | "totalPaisa"
   | "transactionId"
   | "expiresAt"
-> & { createdAt: Date };
+> & { _id: Types.ObjectId; createdAt: Date };
 
 const buyerFields =
   "orderNo status customerName mobile email country fulfilment address city region postalCode notes items subtotalPaisa deliveryChargePaisa deliveryConfirmed rejectionReason totalPaisa transactionId expiresAt createdAt";
@@ -50,7 +51,7 @@ export async function getBuyerOrder(orderNo: string, token: string): Promise<Buy
     .lean<BuyerOrder>();
 }
 
-/** Setting key for the payment QR and account details (edited in /admin/settings, owner only). */
+/** Setting key for the payment QR and account details (edited in /admin/settings). */
 export const PAYMENT_QR_KEY = "payment.qr";
 
 /** How the setting is stored: the image itself, since no file storage is set up (it is small). */

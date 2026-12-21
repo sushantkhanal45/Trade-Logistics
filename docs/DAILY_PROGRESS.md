@@ -152,6 +152,27 @@ Work performed each day. Newest day first.
 - Tested in a browser against the local test database: India order confirmed with NPR 1,500 freight (buyer saw the QR, account details and new total); payment not found → buyer resent the ID → payment confirmed → prepared → dispatched → completed (buyer saw "Completed"); a fake image renamed to .png rejected; a cancel in one tab while a second tab saved a charge (second tab told and refreshed). Permission checks were tested too, then removed when the project moved to a single admin account.
 - Fixed while testing: forms without a note field failed validation; the charge heading said "Delivery charge" for foreign orders.
 
+### Code: Single admin account
+- Admin is now a single account with no roles; any admin can change prices. `admin:create` resets or (with `--replace`) moves that one account and signs it out everywhere.
+
+### Code: Invoice after payment (FR-18)
+- Confirming a payment issues an invoice numbered `INV-YYYY-MM-NNNNN`. The payment and the invoice are saved together, so invoice numbers never skip, and an order can have only one valid invoice.
+- Marking an order refunded cancels its invoice with the reason. The invoice stays on record with a "Cancelled" banner; it is never edited or deleted.
+- The invoice shows the firm (English and Nepali names, address, registration number), the buyer, the payment date and transaction ID, items with quantity, rate and amount, subtotal, delivery or freight, and total. PAN/VAT details are left off until the tax-invoice format is confirmed.
+- Buyers see "Invoice INV-…" with a "View invoice" button on their private order page; the invoice opens through the same private link (a wrong link shows "not found"). Admins open it from the order's Payment section. Both have "Print or save as PDF"; printing hides the site header, footer and WhatsApp button.
+- Tested in a browser: payment confirmed → invoice issued and listed in the order activity → buyer and admin invoice pages (English and Nepali) → print preview → refund → invoice shown as cancelled.
+
+### Code: Responsiveness pass
+- Checked every public page (English and Nepali) and every admin page at 320, 375, 768, 1024 and 1440 px for sideways scrolling, tap targets under 44 px and text under 12 px.
+- Fixed:
+  - Admin order page scrolled sideways on phones; its items table now shows quantity and price under the product name on phones, with the totals below the table.
+  - Invoice items table no longer needs sideways scrolling on phones.
+  - Mobile menu strip: hidden desktop scrollbar (shown on Windows), fade at the edge to show there is more, 44 px tall links.
+  - Footer links, breadcrumbs, "Edit cart", "Open in Google Maps", the bulk-quote links and the logo are now at least 44 px tall to tap.
+  - The WhatsApp button no longer covers the copyright line at the bottom of the page.
+  - Cart count badge text raised from 11 px to 12 px.
+- Admin screens maintained in the other workstream (dashboard, products list and form, quotes, enquiries, admin menu) have their own list of small tap targets and a "Filter" button that overflows at tablet width; passed on for fixing there.
+
 ### Checks run
 - `npm run typecheck` passes.
 - `npm run lint` passes.
@@ -176,9 +197,9 @@ Work performed each day. Newest day first.
 - EXIM code, VAT treatment of exports, and the INR rate to show; which products are available for export.
 - Hosting (Vercel suggested).
 - Product list, prices, photos, logo.
+- Tax-invoice format: the firm is VAT-registered; confirm with the accountant whether invoices must show PAN and VAT.
 
 ### Next
 - Connect MongoDB Atlas, seed demo data, re-test on the real cluster.
-- Invoice after payment (FR-18).
-- Admin: inquiry list, product photos, staff management.
+- Product photos (Cloudinary).
 - Google Sheets: monthly tabs for quotes, inquiries and orders; email alerts to the owner.

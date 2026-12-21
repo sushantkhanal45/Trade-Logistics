@@ -3,6 +3,7 @@ import { isValidObjectId, type Types } from "mongoose";
 import { connectDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/dal";
 import { countryName, HOME_COUNTRY } from "@/lib/countries";
+import { getInvoiceSummary } from "@/lib/invoice";
 import { AdminUserModel, AuditLogModel, OrderModel } from "@/models";
 import { formatQuantity } from "./format";
 import { LEADS_PAGE_SIZE, pageInfo } from "./leads";
@@ -84,6 +85,7 @@ export type OrderDetail = {
   expiresAt: string | null;
   /** Nepal order whose payment window has passed. */
   overdue: boolean;
+  invoice: { invoiceNo: string; status: "ISSUED" | "CANCELLED" } | null;
   createdAt: string;
   activity: OrderActivity[];
 };
@@ -167,6 +169,7 @@ type ActivityData = {
   deliveryChargePaisa?: number;
   totalPaisa?: number;
   transactionId?: string;
+  invoiceNo?: string;
 };
 
 function summarise(action: string, d: ActivityData): string {
@@ -174,13 +177,13 @@ function summarise(action: string, d: ActivityData): string {
     case "order.confirm-total":
       return `set ${d.deliveryChargePaisa ? `delivery/freight to ${npr(d.deliveryChargePaisa)}` : "no delivery/freight charge"}; total ${npr(d.totalPaisa ?? 0)}`;
     case "order.verify-payment":
-      return `confirmed the payment${d.transactionId ? ` (${d.transactionId})` : ""}`;
+      return `confirmed the payment${d.transactionId ? ` (${d.transactionId})` : ""}${d.invoiceNo ? ` and issued invoice ${d.invoiceNo}` : ""}`;
     case "order.reject-payment":
       return "could not find the payment and asked the buyer to check it";
     case "order.cancel":
       return "cancelled the order";
     case "order.refund":
-      return "marked the order refunded";
+      return "marked the order refunded and cancelled its invoice";
     case "order.note":
       return "added a note";
     default:
@@ -201,7 +204,7 @@ async function orderActivity(id: string): Promise<OrderActivity[]> {
     const data = (l.data ?? {}) as ActivityData;
     return {
       id: l._id.toString(),
-      actor: (l.actorId && names.get(l.actorId.toString())) ?? "Former staff",
+      actor: (l.actorId && names.get(l.actorId.toString())) ?? "Unknown",
       summary: summarise(l.action, data),
       note: data.reason ?? data.note ?? null,
       at: l.createdAt.toISOString(),
@@ -214,7 +217,11 @@ export async function getOrder(id: string): Promise<OrderDetail | null> {
   if (!isValidObjectId(id)) return null;
   await connectDb();
 
-  const [d, activity] = await Promise.all([OrderModel.findById(id).select("-accessTokenHash").lean(), orderActivity(id)]);
+  const [d, activity, invoice] = await Promise.all([
+    OrderModel.findById(id).select("-accessTokenHash").lean(),
+    orderActivity(id),
+    getInvoiceSummary(id),
+  ]);
   if (!d) return null;
   const verifier = d.verifiedById ? await AdminUserModel.findById(d.verifiedById).select("name").lean() : null;
 
@@ -249,11 +256,12 @@ export async function getOrder(id: string): Promise<OrderDetail | null> {
     totalPaisa: d.totalPaisa,
     transactionId: d.transactionId ?? null,
     manualBillNo: d.manualBillNo ?? null,
-    verifiedBy: d.verifiedById ? (verifier?.name ?? "Former staff") : null,
+    verifiedBy: d.verifiedById ? (verifier?.name ?? "Unknown") : null,
     verifiedAt: d.verifiedAt ? d.verifiedAt.toISOString() : null,
     rejectionReason: d.rejectionReason ?? null,
     expiresAt: d.expiresAt ? d.expiresAt.toISOString() : null,
     overdue: isOverdue(d.status, d.expiresAt),
+    invoice,
     createdAt: d.createdAt.toISOString(),
     activity,
   };

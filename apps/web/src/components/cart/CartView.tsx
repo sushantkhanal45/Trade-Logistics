@@ -151,7 +151,7 @@ export function CartView({ locale, labels: t }: { locale: Locale; labels: Labels
         )}
         <Link
           href={`/${locale}/quote?from=cart`}
-          className="mt-4 block text-center text-sm font-medium text-primary hover:underline"
+          className="mt-1 block py-3 text-center text-sm font-medium text-primary hover:underline"
         >
           {t.quoteInstead}
         </Link>

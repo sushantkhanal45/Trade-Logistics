@@ -15,7 +15,8 @@ import {
   VERIFIABLE,
   type OrderStatus,
 } from "@/lib/admin/order-workflow";
-import { AuditLogModel, ORDER_STATUSES, OrderModel } from "@/models";
+import { nextReference } from "@/lib/reference-number";
+import { AuditLogModel, InvoiceModel, ORDER_STATUSES, OrderModel } from "@/models";
 
 export type OrderActionState =
   | { status: "idle" }
@@ -71,7 +72,7 @@ export async function updateOrder(id: string, _prev: OrderActionState, formData:
   const status = from.data;
 
   await connectDb();
-  const order = await OrderModel.findById(id).select("status fulfilment subtotalPaisa").lean();
+  const order = await OrderModel.findById(id).select("status fulfilment subtotalPaisa totalPaisa").lean();
   if (!order) return { status: "error", message: "This order no longer exists." };
   if (order.status !== status) return conflict(order.status);
 
@@ -146,7 +147,9 @@ export async function updateOrder(id: string, _prev: OrderActionState, formData:
   if (to !== status) set.status = to;
 
   try {
+    let invoiceNo: string | null = null;
     const outcome = await mongoose.connection.transaction(async (session) => {
+      invoiceNo = null; // the callback is retried on transient errors
       if (Object.keys(set).length || Object.keys(unset).length) {
         const res = await OrderModel.updateOne(
           { _id: id, status },
@@ -155,6 +158,16 @@ export async function updateOrder(id: string, _prev: OrderActionState, formData:
         );
         if (res.matchedCount === 0) return "conflict" as const;
       }
+      // FR-18: the invoice is issued with the payment, in the same transaction, so a
+      // failure leaves neither and the invoice counter has no gaps.
+      if (input.intent === "verifyPayment") {
+        invoiceNo = await nextReference("INV", session);
+        await InvoiceModel.create([{ invoiceNo, orderId: id, totalPaisa: order.totalPaisa }], { session });
+      }
+      // A refunded order's invoice is cancelled, never edited or deleted.
+      if (input.intent === "refund") {
+        await InvoiceModel.updateOne({ orderId: id, status: "ISSUED" }, { $set: { status: "CANCELLED", cancelReason: input.reason } }, { session });
+      }
       await AuditLogModel.create(
         [
           {
@@ -162,7 +175,7 @@ export async function updateOrder(id: string, _prev: OrderActionState, formData:
             action: input.intent === "advance" ? "order.status" : `order.${kebab(input.intent)}`,
             entity: "Order",
             entityId: id,
-            data: { ...(to !== status && { from: status, to }), ...data },
+            data: { ...(to !== status && { from: status, to }), ...data, ...(invoiceNo && { invoiceNo }) },
           },
         ],
         { session },
@@ -175,6 +188,7 @@ export async function updateOrder(id: string, _prev: OrderActionState, formData:
       if (!current) return { status: "error", message: "This order no longer exists." };
       return conflict(current.status);
     }
+    if (invoiceNo) done = `Payment confirmed. Invoice ${invoiceNo} issued.`;
   } catch (err) {
     console.error("updateOrder failed", err);
     return { status: "error", message: "Could not save. Please try again." };

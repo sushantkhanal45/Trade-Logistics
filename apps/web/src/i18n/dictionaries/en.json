@@ -506,6 +506,11 @@
     "whatsappDelivery": "Delivery to: {address}",
     "whatsappPickup": "Pickup",
     "whatsappTxn": "Transaction ID: {transactionId}",
-    "continueShopping": "Continue shopping"
+    "continueShopping": "Continue shopping",
+    "invoiceTitle": "Invoice {invoiceNo}",
+    "viewInvoice": "View invoice",
+    "invoiceCancelled": "Invoice {invoiceNo} was cancelled.",
+    "printInvoice": "Print or save as PDF",
+    "backToOrder": "Back to your order"
   }
 }

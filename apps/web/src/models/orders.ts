@@ -85,18 +85,22 @@ export const INVOICE_STATUSES = ["ISSUED", "CANCELLED"] as const;
 const invoiceSchema = new Schema({
   /** e.g. INV-2083-09-00001, sequential without gaps (see nextSequence) */
   invoiceNo: { type: String, required: true, unique: true },
-  orderId: { type: ObjectId, ref: "Order", required: true, index: true },
+  orderId: { type: ObjectId, ref: "Order", required: true },
   status: { type: String, enum: INVOICE_STATUSES, default: "ISSUED" },
   issuedAt: { type: Date, default: Date.now },
   totalPaisa: { type: Number, required: true },
+  /**
+   * Unused for now: the invoice is a printable page, which buyers open through their
+   * order's private link (so it needs no token of its own) and staff from the admin.
+   */
   pdfUrl: String,
-  /** Random token for the buyer's private download link (no login). */
-  accessToken: { type: String, required: true, unique: true },
   cancelReason: String,
   /** The cancelled invoice this one re-issues, if any. */
   replacesId: { type: ObjectId, ref: "Invoice" },
 });
 invoiceSchema.index({ replacesId: 1 }, { unique: true, sparse: true });
+/** At most one valid invoice per order; cancelled ones stay for the record. */
+invoiceSchema.index({ orderId: 1 }, { unique: true, partialFilterExpression: { status: "ISSUED" } });
 
 export type Order = InferSchemaType<typeof orderSchema>;
 export type OrderItem = InferSchemaType<typeof orderItemSchema>;

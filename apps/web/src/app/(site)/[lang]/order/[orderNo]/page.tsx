@@ -10,6 +10,7 @@ import { site } from "@/config/site";
 import { HOME_COUNTRY, countryName } from "@/lib/countries";
 import { formatInrApprox, formatNpr, formatNumber } from "@/lib/format";
 import { getBuyerOrder, getPaymentQr, type BuyerOrder } from "@/lib/order";
+import { getInvoiceSummary } from "@/lib/invoice";
 import { whatsappLink } from "@/lib/whatsapp";
 import { PaymentReferenceForm } from "@/components/order/PaymentReferenceForm";
 
@@ -50,6 +51,7 @@ async function OrderView({ params, searchParams, locale, dict }: Props & { local
   const t = (await searchParams).t;
   const order = typeof t === "string" ? await getBuyerOrder(orderNo, t) : null;
   if (!order || typeof t !== "string") notFound();
+  const invoice = await getInvoiceSummary(order._id);
 
   const o = dict.order;
   const abroad = order.country !== HOME_COUNTRY;
@@ -79,6 +81,9 @@ async function OrderView({ params, searchParams, locale, dict }: Props & { local
         </div>
         <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
           <Summary order={order} locale={locale} dict={dict} abroad={abroad} />
+          {invoice && (
+            <InvoiceLink invoice={invoice} href={`/${locale}/order/${order.orderNo}/invoice?t=${encodeURIComponent(t)}`} dict={dict} />
+          )}
           <WhatsAppButton order={order} locale={locale} dict={dict} />
           <Link
             href={`/${locale}/products`}
@@ -235,6 +240,32 @@ function Summary({ order, locale, dict, abroad }: { order: BuyerOrder; locale: L
         )}
       </dl>
     </section>
+  );
+}
+
+/** FR-18: the invoice, once the payment is confirmed. A refunded order's invoice shows as cancelled. */
+function InvoiceLink({
+  invoice,
+  href,
+  dict,
+}: {
+  invoice: { invoiceNo: string; status: "ISSUED" | "CANCELLED" };
+  href: string;
+  dict: Dictionary;
+}) {
+  return (
+    <div className="rounded-lg border border-border bg-card p-6 text-sm">
+      <p className="font-semibold">{fill(dict.order.invoiceTitle, { invoiceNo: invoice.invoiceNo })}</p>
+      {invoice.status === "CANCELLED" && (
+        <p className="mt-1 text-muted-foreground">{fill(dict.order.invoiceCancelled, { invoiceNo: invoice.invoiceNo })}</p>
+      )}
+      <Link
+        href={href}
+        className="mt-3 inline-flex h-11 items-center rounded-md border border-border px-4 font-semibold transition-colors hover:bg-muted"
+      >
+        {dict.order.viewInvoice}
+      </Link>
+    </div>
   );
 }
 

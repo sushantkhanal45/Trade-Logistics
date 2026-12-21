@@ -506,6 +506,11 @@
     "whatsappDelivery": "ढुवानी ठेगाना: {address}",
     "whatsappPickup": "पिकअप",
     "whatsappTxn": "ट्रान्ज्याक्सन आईडी: {transactionId}",
-    "continueShopping": "थप सामान हेर्नुहोस्"
+    "continueShopping": "थप सामान हेर्नुहोस्",
+    "invoiceTitle": "बिल {invoiceNo}",
+    "viewInvoice": "बिल हेर्नुहोस्",
+    "invoiceCancelled": "बिल {invoiceNo} रद्द गरियो।",
+    "printInvoice": "प्रिन्ट वा PDF मा सेभ गर्नुहोस्",
+    "backToOrder": "तपाईंको अर्डरमा फर्कनुहोस्"
   }
 }

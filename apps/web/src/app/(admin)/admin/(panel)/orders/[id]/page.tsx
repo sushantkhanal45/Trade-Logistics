@@ -45,7 +45,7 @@ async function OrderDetailView({ params }: { params: Promise<{ id: string }> }) 
         {order.abroad && <> · <span className="font-medium text-foreground">{order.countryLabel}</span></>}
       </p>
 
-      <div className="mt-8 grid gap-8 xl:grid-cols-[1fr_360px] xl:items-start">
+      <div className="mt-8 grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start">
         <div className="flex flex-col gap-6">
           <Section title="Customer">
             <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
@@ -73,12 +73,12 @@ async function OrderDetailView({ params }: { params: Promise<{ id: string }> }) 
                 <thead className="border-y border-border text-muted-foreground">
                   <tr>
                     <th scope="col" className="px-5 py-3 font-medium">Product</th>
-                    <th scope="col" className="px-5 py-3 text-right font-medium">Quantity</th>
-                    <th scope="col" className="px-5 py-3 text-right font-medium">Price</th>
+                    <th scope="col" className="hidden px-5 py-3 text-right font-medium sm:table-cell">Quantity</th>
+                    <th scope="col" className="hidden px-5 py-3 text-right font-medium sm:table-cell">Price</th>
                     <th scope="col" className="px-5 py-3 text-right font-medium">Amount</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
+                <tbody className="divide-y divide-border border-b border-border">
                   {order.items.map((item, i) => (
                     <tr key={i}>
                       <td className="px-5 py-3">
@@ -89,31 +89,33 @@ async function OrderDetailView({ params }: { params: Promise<{ id: string }> }) 
                         ) : (
                           <span className="font-medium">{item.name}</span>
                         )}
+                        {/* Phones: the two hidden columns read as one line under the name. */}
+                        <span className="block text-muted-foreground tabular-nums sm:hidden">
+                          {formatQuantity(item.quantity, item.unit)} at {npr(item.unitPricePaisa)}
+                        </span>
                       </td>
-                      <td className="px-5 py-3 text-right whitespace-nowrap tabular-nums">{formatQuantity(item.quantity, item.unit)}</td>
-                      <td className="px-5 py-3 text-right whitespace-nowrap tabular-nums">{npr(item.unitPricePaisa)}</td>
+                      <td className="hidden px-5 py-3 text-right whitespace-nowrap tabular-nums sm:table-cell">
+                        {formatQuantity(item.quantity, item.unit)}
+                      </td>
+                      <td className="hidden px-5 py-3 text-right whitespace-nowrap tabular-nums sm:table-cell">
+                        {npr(item.unitPricePaisa)}
+                      </td>
                       <td className="px-5 py-3 text-right whitespace-nowrap tabular-nums">{npr(item.lineTotalPaisa)}</td>
                     </tr>
                   ))}
                 </tbody>
-                <tfoot className="border-t border-border tabular-nums">
-                  <tr>
-                    <th scope="row" colSpan={3} className="px-5 pt-3 text-right font-normal text-muted-foreground">Subtotal (estimated prices)</th>
-                    <td className="px-5 pt-3 text-right">{npr(order.subtotalPaisa)}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row" colSpan={3} className="px-5 pt-1 text-right font-normal text-muted-foreground">
-                      {order.abroad ? "Freight and export charges" : "Delivery"}
-                    </th>
-                    <td className="px-5 pt-1 text-right">{order.deliveryConfirmed ? npr(order.deliveryChargePaisa) : <span className="text-muted-foreground">Not set</span>}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row" colSpan={3} className="px-5 pt-1 pb-4 text-right">Total</th>
-                    <td className="px-5 pt-1 pb-4 text-right font-semibold">{npr(order.totalPaisa)}</td>
-                  </tr>
-                </tfoot>
               </table>
             </div>
+            <dl className="ml-auto grid max-w-sm grid-cols-[1fr_auto] gap-x-6 gap-y-1 px-5 pt-3 pb-4 text-sm tabular-nums">
+              <dt className="text-muted-foreground">Subtotal (estimated prices)</dt>
+              <dd className="text-right">{npr(order.subtotalPaisa)}</dd>
+              <dt className="text-muted-foreground">{order.abroad ? "Freight and export charges" : "Delivery"}</dt>
+              <dd className="text-right">
+                {order.deliveryConfirmed ? npr(order.deliveryChargePaisa) : <span className="text-muted-foreground">Not set</span>}
+              </dd>
+              <dt className="font-medium">Total</dt>
+              <dd className="text-right font-semibold">{npr(order.totalPaisa)}</dd>
+            </dl>
           </Section>
 
           <Section title="Payment">
@@ -126,6 +128,14 @@ async function OrderDetailView({ params }: { params: Promise<{ id: string }> }) 
                 </Detail>
               )}
               {order.manualBillNo && <Detail label="Bill number">{order.manualBillNo}</Detail>}
+              {order.invoice && (
+                <Detail label="Invoice">
+                  <Link href={`/admin/orders/${order.id}/invoice`} className="font-mono text-primary hover:underline">
+                    {order.invoice.invoiceNo}
+                  </Link>
+                  {order.invoice.status === "CANCELLED" && <span className="text-muted-foreground"> (cancelled)</span>}
+                </Detail>
+              )}
               {order.expiresAt && order.status === "PENDING_PAYMENT" && (
                 <Detail label="Pay by">
                   <span className={overdue ? "font-medium text-destructive" : undefined}>

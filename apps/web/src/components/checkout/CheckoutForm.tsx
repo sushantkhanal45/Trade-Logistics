@@ -301,7 +301,7 @@ export function CheckoutForm({
       <aside className="h-fit rounded-lg border border-border bg-card p-6 lg:sticky lg:top-24">
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="text-lg font-semibold">{t.summaryTitle}</h2>
-          <Link href={`/${locale}/cart`} className="text-sm font-medium text-primary hover:underline">
+          <Link href={`/${locale}/cart`} className="-my-3 py-3 text-sm font-medium text-primary hover:underline">
             {t.edit}
           </Link>
         </div>

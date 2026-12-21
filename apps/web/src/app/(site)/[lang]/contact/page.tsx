@@ -88,7 +88,7 @@ export default async function ContactPage() {
               {t.quoteTitle}
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">{t.quoteText}</p>
-            <Link href={`/${locale}/quote`} className="mt-4 inline-block font-semibold text-primary hover:underline">
+            <Link href={`/${locale}/quote`} className="mt-1 inline-block py-3 font-semibold text-primary hover:underline">
               {t.quoteCta}
             </Link>
           </section>
@@ -109,7 +109,7 @@ export default async function ContactPage() {
           href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 inline-block text-sm font-medium text-primary hover:underline"
+          className="inline-block py-3 text-sm font-medium text-primary hover:underline"
         >
           {t.openMap}
         </a>
