@@ -88,7 +88,13 @@
     "viewCart": "View cart",
     "decrease": "Decrease quantity",
     "increase": "Increase quantity",
-    "quantity": "Quantity"
+    "quantity": "Quantity",
+    "pagination": "Pages",
+    "previousPage": "Previous",
+    "nextPage": "Next",
+    "goToPage": "Page {page}",
+    "pageOf": "Page {page} of {total}",
+    "showingRange": "Showing {from}–{to} of {total} products"
   },
   "cart": {
     "title": "Your cart",

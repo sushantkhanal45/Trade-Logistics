@@ -3,20 +3,12 @@ import { saveProduct } from "@/actions/admin/products";
 import { can, requireAdmin } from "@/lib/auth/dal";
 import { getCategoryOptions, getPriceHistory, getProductForEdit } from "@/lib/admin/products";
 import { formatNpr } from "@/lib/format";
+import { formatDateTime } from "@/lib/admin/format";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { BackLink } from "@/components/admin/BackLink";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 
 export const metadata = { title: "Edit product | Admin" };
-
-const dateTime = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "Asia/Kathmandu",
-});
 
 const npr = (paisa: number | null) => (paisa === null ? "Ask for price" : formatNpr(paisa / 100, "en"));
 
@@ -68,7 +60,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
                     <span className="font-medium">{npr(h.newPricePaisa)}</span>
                   </p>
                   <p className="text-muted-foreground">
-                    {h.changedBy} · {dateTime.format(new Date(h.changedAt))}
+                    {h.changedBy} · {formatDateTime(h.changedAt)}
                   </p>
                 </li>
               ))}

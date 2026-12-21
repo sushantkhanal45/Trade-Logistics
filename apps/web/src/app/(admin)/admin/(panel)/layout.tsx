@@ -42,7 +42,8 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
         </div>
       </aside>
       <main className="min-w-0 px-4 py-8 md:px-10 md:py-10">
-        <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
+        {/* loading.tsx puts each page behind its own boundary, so navigations stay instant. */}
+        {children}
       </main>
     </div>
   );
@@ -60,15 +61,6 @@ async function Account() {
           Sign out
         </button>
       </form>
-    </div>
-  );
-}
-
-function PageSkeleton() {
-  return (
-    <div aria-busy="true" className="max-w-[1100px]">
-      <div className="h-8 w-48 rounded bg-border/60" />
-      <div className="mt-8 h-64 rounded-lg border border-border bg-card" />
     </div>
   );
 }

@@ -88,7 +88,13 @@
     "viewCart": "कार्ट हेर्नुहोस्",
     "decrease": "परिमाण घटाउनुहोस्",
     "increase": "परिमाण बढाउनुहोस्",
-    "quantity": "परिमाण"
+    "quantity": "परिमाण",
+    "pagination": "पृष्ठहरू",
+    "previousPage": "अघिल्लो",
+    "nextPage": "अर्को",
+    "goToPage": "पृष्ठ {page}",
+    "pageOf": "पृष्ठ {page} / {total}",
+    "showingRange": "{total} मध्ये {from}–{to} सामान"
   },
   "cart": {
     "title": "तपाईंको कार्ट",

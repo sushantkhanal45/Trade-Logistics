@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ChevronLeft, ChevronRight, Plus, Search, X } from "lucide-react";
+import { Plus, Search, X } from "lucide-react";
 import { formatNpr } from "@/lib/format";
 import { getCategoryOptions, listProducts, PRODUCTS_PAGE_SIZE, type ProductFilters, type ProductRow } from "@/lib/admin/products";
 import { buttonClass, inputClass } from "@/components/admin/form";
 import { StatusBadge } from "@/components/admin/StatusBadge";
+import { Pager } from "@/components/admin/Pager";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Products | Admin" };
@@ -33,8 +34,6 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
     const qs = params.toString();
     return qs ? `/admin/products?${qs}` : "/admin/products";
   };
-  const first = (page - 1) * PRODUCTS_PAGE_SIZE + 1;
-  const last = first + products.length - 1;
 
   return (
     <div className="max-w-[1100px]">
@@ -159,37 +158,8 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
         )}
       </div>
 
-      {pageCount > 1 && (
-        <nav aria-label="Pages" className="mt-4 flex items-center justify-between gap-4 text-sm">
-          <p className="text-muted-foreground tabular-nums">
-            Showing {first}–{last} of {total}
-          </p>
-          <div className="flex gap-2">
-            <PageLink href={page > 1 ? pageHref(page - 1) : null} label="Previous page">
-              <ChevronLeft aria-hidden className="size-4" />
-              Previous
-            </PageLink>
-            <PageLink href={page < pageCount ? pageHref(page + 1) : null} label="Next page">
-              Next
-              <ChevronRight aria-hidden className="size-4" />
-            </PageLink>
-          </div>
-        </nav>
-      )}
+      <Pager page={page} pageCount={pageCount} pageSize={PRODUCTS_PAGE_SIZE} shown={products.length} total={total} href={pageHref} />
     </div>
-  );
-}
-
-function PageLink({ href, label, children }: { href: string | null; label: string; children: ReactNode }) {
-  const className = cn(buttonClass.outline, "h-10 px-3 text-sm");
-  return href ? (
-    <Link href={href} aria-label={label} className={className}>
-      {children}
-    </Link>
-  ) : (
-    <span aria-disabled="true" className={cn(className, "pointer-events-none opacity-40")}>
-      {children}
-    </span>
   );
 }
 
