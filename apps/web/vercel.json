@@ -2,5 +2,5 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "cd ../.. && npm ci",
   "regions": ["bom1"],
-  "crons": [{ "path": "/api/cron/outbox", "schedule": "*/15 * * * *" }]
+  "crons": [{ "path": "/api/cron/outbox", "schedule": "0 3 * * *" }]
 }
