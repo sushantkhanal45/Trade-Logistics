@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth/dal";
 import { QuoteRequestModel } from "@/models";
 import type { LeadStatus } from "@/models/enums";
 import { formatQuantity } from "./format";
+import { existingProductIds } from "./products";
 import { leadActivity, leadSearch, LEADS_PAGE_SIZE, pageInfo, statusCounts, type LeadActivity, type LeadTab } from "./leads";
 
 // Quote requests (FR-03) as staff see them. Never cached, and every export checks the session.
@@ -88,6 +89,7 @@ export async function getQuote(id: string): Promise<QuoteDetail | null> {
 
   const [d, activity] = await Promise.all([QuoteRequestModel.findById(id).lean(), leadActivity("QuoteRequest", id)]);
   if (!d) return null;
+  const liveProducts = await existingProductIds(d.items.map((i) => i.productId));
 
   return {
     id: d._id.toString(),
@@ -102,7 +104,7 @@ export async function getQuote(id: string): Promise<QuoteDetail | null> {
       name: i.name,
       quantity: i.quantity,
       unit: i.unit,
-      productId: i.productId ? i.productId.toString() : null,
+      productId: i.productId && liveProducts.has(i.productId.toString()) ? i.productId.toString() : null,
     })),
     status: d.status,
     createdAt: d.createdAt.toISOString(),

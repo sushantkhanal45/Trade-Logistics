@@ -1,7 +1,10 @@
 import { Suspense } from "react";
+import { removeDemoProducts } from "@/actions/admin/products";
 import { requireAdmin } from "@/lib/auth/dal";
+import { getDemoProducts } from "@/lib/admin/products";
 import { BackLink } from "@/components/admin/BackLink";
 import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
+import { DeleteSection } from "@/components/admin/DeleteSection";
 import { ProductImport } from "@/components/admin/ProductImport";
 
 export const metadata = { title: "Import products | Admin" };
@@ -21,5 +24,29 @@ export default function ImportProductsPage() {
 
 async function ImportForm() {
   await requireAdmin();
-  return <ProductImport />;
+  const demo = await getDemoProducts();
+  return (
+    <>
+      <ProductImport />
+      {/* Shown only while the seed's sample products are still in the catalogue. */}
+      {demo.count > 0 && (
+        <DeleteSection
+          className="mt-6"
+          title={`Demo products (${demo.count})`}
+          description={
+            <>
+              <p>
+                These sample products were added so the site had something to show. Remove them once the real products are
+                in. Products you added yourself are not touched.
+              </p>
+              <p className="mt-2">{demo.names.join(", ")}.</p>
+            </>
+          }
+          button="Remove demo products"
+          confirm={`Yes, remove ${demo.count === 1 ? "it" : `all ${demo.count}`}`}
+          action={removeDemoProducts}
+        />
+      )}
+    </>
+  );
 }

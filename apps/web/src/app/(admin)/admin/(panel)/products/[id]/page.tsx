@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { saveProduct } from "@/actions/admin/products";
+import { deleteProduct, saveProduct } from "@/actions/admin/products";
 import { requireAdmin } from "@/lib/auth/dal";
 import { getCategoryOptions, getPriceHistory, getProductForEdit } from "@/lib/admin/products";
 import { formatNpr } from "@/lib/format";
@@ -9,6 +9,7 @@ import { ProductForm } from "@/components/admin/ProductForm";
 import { BackLink } from "@/components/admin/BackLink";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
+import { DeleteSection } from "@/components/admin/DeleteSection";
 
 export const metadata = { title: "Edit product | Admin" };
 
@@ -57,26 +58,39 @@ async function EditProduct({ params, searchParams }: Pick<PageProps<"/admin/prod
           publicHref={product.publicPath ?? undefined}
         />
 
-        <aside className="rounded-lg border border-border bg-card p-5 xl:sticky xl:top-10">
-          <h2 className="font-semibold">Price history</h2>
-          {history.length === 0 ? (
-            <p className="mt-2 text-sm text-muted-foreground">No price changes yet.</p>
-          ) : (
-            <ol className="mt-4 flex flex-col gap-4">
-              {history.map((h) => (
-                <li key={h.id} className="text-sm">
-                  <p className="tabular-nums">
-                    <span className="text-muted-foreground line-through decoration-muted-foreground/60">{npr(h.oldPricePaisa)}</span>
-                    {" → "}
-                    <span className="font-medium">{npr(h.newPricePaisa)}</span>
-                  </p>
-                  <p className="text-muted-foreground">
-                    {h.changedBy} · {formatDateTime(h.changedAt)}
-                  </p>
-                </li>
-              ))}
-            </ol>
-          )}
+        <aside className="flex flex-col gap-4 xl:sticky xl:top-10">
+          <section className="rounded-lg border border-border bg-card p-5">
+            <h2 className="font-semibold">Price history</h2>
+            {history.length === 0 ? (
+              <p className="mt-2 text-sm text-muted-foreground">No price changes yet.</p>
+            ) : (
+              <ol className="mt-4 flex flex-col gap-4">
+                {history.map((h) => (
+                  <li key={h.id} className="text-sm">
+                    <p className="tabular-nums">
+                      <span className="text-muted-foreground line-through decoration-muted-foreground/60">{npr(h.oldPricePaisa)}</span>
+                      {" → "}
+                      <span className="font-medium">{npr(h.newPricePaisa)}</span>
+                    </p>
+                    <p className="text-muted-foreground">
+                      {h.changedBy} · {formatDateTime(h.changedAt)}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+          <DeleteSection
+            title="Delete product"
+            description={
+              <p>
+                Removes it from the website and deletes its photos and price history. Past orders and quotes keep their own
+                copy of it. This can&apos;t be undone; to take it off the website for now, set it to Draft instead.
+              </p>
+            }
+            button="Delete product"
+            action={deleteProduct.bind(null, product.id)}
+          />
         </aside>
       </div>
     </>

@@ -2,11 +2,12 @@
 
 import mongoose, { isValidObjectId } from "mongoose";
 import { redirect } from "next/navigation";
-import { updateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { after } from "next/server";
 import { connectDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/dal";
 import { CATALOG_TAG } from "@/lib/catalog";
+import { DEMO_PRODUCT_SLUGS } from "@/lib/demo-products";
 import { deletePhotos, productUploadTicket } from "@/lib/cloudinary";
 import { PRODUCT_PHOTO_ID, type UploadTicket } from "@/lib/product-photos";
 import { productSchema, type ProductField, type ProductInput } from "@/lib/validation/product";
@@ -154,4 +155,93 @@ export async function discardUnsavedPhoto(publicId: string): Promise<void> {
   await connectDb();
   if (await ProductModel.exists({ "images.publicId": publicId })) return;
   await deletePhotos([publicId]);
+}
+
+export type DeleteProductState = { status: "idle" } | { status: "error"; message: string };
+
+/**
+ * Deletes a product with its price history; the audit log keeps a record of it.
+ * Orders and quotes are not affected: each keeps its own copy of the name, unit and
+ * price. Photos are deleted from Cloudinary once the delete has committed.
+ */
+export async function deleteProduct(productId: string): Promise<DeleteProductState> {
+  const admin = await requireAdmin();
+  if (!isValidObjectId(productId)) return { status: "error", message: "This product no longer exists." };
+
+  let photos: string[];
+  try {
+    await connectDb();
+    const deleted = await mongoose.connection.transaction(async (session) => {
+      const product = await ProductModel.findOneAndDelete({ _id: productId }, { session }).lean();
+      if (!product) return null;
+      await PriceChangeModel.deleteMany({ productId }, { session });
+      await AuditLogModel.create(
+        [
+          {
+            actorId: admin.id,
+            action: "product.delete",
+            entity: "Product",
+            entityId: productId,
+            data: { slug: product.slug, nameEn: product.nameEn, pricePaisa: product.estimatedPricePaisa ?? null },
+          },
+        ],
+        { session },
+      );
+      return product;
+    });
+    if (!deleted) return { status: "error", message: "This product no longer exists." };
+    photos = deleted.images.map((i) => i.publicId);
+  } catch (err) {
+    console.error("deleteProduct failed", err);
+    return { status: "error", message: "Could not delete. Please try again." };
+  }
+
+  updateTag(CATALOG_TAG);
+  revalidatePath("/admin", "layout");
+  if (photos.length) after(() => deletePhotos(photos));
+  redirect("/admin/products?deleted=1");
+}
+
+/**
+ * Removes the seed's demo products (lib/demo-products.ts) in one go, for when the
+ * client's real list is in. Only products whose URL name is on the demo list are touched.
+ */
+export async function removeDemoProducts(): Promise<DeleteProductState> {
+  const admin = await requireAdmin();
+
+  let removed: number;
+  let photos: string[];
+  try {
+    await connectDb();
+    ({ removed, photos } = await mongoose.connection.transaction(async (session) => {
+      const products = await ProductModel.find({ slug: { $in: DEMO_PRODUCT_SLUGS } })
+        .select("slug images")
+        .session(session)
+        .lean();
+      const ids = products.map((p) => p._id);
+      await ProductModel.deleteMany({ _id: { $in: ids } }, { session });
+      await PriceChangeModel.deleteMany({ productId: { $in: ids } }, { session });
+      await AuditLogModel.create(
+        [
+          {
+            actorId: admin.id,
+            action: "product.remove-demo",
+            entity: "Product",
+            entityId: "demo",
+            data: { count: products.length, slugs: products.map((p) => p.slug) },
+          },
+        ],
+        { session },
+      );
+      return { removed: products.length, photos: products.flatMap((p) => p.images.map((i) => i.publicId)) };
+    }));
+  } catch (err) {
+    console.error("removeDemoProducts failed", err);
+    return { status: "error", message: "Could not remove the demo products. Nothing was changed. Please try again." };
+  }
+
+  updateTag(CATALOG_TAG);
+  revalidatePath("/admin", "layout");
+  if (photos.length) after(() => deletePhotos(photos));
+  redirect(`/admin/products?demoRemoved=${removed}`);
 }
