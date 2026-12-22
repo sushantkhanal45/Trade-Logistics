@@ -7,6 +7,7 @@ import { fieldErrors, type FieldErrors } from "@/lib/validation/common";
 import { tradeInquirySchema } from "@/lib/validation/inquiry";
 import { cn } from "@/lib/utils";
 import { Field, FormAlert, Honeypot, SubmitButton } from "@/components/forms/Field";
+import { FormSection, RequiredNote } from "@/components/forms/FormSection";
 import { FormSuccess, SecondaryButton } from "@/components/forms/FormSuccess";
 
 type Labels = Dictionary["importExport"];
@@ -62,15 +63,15 @@ function TradeInquiryFormRound({ labels: t, onReset }: { labels: Labels; onReset
         e.preventDefault();
         setClientErrors(fieldErrors(result.error.issues));
       }}
-      className="space-y-8"
+      className="space-y-5"
     >
       {(clientErrors || state.status === "invalid" || state.status === "error") && (
         <FormAlert>{state.status === "error" && !clientErrors ? t.errors.server : t.errors.summary}</FormAlert>
       )}
       <Honeypot />
+      <RequiredNote>{t.requiredNote}</RequiredNote>
 
-      <fieldset className="space-y-5">
-        <legend className="mb-4 font-semibold">{t.tradeSection}</legend>
+      <FormSection number={1} title={t.tradeSection} className="space-y-5">
         <Field label={t.goodsField} name="goods" error={errorText("goods")}>
           {(props) => <input {...props} maxLength={160} placeholder={t.goodsPlaceholder} />}
         </Field>
@@ -96,10 +97,9 @@ function TradeInquiryFormRound({ labels: t, onReset }: { labels: Labels; onReset
             />
           )}
         </Field>
-      </fieldset>
+      </FormSection>
 
-      <fieldset className="grid gap-5 sm:grid-cols-2">
-        <legend className="mb-4 font-semibold">{t.contactSection}</legend>
+      <FormSection number={2} title={t.contactSection} className="grid gap-5 sm:grid-cols-2">
         <Field label={t.name} name="name" error={errorText("name")}>
           {(props) => <input {...props} autoComplete="name" maxLength={80} />}
         </Field>
@@ -112,7 +112,7 @@ function TradeInquiryFormRound({ labels: t, onReset }: { labels: Labels; onReset
         <Field label={t.email} optional={t.optional} name="email" hint={t.emailHint} error={errorText("email")}>
           {(props) => <input {...props} type="email" autoComplete="email" maxLength={120} />}
         </Field>
-      </fieldset>
+      </FormSection>
 
       <p className="text-sm text-muted-foreground">{t.privacy}</p>
       <SubmitButton pending={pending} label={t.submit} pendingLabel={t.submitting} />

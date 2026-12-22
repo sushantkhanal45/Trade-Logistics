@@ -8,6 +8,7 @@ import type { QuoteProductOption } from "@/lib/quote";
 import { fieldErrors, type FieldErrors } from "@/lib/validation/common";
 import { QUOTE_MAX_ITEMS, quoteSchema } from "@/lib/validation/quote";
 import { Field, FormAlert, Honeypot, SubmitButton } from "@/components/forms/Field";
+import { FormSection, RequiredNote } from "@/components/forms/FormSection";
 import { FormSuccess, SecondaryButton } from "@/components/forms/FormSuccess";
 import { cn } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -150,19 +151,18 @@ function QuoteFormRound({
         e.preventDefault();
         setClientErrors(fieldErrors(result.error.issues));
       }}
-      className="space-y-10"
+      className="space-y-5"
     >
       {(clientErrors || state.status === "invalid" || state.status === "error") && (
         <FormAlert>{state.status === "error" && !clientErrors ? t.errors.server : t.errors.summary}</FormAlert>
       )}
 
       <Honeypot />
+      <RequiredNote>{t.requiredNote}</RequiredNote>
 
-      <fieldset className="space-y-4">
-        <legend className="text-lg font-semibold">{t.itemsSection}</legend>
-        <p className="text-sm text-muted-foreground">{t.productHint}</p>
+      <FormSection number={1} title={t.itemsSection} description={t.productHint} className="space-y-4">
         {Boolean(cartRowsAdded) && (
-          <p className="rounded-md bg-muted px-4 py-3 text-sm">{t.fromCart}</p>
+          <p className="rounded-md border border-primary/20 bg-primary/5 px-4 py-3 text-sm">{t.fromCart}</p>
         )}
         <datalist id={listId}>
           {options.map((o) => (
@@ -176,7 +176,7 @@ function QuoteFormRound({
             return (
               <li
                 key={row.key}
-                className="grid grid-cols-[1fr_auto] gap-3 rounded-lg border border-border bg-card p-4 sm:grid-cols-[1fr_120px_140px_auto] sm:items-start"
+                className="grid grid-cols-[1fr_auto] gap-3 rounded-lg border border-border bg-background p-4 sm:grid-cols-[1fr_120px_140px_auto] sm:items-start"
               >
                 <Field label={t.product} error={errorText(`${base}.name`)} className="col-span-2 sm:col-span-1">
                   {(props) => (
@@ -243,10 +243,9 @@ function QuoteFormRound({
           </button>
         )}
         <input type="hidden" name="items" value={JSON.stringify(itemsPayload)} />
-      </fieldset>
+      </FormSection>
 
-      <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-4 text-lg font-semibold">{t.contactSection}</legend>
+      <FormSection number={2} title={t.contactSection} className="grid gap-5 sm:grid-cols-2">
         <Field label={t.name} name="name" error={errorText("name")}>
           {(props) => <input {...props} autoComplete="name" maxLength={80} />}
         </Field>
@@ -259,10 +258,9 @@ function QuoteFormRound({
         <Field label={t.businessName} optional={t.optional} name="businessName" error={errorText("businessName")}>
           {(props) => <input {...props} autoComplete="organization" maxLength={120} />}
         </Field>
-      </fieldset>
+      </FormSection>
 
-      <fieldset className="space-y-4">
-        <legend className="mb-4 text-lg font-semibold">{t.deliverySection}</legend>
+      <FormSection number={3} title={t.deliverySection} className="space-y-5">
         <Field label={t.deliveryLocation} name="deliveryLocation" hint={t.deliveryHint} error={errorText("deliveryLocation")}>
           {(props) => <input {...props} autoComplete="street-address" maxLength={160} />}
         </Field>
@@ -271,7 +269,7 @@ function QuoteFormRound({
             <textarea {...props} rows={4} maxLength={1000} placeholder={t.messagePlaceholder} className={cn(props.className, "h-auto py-3")} />
           )}
         </Field>
-      </fieldset>
+      </FormSection>
 
       <SubmitButton pending={pending} label={t.submit} pendingLabel={t.submitting} />
     </form>

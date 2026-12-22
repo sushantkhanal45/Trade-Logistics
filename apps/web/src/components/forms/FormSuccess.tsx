@@ -29,14 +29,22 @@ export function FormSuccess({
       ref={ref}
       tabIndex={-1}
       role="status"
-      className="scroll-mt-24 rounded-lg border border-border bg-card p-6 outline-none md:p-8"
+      className="scroll-mt-24 overflow-hidden rounded-xl border border-border bg-card outline-none"
     >
-      <CircleCheck aria-hidden className="size-8 text-primary" strokeWidth={1.5} />
-      <h2 className="mt-4 text-2xl font-semibold">{title}</h2>
-      <p className="mt-3 text-muted-foreground">{refLabel}</p>
-      <p className="mt-1 font-mono text-2xl font-semibold tracking-wide">{refNo}</p>
-      <p className="mt-4 text-muted-foreground">{next}</p>
-      <div className="mt-6 flex flex-wrap gap-3">{children}</div>
+      <div className="border-b border-border bg-primary/5 p-6 md:p-8">
+        <span className="grid size-12 place-items-center rounded-full bg-primary text-on-primary">
+          <CircleCheck aria-hidden className="size-6" strokeWidth={2} />
+        </span>
+        <h2 className="mt-5 text-2xl md:text-3xl">{title}</h2>
+      </div>
+      <div className="p-6 md:p-8">
+        <p className="text-sm text-muted-foreground">{refLabel}</p>
+        <p className="mt-2 inline-block rounded-md border border-dashed border-primary/40 bg-muted px-4 py-2 font-mono text-2xl font-semibold tracking-wide">
+          {refNo}
+        </p>
+        <p className="mt-5 max-w-prose text-muted-foreground">{next}</p>
+        <div className="mt-7 flex flex-wrap gap-3">{children}</div>
+      </div>
     </div>
   );
 }
@@ -46,7 +54,7 @@ export function SecondaryButton({ onClick, children }: { onClick: () => void; ch
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-11 items-center rounded-md border border-border px-5 font-semibold hover:bg-muted"
+      className="inline-flex h-12 items-center rounded-md border border-border bg-card px-5 font-semibold transition-colors duration-200 hover:border-primary hover:text-primary"
     >
       {children}
     </button>
