@@ -22,6 +22,15 @@ Work performed each day. Newest day first.
 - Needs in `.env`: `RESEND_API_KEY`, `EMAIL_FROM` (on a domain verified in Resend), `OWNER_EMAIL`, `OUTBOX_SECRET`. Until then, emails wait and go out once the keys are set.
 - Tested against the local test database: checkout with an email and a payment ID, a quote request and an enquiry queued the right five emails; Resend's real API was reached (fake key rejected, emails kept for retry); with sending simulated, all five went out with the right recipient, subject and links, and the buyer's link was removed afterwards.
 
+### Planning: work split
+- Remaining work split between two developers by layer: Sujal refines the UI of every public and admin screen; Sushant handles data, integrations and launch. File ownership and rules for shared files are in `docs/WORK_SPLIT.md`, task lists in `docs/tasks/`.
+
+### Code: Launch preparation
+- `apps/web/vercel.json`: install from the repo root with `npm ci`, run in Mumbai (`bom1`, closest to Nepal), and call `/api/cron/outbox` every 15 minutes to retry emails and sheet rows.
+- `npm run env:check -w @pitl/web`: checks every environment variable is set and well-formed (Mongo URL, https site URL, Resend key, email addresses, WhatsApp digits, secret length, Google key) without printing any value. `--launch` makes launch items required and flags a local database, a test domain and admin passwords left on the host. Tested against the local `.env` and a file of deliberately wrong values.
+- `docs/DEPLOY.md`: step-by-step launch checklist: accounts and plans (Vercel Pro is needed for a business site and for the 15-minute schedule), Atlas in Mumbai, Cloudinary, Google, Resend domain, secrets, Vercel settings, domain, a live test list, and rollback.
+- Admin dashboard now also warns when emails aren't set up or keep failing (it only covered the Google Sheet before); "Try again" retries both.
+
 ---
 
 ## 2026-12-21 (Mon)

@@ -1,9 +1,14 @@
 /**
- * Development seed. Categories come from the registration certificates (PRD Section 4).
- * PRODUCTS AND PRICES BELOW ARE DEMO DATA ONLY — replace with the client's real
- * product list before launch. Never run this against the production database.
+ * Seed. Categories come from the registration certificates (PRD Section 4).
+ * PRODUCTS AND PRICES BELOW ARE DEMO DATA ONLY: on the real database, run with
+ * --categories-only so no demo products are added.
  *
- * Run: npm run db:seed -w @pitl/web   (reads MONGODB_URI from .env)
+ * Categories are only added when missing; an existing one (and anything the admin
+ * changed in it) is left as it is, so the seed is safe to run again.
+ *
+ * Run: npm run db:seed -w @pitl/web                        (categories and demo products)
+ *      npm run db:seed -w @pitl/web -- --categories-only   (real database)
+ * Reads MONGODB_URI from .env.
  */
 import { config } from "dotenv";
 import mongoose from "mongoose";
@@ -60,13 +65,25 @@ async function main() {
   await mongoose.connect(uri);
   await Promise.all([CategoryModel.syncIndexes(), ProductModel.syncIndexes()]);
 
+  let added = 0;
   for (const [i, c] of categories.entries()) {
-    await CategoryModel.updateOne(
+    const r = await CategoryModel.updateOne(
       { slug: c.slug },
-      { $set: { nameEn: c.nameEn, nameNe: c.nameNe, sortOrder: i, cartBlocked: c.cartBlocked ?? false } },
+      {
+        $setOnInsert: {
+          nameEn: c.nameEn,
+          nameNe: c.nameNe,
+          icon: c.icon,
+          sortOrder: i,
+          cartBlocked: c.cartBlocked ?? false,
+        },
+      },
       { upsert: true },
     );
+    added += r.upsertedCount;
   }
+  console.log(`Categories: ${added} added, ${categories.length - added} already there.`);
+  if (process.argv.includes("--categories-only")) return;
 
   const bySlug = new Map((await CategoryModel.find().lean()).map((c) => [c.slug, c._id]));
 
@@ -91,7 +108,7 @@ async function main() {
     );
   }
 
-  console.log(`Seeded ${categories.length} categories and ${products.length} demo products.`);
+  console.log(`Demo products: ${products.length} added or reset.`);
 }
 
 main()
