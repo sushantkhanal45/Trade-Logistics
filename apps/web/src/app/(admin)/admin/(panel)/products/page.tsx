@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Suspense, type ReactNode } from "react";
-import { ImageOff, Plus, Search, X } from "lucide-react";
+import { FileSpreadsheet, ImageOff, Plus, Search, X } from "lucide-react";
 import { formatNpr } from "@/lib/format";
 import { getCategoryOptions, listProducts, PRODUCTS_PAGE_SIZE, type ProductFilters, type ProductRow } from "@/lib/admin/products";
 import { CatalogTabs } from "@/components/admin/CatalogTabs";
@@ -18,10 +18,16 @@ export default function ProductsPage({ searchParams }: PageProps<"/admin/product
     <div className="max-w-[1100px]">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-3xl font-semibold tracking-tight">Products</h1>
-        <Link href="/admin/products/new" className={buttonClass.primary}>
-          <Plus aria-hidden className="size-5" strokeWidth={1.5} />
-          Add product
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/admin/products/import" className={buttonClass.outline}>
+            <FileSpreadsheet aria-hidden className="size-5" strokeWidth={1.5} />
+            Import / export
+          </Link>
+          <Link href="/admin/products/new" className={buttonClass.primary}>
+            <Plus aria-hidden className="size-5" strokeWidth={1.5} />
+            Add product
+          </Link>
+        </div>
       </div>
       <CatalogTabs current="products" />
       <Suspense fallback={<ContentSkeleton className="mt-2" />}>

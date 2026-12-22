@@ -46,7 +46,7 @@ async function CategoryList({ searchParams }: Pick<PageProps<"/admin/categories"
           <p className="px-5 py-12 text-center text-muted-foreground">No categories yet. Add the first one.</p>
         ) : (
           <>
-            <table className="hidden w-full text-left text-sm md:table">
+            <table className="hidden w-full text-left text-sm lg:table">
               <thead className="border-b border-border text-muted-foreground">
                 <tr>
                   <th scope="col" className="px-5 py-3 font-medium">Category</th>
@@ -77,7 +77,7 @@ async function CategoryList({ searchParams }: Pick<PageProps<"/admin/categories"
               </tbody>
             </table>
 
-            <ul className="divide-y divide-border md:hidden">
+            <ul className="divide-y divide-border lg:hidden">
               {categories.map((c) => (
                 <li key={c.id} className="group relative px-4 py-4 hover:bg-muted/60">
                   <Name category={c} />
