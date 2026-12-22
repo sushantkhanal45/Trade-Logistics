@@ -10,17 +10,79 @@
     "contact": "Contact",
     "cart": "Cart",
     "menu": "Menu",
+    "closeMenu": "Close menu",
+    "skip": "Skip to content",
     "switchLanguage": "Switch language",
     "about": "About",
     "delivery": "Delivery & Pickup"
   },
   "home": {
     "eyebrow": "Kapilvastu, Nepal",
-    "heroTitle": "Wholesale and retail supply, delivered with care",
-    "heroText": "Groceries, construction materials, electrical goods, textiles and more. Order online, pay by QR, and confirm on WhatsApp.",
+    "heroTitle": "Wholesale and retail supply, with import and export",
+    "heroText": "Groceries, construction materials, electrical goods, textiles and more. Order online without an account, or send us your list for a bulk quote.",
     "browse": "Browse products",
     "requestQuote": "Request a quote",
+    "whatsapp": "Chat on WhatsApp",
+    "waysTitle": "Ways to order",
+    "ways": [
+      {
+        "title": "Order online",
+        "text": "Add to cart, pay by QR and confirm on WhatsApp."
+      },
+      {
+        "title": "Bulk quote",
+        "text": "Send your list of goods and quantities."
+      },
+      {
+        "title": "Import & export",
+        "text": "Trade inquiries from India and overseas."
+      }
+    ],
+    "credentials": [
+      {
+        "title": "Registered private firm",
+        "text": "Office of Commerce, Bhairahawa"
+      },
+      {
+        "title": "PAN registered",
+        "text": "Inland Revenue Office, Krishnanagar"
+      },
+      {
+        "title": "Import and export",
+        "text": "Registered for India and overseas"
+      },
+      {
+        "title": "Pay the firm directly",
+        "text": "QR account in the firm’s name"
+      }
+    ],
+    "registrationDetails": "Registration details",
     "categoriesTitle": "Shop by category",
+    "categoriesText": "Everything we supply, grouped the way we stock it.",
+    "viewAll": "View all products",
+    "productOne": "{n} product",
+    "productMany": "{n} products",
+    "categoriesEmpty": "Our catalog is being updated. Tell us what you need and we will reply with availability and price.",
+    "whyTitle": "Why buy from us",
+    "whyText": "A registered trading firm that supplies homes, shops and businesses, in Nepal and across the border.",
+    "why": [
+      {
+        "title": "Many goods, one supplier",
+        "text": "Groceries, building materials, electrical goods, textiles, stationery, machinery and more."
+      },
+      {
+        "title": "Wholesale quotes",
+        "text": "Send one list of goods and quantities and get a single quote for all of it."
+      },
+      {
+        "title": "No account needed",
+        "text": "Order, pay and check your order status without signing up."
+      },
+      {
+        "title": "On the India border",
+        "text": "Based in Kapilvastu, beside the Nepal–India border, for cross-border trade."
+      }
+    ],
     "howTitle": "How ordering works",
     "steps": [
       {
@@ -36,16 +98,21 @@
         "text": "Send your order summary to us in one tap."
       }
     ],
-    "trustTitle": "Registered business",
-    "trustText": "Private firm registered with the Office of Commerce, Supplies and Consumer Protection, Bhairahawa, with PAN registration at the Inland Revenue Office, Krishnanagar.",
     "quoteTitle": "Buying in bulk?",
-    "quoteText": "Tell us what you need and where to deliver. We will reply with a quote."
+    "quoteText": "Tell us what you need and where to deliver. We will reply with a quote.",
+    "contactTitle": "Talk to us",
+    "contactText": "Questions about a product, an order or a trade inquiry? Get in touch."
   },
   "footer": {
     "address": "Yasodhara Rural Municipality-5, Kapilvastu, Nepal",
     "rights": "All rights reserved.",
     "privacy": "Privacy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "about": "Wholesale and retail trading firm in Kapilvastu, Nepal, with import from India and overseas and export from Nepal.",
+    "shop": "Shop",
+    "company": "Company",
+    "getInTouch": "Get in touch",
+    "contactPage": "Contact page"
   },
   "whatsapp": {
     "label": "Chat with us on WhatsApp",
@@ -84,9 +151,32 @@
     "nextPage": "Next",
     "goToPage": "Page {page}",
     "pageOf": "Page {page} of {total}",
-    "showingRange": "Showing {from}–{to} of {total} products"
+    "showingRange": "Showing {from}–{to} of {total} products",
+    "browseByCategory": "Browse by category",
+    "categoriesEmpty": "Our catalog is being updated. Tell us what you need and we will reply with availability and price.",
+    "productOne": "{n} product",
+    "productMany": "{n} products",
+    "inStock": "In stock",
+    "exportBadge": "Export",
+    "availableForExport": "Available for export",
+    "yes": "Yes",
+    "details": "Product details",
+    "aboutProduct": "About this product",
+    "estimateNote": "The final price is confirmed with your order.",
+    "assurances": ["Pay by QR straight to the firm’s account", "No account needed to order", "Delivery or pickup confirmed with your order"],
+    "cantFindTitle": "Can’t find what you need?",
+    "cantFindText": "Send us your list of goods and quantities. We will reply with availability and price.",
+    "previousPhoto": "Previous photo",
+    "nextPhoto": "Next photo"
   },
   "cart": {
+    "steps": ["Cart", "Details", "Pay", "Confirm"],
+    "stepsLabel": "Ordering steps",
+    "summaryTitle": "Order summary",
+    "itemOne": "{n} item",
+    "itemMany": "{n} items",
+    "continueShopping": "Continue shopping",
+    "noAccount": "No account needed to order.",
     "title": "Your cart",
     "empty": "Your cart is empty.",
     "browse": "Browse products",
@@ -375,6 +465,7 @@
     }
   },
   "checkout": {
+    "confirmSection": "Confirm",
     "title": "Checkout",
     "intro": "No account needed. Check your order, tell us where it goes, and place it.",
     "countrySection": "Where should the order go?",
@@ -441,6 +532,13 @@
     "browse": "Browse products"
   },
   "order": {
+    "payHow": "How to pay",
+    "payScan": "Scan the QR code with your bank or wallet app.",
+    "payEnterRef": "After paying, enter the transaction ID below.",
+    "orderNumber": "Order number",
+    "copy": "Copy",
+    "copied": "Copied",
+    "keepLinkTitle": "Save this page",
     "title": "Order {orderNo}",
     "metaTitle": "Your order",
     "placedOn": "Placed on",
