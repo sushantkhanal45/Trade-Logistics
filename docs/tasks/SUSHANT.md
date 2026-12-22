@@ -4,8 +4,8 @@ Your part is everything behind the screens, and getting the site live. Sujal ref
 
 ## Now
 
-- [ ] Commit and push the bulk product import and export work (in progress in the other session).
-- [ ] Merge `sushant` into `main` so Sujal starts from the current code.
+- [x] Commit and push the bulk product import and export work.
+- [x] Merge `sushant` into `main` so Sujal starts from the current code.
 - [ ] Give Sujal a database to work with (an Atlas database name of his own, or local MongoDB).
 
 ## Data and integrations
@@ -13,7 +13,6 @@ Your part is everything behind the screens, and getting the site live. Sujal ref
 - [ ] **MongoDB Atlas:** connect, seed, and re-test admin, checkout and order on the real cluster.
 - [ ] **Cloudinary:** add the account keys and test product photo upload.
 - [ ] **Google Sheets:** set up the service account and the record spreadsheet on the client's Google account.
-- [ ] **Google Drive:** a private folder for payment screenshots and invoices, linked from the sheet row.
 - [ ] **Client data:** enter the product list, prices and photos (through the admin or bulk import), and the logo.
 
 ## Business details (when the client sends them)
@@ -38,7 +37,7 @@ Your part is everything behind the screens, and getting the site live. Sujal ref
   - Set `EMAIL_FROM`, `OWNER_EMAIL` and `OUTBOX_SECRET`.
 - [ ] **Atlas network access** for the host.
 - [ ] **First owner account** on the live database.
-- [ ] **`docs/DEPLOY.md`:** a step-by-step launch checklist.
+- [x] **`docs/DEPLOY.md`:** a step-by-step launch checklist, plus `vercel.json` and `npm run env:check`.
 - [ ] **Final test on the live site:**
   - A Nepal order and an international order.
   - A quote and an enquiry.

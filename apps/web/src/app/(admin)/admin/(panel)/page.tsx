@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/auth/dal";
 import { getDashboardCounts } from "@/lib/admin/products";
 import { countOrdersNeedingAction } from "@/lib/admin/orders";
 import { outboxHealth } from "@/lib/outbox";
-import { retrySheetSync } from "@/actions/admin/outbox";
+import { retryOutbox } from "@/actions/admin/outbox";
 import { buttonClass } from "@/components/admin/form";
 import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
 import { cn } from "@/lib/utils";
@@ -36,10 +36,11 @@ export default function DashboardPage() {
 
 async function Overview() {
   const admin = await requireAdmin();
-  const [counts, ordersNeedingAction, sheet] = await Promise.all([
+  const [counts, ordersNeedingAction, sheet, email] = await Promise.all([
     getDashboardCounts(),
     countOrdersNeedingAction(),
-    outboxHealth(),
+    outboxHealth("sheet.sync"),
+    outboxHealth("email.send"),
   ]);
 
   // Each figure links to the list where staff can act on it.
@@ -59,24 +60,55 @@ async function Overview() {
   return (
     <>
       <p className="mt-1 text-muted-foreground">Signed in as {admin.name}.</p>
-      <SheetStatus {...sheet} />
+      <OutboxStatus {...sheet} text={SHEET_TEXT} />
+      <OutboxStatus {...email} text={EMAIL_TEXT} />
       <StatGroup title="Needs attention" stats={waiting} highlight />
       <StatGroup title="Catalogue" stats={catalogue} />
     </>
   );
 }
 
+type OutboxText = {
+  count: (n: number) => string;
+  notConnected: (n: string) => string;
+  failed: (n: string) => string;
+  failing: (n: string) => string;
+  said: string;
+};
+
+const SHEET_TEXT: OutboxText = {
+  count: (n) => (n === 1 ? "1 record" : `${n} records`),
+  notConnected: (n) => `The Google Sheet isn't connected yet. ${n} will be copied to it once it is.`,
+  failed: (n) => `${n} could not be copied to the Google Sheet.`,
+  failing: (n) => `Copying to the Google Sheet is failing; ${n} waiting. It retries by itself.`,
+  said: "Google said",
+};
+
+const EMAIL_TEXT: OutboxText = {
+  count: (n) => (n === 1 ? "1 email" : `${n} emails`),
+  notConnected: (n) => `Email isn't set up yet. ${n} will be sent once it is.`,
+  failed: (n) => `${n} could not be sent.`,
+  failing: (n) => `Sending email is failing; ${n} waiting. It retries by itself.`,
+  said: "Resend said",
+};
+
 /**
- * Google Sheet copy (FR-17). Silent while it works; records that are merely queued for a
- * moment are normal. Speaks up when the sheet isn't connected or writes keep failing.
+ * Background copies to the Google Sheet (FR-17) and emails (FR-10). Silent while they work;
+ * jobs that are merely queued for a moment are normal. Speaks up when the service isn't
+ * set up or keeps failing.
  */
-function SheetStatus({ configured, waiting, failed, lastError }: Awaited<ReturnType<typeof outboxHealth>>) {
-  const plural = (n: number) => (n === 1 ? "1 record" : `${n} records`);
+function OutboxStatus({
+  configured,
+  waiting,
+  failed,
+  lastError,
+  text,
+}: Awaited<ReturnType<typeof outboxHealth>> & { text: OutboxText }) {
   if (!configured) {
     if (waiting === 0) return null;
     return (
       <p className="mt-6 rounded-lg border border-border bg-muted/50 px-5 py-4 text-sm">
-        The Google Sheet isn&apos;t connected yet. {plural(waiting)} will be copied to it once it is.
+        {text.notConnected(text.count(waiting))}
       </p>
     );
   }
@@ -85,15 +117,15 @@ function SheetStatus({ configured, waiting, failed, lastError }: Awaited<ReturnT
     <div role="status" className="mt-6 flex flex-wrap items-start gap-x-6 gap-y-3 rounded-lg border border-destructive/30 bg-destructive/5 px-5 py-4 text-sm">
       <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-destructive" />
       <div className="min-w-0 flex-1">
-        <p className="font-medium">
-          {failed > 0
-            ? `${plural(failed)} could not be copied to the Google Sheet.`
-            : `Copying to the Google Sheet is failing; ${plural(waiting)} waiting. It retries by itself.`}
-        </p>
-        {lastError && <p className="mt-1 break-words text-muted-foreground">Google said: {lastError}</p>}
+        <p className="font-medium">{failed > 0 ? text.failed(text.count(failed)) : text.failing(text.count(waiting))}</p>
+        {lastError && (
+          <p className="mt-1 break-words text-muted-foreground">
+            {text.said}: {lastError}
+          </p>
+        )}
       </div>
       {failed > 0 && (
-        <form action={retrySheetSync}>
+        <form action={retryOutbox}>
           <button type="submit" className={buttonClass.outline}>
             Try again
           </button>

@@ -10,7 +10,8 @@
     "typecheck": "node ../../node_modules/next/dist/bin/next typegen && node ../../node_modules/typescript/bin/tsc --noEmit",
     "db:seed": "node --import tsx scripts/seed.ts",
     "admin:create": "node --import tsx scripts/create-admin.ts",
-    "og:cards": "node --import tsx scripts/og/build-cards.mjs"
+    "og:cards": "node --import tsx scripts/og/build-cards.mjs",
+    "env:check": "node --import tsx scripts/check-env.ts"
   },
   "dependencies": {
     "@formatjs/intl-localematcher": "^0.10.4",
