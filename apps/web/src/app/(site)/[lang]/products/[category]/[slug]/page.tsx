@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { MessageCircle } from "lucide-react";
+import { Check, FileText, Globe2, MessageCircle } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getProduct, getProductParams } from "@/lib/catalog";
 import { formatNumber } from "@/lib/format";
@@ -11,6 +11,8 @@ import { ProductGallery } from "@/components/product/ProductGallery";
 import { PriceTag } from "@/components/product/PriceTag";
 import { AddToCart } from "@/components/cart/AddToCart";
 import { pageMetadata, snippet } from "@/lib/seo";
+import { CategoryIcon } from "@/components/product/CategoryIcon";
+import { cn } from "@/lib/utils";
 
 type Props = PageProps<"/[lang]/products/[category]/[slug]">;
 
@@ -46,14 +48,15 @@ export default function ProductPage({ params }: Props) {
 
 function ProductSkeleton() {
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16" aria-busy="true">
-      <div className="h-4 w-48 rounded bg-muted" />
-      <div className="mt-6 grid gap-8 md:grid-cols-2 md:gap-12">
-        <div className="aspect-square rounded-lg bg-muted" />
-        <div className="space-y-4">
-          <div className="h-9 w-3/4 rounded bg-muted" />
-          <div className="h-4 w-full rounded bg-muted" />
-          <div className="h-10 w-40 rounded bg-muted" />
+    <div className="mx-auto max-w-[1200px] px-4 py-8 md:px-6 md:py-12" aria-busy="true">
+      <div className="h-4 w-64 rounded bg-muted" />
+      <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:gap-12">
+        <div className="aspect-square animate-pulse rounded-xl bg-muted lg:col-span-7" />
+        <div className="space-y-4 lg:col-span-5">
+          <div className="h-6 w-32 rounded-full bg-muted" />
+          <div className="h-10 w-3/4 rounded bg-muted" />
+          <div className="h-40 rounded-xl bg-muted" />
+          <div className="h-12 w-full rounded bg-muted" />
         </div>
       </div>
     </div>
@@ -79,90 +82,136 @@ async function ProductContent({ params }: { params: Props["params"] }) {
   );
   const quoteHref = `/${locale}/quote?product=${encodeURIComponent(product.slug)}`;
 
+  const secondaryButton =
+    "inline-flex h-12 items-center justify-center gap-2 rounded-md border border-border bg-card px-5 font-semibold sm:flex-1 transition-colors duration-200 hover:border-primary hover:text-primary";
+
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16">
+    <div className="mx-auto max-w-[1200px] px-4 py-8 md:px-6 md:py-12">
       <Breadcrumbs
         items={[
+          { label: t.home, href: `/${locale}` },
           { label: t.title, href: `/${locale}/products` },
           { label: product.categoryName, href: `/${locale}/products/${category}` },
           { label: product.name },
         ]}
       />
 
-      <div className="mt-6 grid gap-8 md:grid-cols-2 md:gap-12">
-        <ProductGallery photos={product.photos} name={product.name} categoryIcon={product.categoryIcon} />
+      <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-10">
+        {/* Photos */}
+        <div className="lg:col-span-7 lg:row-start-1">
+          <ProductGallery
+            photos={product.photos}
+            name={product.name}
+            categoryIcon={product.categoryIcon}
+            labels={{ previous: t.previousPhoto, next: t.nextPhoto }}
+          />
+        </div>
 
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{product.name}</h1>
-          {product.description && <p className="mt-4 text-muted-foreground">{product.description}</p>}
+        {/* Buying panel: stays in view beside the photos on wide screens. */}
+        <div className="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
+          <div className="lg:sticky lg:top-24">
+            <Link
+              href={`/${locale}/products/${category}`}
+              className="inline-flex min-h-9 items-center gap-2 rounded-full bg-primary/10 px-3 text-sm font-medium text-primary transition-colors duration-200 hover:bg-primary/15"
+            >
+              <CategoryIcon name={product.categoryIcon} className="size-4" />
+              {product.categoryName}
+            </Link>
+            <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight md:text-4xl">{product.name}</h1>
 
-          <div className="mt-6 border-y border-border py-6">
-            <PriceTag
-              price={product.price}
-              unit={product.unit}
-              locale={locale}
-              size="lg"
-              labels={{ estimated: t.estimatedPrice, askForPrice: t.askForPrice, per: t.per }}
-            />
-            <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
-              <dt className="text-muted-foreground">{t.unit}</dt>
-              <dd>{product.unit}</dd>
-              {product.minQty && (
-                <>
-                  <dt className="text-muted-foreground">{t.minOrder}</dt>
-                  <dd>
-                    {formatNumber(product.minQty, locale)} × {product.unit}
-                  </dd>
-                </>
-              )}
-            </dl>
-            {!product.inStock && (
-              <p className="mt-4 inline-block rounded-full bg-muted px-3 py-1 text-sm text-muted-foreground">
-                {t.outOfStock}
-              </p>
-            )}
-          </div>
-
-          <div className="mt-6 space-y-4">
-            {product.cartAllowed ? (
-              <AddToCart
-                productId={product.id}
-                minQty={Math.max(1, Math.ceil(product.minQty ?? 1))}
-                cartHref={`/${locale}/cart`}
-                labels={{
-                  add: t.add,
-                  added: t.added,
-                  viewCart: t.viewCart,
-                  decrease: t.decrease,
-                  increase: t.increase,
-                  quantity: t.quantity,
-                }}
-              />
-            ) : (
-              <p className="text-muted-foreground">{t.notInCart}</p>
-            )}
-
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href={quoteHref}
-                className="inline-flex h-11 items-center rounded-md border border-border bg-card px-5 font-semibold transition-colors duration-200 hover:bg-muted"
-              >
-                {t.requestQuote}
-              </Link>
-              {waHref && (
-                <a
-                  href={waHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-card px-5 font-semibold transition-colors duration-200 hover:bg-muted"
-                >
-                  <MessageCircle aria-hidden className="size-4 text-whatsapp" strokeWidth={2} />
-                  {t.askOnWhatsApp}
-                </a>
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+              <span className="inline-flex items-center gap-2 font-medium">
+                <span
+                  aria-hidden
+                  className={cn("size-2 rounded-full", product.inStock ? "bg-primary" : "bg-muted-foreground")}
+                />
+                {product.inStock ? t.inStock : t.outOfStock}
+              </span>
+              {product.exportAllowed && (
+                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                  <Globe2 aria-hidden className="size-4 text-primary" strokeWidth={1.75} />
+                  {t.availableForExport}
+                </span>
               )}
             </div>
+
+            <div className="mt-6 rounded-xl border border-border bg-card p-5 md:p-6">
+              <PriceTag
+                price={product.price}
+                unit={product.unit}
+                locale={locale}
+                size="lg"
+                labels={{ estimated: t.estimatedPrice, askForPrice: t.askForPrice, per: t.per }}
+              />
+              {product.price !== null && <p className="mt-2 text-sm text-muted-foreground">{t.estimateNote}</p>}
+
+              <dl className="mt-5 divide-y divide-border border-t border-border text-sm">
+                <div className="flex justify-between gap-4 py-3">
+                  <dt className="text-muted-foreground">{t.unit}</dt>
+                  <dd className="font-medium">{product.unit}</dd>
+                </div>
+                {product.minQty && (
+                  <div className="flex justify-between gap-4 py-3">
+                    <dt className="text-muted-foreground">{t.minOrder}</dt>
+                    <dd className="font-medium">
+                      {formatNumber(product.minQty, locale)} × {product.unit}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+
+              <div className="mt-2">
+                {product.cartAllowed ? (
+                  <AddToCart
+                    productId={product.id}
+                    minQty={Math.max(1, Math.ceil(product.minQty ?? 1))}
+                    cartHref={`/${locale}/cart`}
+                    labels={{
+                      add: t.add,
+                      added: t.added,
+                      viewCart: t.viewCart,
+                      decrease: t.decrease,
+                      increase: t.increase,
+                      quantity: t.quantity,
+                    }}
+                  />
+                ) : (
+                  <p className="mb-4 rounded-lg bg-muted p-4 text-sm text-muted-foreground">{t.notInCart}</p>
+                )}
+              </div>
+
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Link href={quoteHref} className={secondaryButton}>
+                  <FileText aria-hidden className="size-4" strokeWidth={1.75} />
+                  {t.requestQuote}
+                </Link>
+                {waHref && (
+                  <a href={waHref} target="_blank" rel="noopener noreferrer" className={secondaryButton}>
+                    <MessageCircle aria-hidden className="size-4 text-whatsapp" strokeWidth={2} />
+                    {t.askOnWhatsApp}
+                  </a>
+                )}
+              </div>
+            </div>
+
+            <ul className="mt-5 space-y-2.5 text-sm text-muted-foreground">
+              {t.assurances.map((line) => (
+                <li key={line} className="flex items-start gap-2.5">
+                  <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={2} />
+                  {line}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
+
+        {/* Description: under the photos on wide screens, after the buying panel on phones. */}
+        {product.description && (
+          <section className="border-t border-border pt-8 lg:col-span-7 lg:row-start-2">
+            <h2 className="text-xl font-semibold">{t.aboutProduct}</h2>
+            <p className="mt-3 max-w-prose whitespace-pre-line leading-relaxed text-muted-foreground">{product.description}</p>
+          </section>
+        )}
       </div>
     </div>
   );

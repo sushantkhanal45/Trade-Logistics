@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { PHOTO_FORMATS, PRODUCT_PHOTO_FOLDER, type UploadTicket } from "./product-photos";
+import { DEMO_PHOTO_URL, PHOTO_FORMATS, PRODUCT_PHOTO_FOLDER, PRODUCT_PHOTO_ID, type UploadTicket } from "./product-photos";
 
 // Cloudinary through its REST API; the official SDK adds a dependency for two calls.
 
@@ -55,6 +55,8 @@ const SQUARE = "ar_1:1,c_fill,g_auto";
  * loader adds the width and format per request.
  */
 export function photoUrl(publicId: string): string | null {
+  // Demo seed photos are full links already (see DEMO_PHOTO_URL).
+  if (DEMO_PHOTO_URL.test(publicId)) return publicId;
   const c = credentials();
   return c ? `https://res.cloudinary.com/${c.cloudName}/image/upload/${SQUARE}/${publicId}` : null;
 }
@@ -66,7 +68,8 @@ export function photoUrl(publicId: string): string | null {
 export async function deletePhotos(publicIds: string[]): Promise<void> {
   const c = credentials();
   if (!c) return;
-  for (const publicId of publicIds) {
+  // Demo links aren't Cloudinary files, so there is nothing to delete for them.
+  for (const publicId of publicIds.filter((id) => PRODUCT_PHOTO_ID.test(id))) {
     const params = { public_id: publicId, timestamp: String(Math.floor(Date.now() / 1000)) };
     const body = new URLSearchParams({ ...params, api_key: c.apiKey, signature: sign(params, c.apiSecret) });
     try {

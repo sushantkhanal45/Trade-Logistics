@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { LOGO_SRC } from "@/components/layout/Logo";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ExternalLink, LogOut, Settings } from "lucide-react";
@@ -17,9 +19,12 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
     <div className="min-h-dvh md:grid md:grid-cols-[240px_1fr]">
       <aside className="flex flex-col gap-3 border-b border-border bg-card px-2 py-3 md:sticky md:top-0 md:h-dvh md:gap-6 md:border-r md:border-b-0 md:px-4 md:py-6">
         <div className="flex items-center justify-between px-3">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-primary">Admin</p>
-            <p className="font-semibold leading-tight">{site.shortName}</p>
+          <div className="flex items-center gap-2.5">
+            <Image src={LOGO_SRC} alt="" width={256} height={256} preload className="size-10 shrink-0" />
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-primary">Admin</p>
+              <p className="font-semibold leading-tight">{site.shortName}</p>
+            </div>
           </div>
           {/* Phones: settings and sign out sit in the top bar; the full account block is desktop-only. */}
           <div className="flex md:hidden">
