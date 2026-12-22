@@ -238,7 +238,7 @@ export function ProductForm({ action, categories, product, publicHref }: Props) 
           {state.status === "saved" && `Saved at ${timeFormat.format(state.at)}.`}
         </p>
         {publicHref && (
-          <Link href={publicHref} target="_blank" className="ml-auto text-sm text-primary hover:underline">
+          <Link href={publicHref} target="_blank" className="-my-3 ml-auto py-3 text-sm text-primary hover:underline">
             View on website
           </Link>
         )}

@@ -61,13 +61,19 @@ async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, 
         {filtered && " match these filters"}
       </p>
 
-      <form method="get" className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-[1fr_200px_160px_auto]" role="search">
-        <label className="relative col-span-2 sm:col-span-1">
+      {/* Phones: search, then the two selects, then the button. Tablets: search on its own row.
+          Wide screens (the sidebar takes 240px from md up): one row. */}
+      <form
+        method="get"
+        className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_200px_160px_auto]"
+        role="search"
+      >
+        <label className="relative col-span-2 sm:col-span-3 lg:col-span-1">
           <span className="sr-only">Search products</span>
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <input name="q" type="search" defaultValue={filters.q} placeholder="Name or URL name" className={cn(inputClass, "pl-9")} />
         </label>
-        <label>
+        <label className="min-w-0">
           <span className="sr-only">Category</span>
           <select name="category" defaultValue={filters.category ?? ""} className={inputClass}>
             <option value="">All categories</option>
@@ -78,7 +84,7 @@ async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, 
             ))}
           </select>
         </label>
-        <label>
+        <label className="min-w-0">
           <span className="sr-only">Status</span>
           <select name="status" defaultValue={filters.status ?? ""} className={inputClass}>
             <option value="">Any status</option>
