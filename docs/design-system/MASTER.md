@@ -15,31 +15,36 @@ Based on the UI/UX Pro Max recommendation ("Minimalism & Swiss Style" for a whol
 
 | Token | Hex | Use |
 |---|---|---|
-| `--color-primary` | `#047857` | Links, primary buttons, active states (white text passes 4.5:1) |
-| `--color-primary-hover` | `#065F46` | Hover/pressed primary |
+| `--color-primary` | `#144224` | Evergreen ink: links, primary buttons, active states, structural accents |
+| `--color-primary-hover` | `#0C2D17` | Hover/pressed primary, dark bands |
 | `--color-on-primary` | `#FFFFFF` | Text on primary |
-| `--color-accent` | `#EA580C` | **Only** "Add to Cart" and "Place Order" |
-| `--color-accent-hover` | `#C2410C` | Hover/pressed accent |
-| `--color-on-accent` | `#FFFFFF` | Text on accent (use bold, ≥ 16px) |
-| `--color-background` | `#FAFAF9` | Page |
+| `--color-olive` | `#6B8E4E` | Olive highlights: icons, rules, step numbers, large type only (3.8:1 on white) |
+| `--color-olive-light` | `#B9CF9F` | Olive on dark backgrounds (hero eyebrow, icons) |
+| `--color-accent` | `#B45309` | **Only** "Add to Cart" and "Place Order" (burnt amber, 5:1 with white) |
+| `--color-accent-hover` | `#92400E` | Hover/pressed accent |
+| `--color-on-accent` | `#FFFFFF` | Text on accent |
+| `--color-background` | `#F8F6F1` | Page (alabaster) |
 | `--color-card` | `#FFFFFF` | Cards, forms, header |
-| `--color-foreground` | `#0F172A` | Body text |
-| `--color-muted` | `#F5F5F4` | Subtle panels, input backgrounds |
-| `--color-muted-foreground` | `#475569` | Secondary text |
-| `--color-border` | `#E7E5E4` | Borders, dividers |
-| `--color-ring` | `#047857` | Focus ring |
+| `--color-foreground` | `#121C16` | Body text, dark photo overlays |
+| `--color-muted` | `#F0EDE5` | Subtle panels, input backgrounds |
+| `--color-muted-foreground` | `#4A5A50` | Secondary text |
+| `--color-border` | `#E3DFD4` | Hairline borders, dividers |
+| `--color-ring` | `#144224` | Focus ring |
 | `--color-destructive` | `#DC2626` | Errors |
 | `--color-whatsapp` | `#25D366` | Floating WhatsApp button only |
+
+Brand brief (Dec 2026): editorial industrial look, evergreen `#144224` with olive `#6B8E4E` on alabaster, hairline dividers, serif headings. It replaced the earlier emerald `#047857` / orange `#EA580C` palette.
 
 Rejected from the tool output: mint background `#ECFDF5` (not minimal) and primary `#059669` (white text fails contrast).
 
 ## Typography
 
-- **Mukta** for everything (Latin + Devanagari in one family, so English and Nepali match). Weights 400, 500, 600, 700.
-- Fallback stack: `system-ui, sans-serif`.
+- **Body: Mukta** (Latin + Devanagari in one family, so English and Nepali match). Weights 400, 500, 600, 700.
+- **Headings (h1, h2) on the public site: serif.** Fraunces for Latin, Noto Serif Devanagari for Nepali (loaded on `/ne` only). Token `--font-serif`; the admin keeps Mukta.
+- Fallback stack: `system-ui, sans-serif` (body), `Georgia, serif` (headings).
 - Base 16px, line-height 1.6 (Devanagari needs the extra height). Never below 14px.
-- Scale: 14 / 16 / 18 / 20 / 24 / 30 / 36 / 48.
-- Headings 600–700, tight letter-spacing (-0.01em) for Latin only.
+- Scale: 14 / 16 / 18 / 20 / 24 / 30 / 36 / 48 / 60.
+- Serif headings 500–600; tight letter-spacing for Latin only. Nepali headings need line-height ≥ 1.3.
 
 Note: the tool recommended Rubik + Nunito Sans, but neither has Devanagari; Mukta is a manual choice, not from the tool's database.
 

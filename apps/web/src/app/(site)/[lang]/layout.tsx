@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "../../globals.css";
-import { mukta } from "../../fonts";
+import { fraunces, mukta, notoSerifDeva } from "../../fonts";
 import { locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { Header } from "@/components/layout/Header";
@@ -27,7 +27,10 @@ export default async function SiteLayout({ children }: LayoutProps<"/[lang]">) {
   const dict = await getDictionary();
 
   return (
-    <html lang={locale} className={`${mukta.variable} h-full antialiased`}>
+    <html
+      lang={locale}
+      className={`${mukta.variable} ${fraunces.variable} ${locale === "ne" ? notoSerifDeva.variable : ""} h-full antialiased`}
+    >
       <body className="flex min-h-full flex-col">
         <a
           href="#main"

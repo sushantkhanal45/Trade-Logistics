@@ -126,7 +126,25 @@
       "Import from India and overseas",
       "Export from Nepal",
       "Inquiries from suppliers and buyers"
-    ]
+    ],
+    "heroTag": "Import · Export · Wholesale",
+    "trustBar": ["Multi-category sourcing", "B2B dispatch", "India–Nepal and overseas trade"],
+    "processEyebrow": "Trade and fulfilment",
+    "processTitle": "How a trade order moves",
+    "processText": "One process for every order, from the first inquiry to the goods at your door.",
+    "process": [{"title": "Inquiry and spec review", "text": "Send the goods, grade and quantity you need. We check the specifications with you."}, {"title": "Sourcing and verification", "text": "We source the goods and confirm quality, quantity and price before anything moves."}, {"title": "Dispatch coordination", "text": "We arrange loading and transport to your location, or pickup from our store."}, {"title": "Billing and handover", "text": "The goods are handed over with an invoice for your records."}],
+    "whatsappQuote": "Hello, I would like a quote for:",
+    "contactUs": "Contact us",
+    "heroActions": "What do you need?",
+    "findTitle": "Search the catalogue",
+    "slides": ["Container port, Singapore", "Nepal–India border, Sonauli", "Wholesale market"],
+    "slidePhoto": "Photo {n} of {total}: {caption}",
+    "slidePause": "Pause the slideshow",
+    "slidePlay": "Play the slideshow",
+    "slideCredit": "Photo",
+    "slideControls": "Slideshow",
+    "popular": "Popular:",
+    "tradeInquiry": "Send a trade inquiry"
   },
   "footer": {
     "address": "Yasodhara Rural Municipality-5, Kapilvastu, Nepal",

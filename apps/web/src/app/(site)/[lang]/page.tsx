@@ -5,38 +5,40 @@ import {
   ArrowRight,
   ArrowUpRight,
   BadgeCheck,
-  Check,
   FileText,
   Globe2,
   Layers,
   MapPin,
   MessageCircle,
-  ShieldCheck,
-  ShoppingCart,
   UserRound,
-  Wallet,
+  Truck,
   Warehouse,
   type LucideIcon,
 } from "lucide-react";
 import { getCategories, getCategoryProducts, type ProductSummary } from "@/lib/catalog";
 import { CategoryIcon } from "@/components/product/CategoryIcon";
 import { ProductCard } from "@/components/product/ProductCard";
+import { HeroActions } from "@/components/home/HeroActions";
+import { HeroStage } from "@/components/home/HeroStage";
+import { HERO_SLIDES } from "@/components/home/heroSlides";
+import { HeroSearch } from "@/components/home/HeroSearch";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/seo";
 import { formatNumber } from "@/lib/format";
 import { whatsappLink } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
-const credentialIcons: LucideIcon[] = [BadgeCheck, ShieldCheck, Globe2, Wallet];
+const trustIcons: LucideIcon[] = [Layers, Truck, Globe2];
 const whyIcons: LucideIcon[] = [Layers, FileText, UserRound, MapPin];
 const tradeIcons: LucideIcon[] = [ArrowDownLeft, ArrowUpRight, Warehouse];
-const wayIcons: LucideIcon[] = [ShoppingCart, FileText, Globe2];
 
 const container = "mx-auto max-w-[1200px] px-4 md:px-6";
 const primaryButton =
   "inline-flex h-12 items-center justify-center gap-2 rounded-md bg-primary px-6 font-semibold text-on-primary transition-colors duration-200 hover:bg-primary-hover";
 const outlineButton =
   "inline-flex h-12 items-center justify-center gap-2 rounded-md border border-border bg-card px-6 font-semibold transition-colors duration-200 hover:border-primary hover:text-primary";
+const glassButton =
+  "inline-flex h-12 items-center justify-center gap-2 rounded-md bg-white/10 px-6 font-semibold text-white ring-1 ring-white/40 backdrop-blur-sm transition-colors duration-200 ring-inset hover:bg-white/20 hover:ring-white";
 const textLink = "inline-flex min-h-11 shrink-0 items-center gap-1.5 font-semibold text-primary hover:underline";
 
 export async function generateMetadata() {
@@ -65,121 +67,167 @@ export default async function HomePage() {
     const ready = products.find((p) => p.cartAllowed && p.imageUrl);
     if (ready && featured.length < 8) featured.push(ready);
   });
-  const heroTiles = categories.filter((c) => covers.has(c.slug)).slice(0, 3);
+  // Real product names the hero search types out as a hint.
+  const searchExamples = [...new Set(featured.map((p) => p.name))].slice(0, 6);
+  const rise = (ms: number) => ({ animationDelay: `${ms}ms` });
 
   const whatsapp = whatsappLink(dict.whatsapp.greeting);
+  const whatsappQuote = whatsappLink(t.whatsappQuote);
   const count = (n: number) => (n === 1 ? t.productOne : t.productMany).replace("{n}", formatNumber(n, locale));
   // Latin headings are set tight; Devanagari needs room for vowel signs above and below.
   const headingType = locale === "ne" ? "leading-[1.35]" : "leading-tight tracking-tight";
-  const wayHrefs = [`/${locale}/products`, `/${locale}/quote`, `/${locale}/import-export`];
-  const wayPoints = [t.steps.map((s) => s.title), t.quotePoints, t.tradePoints];
 
   return (
     <>
       {/* ── Hero ───────────────────────────────────────────── */}
-      <section className="border-b border-border bg-card">
-        <div className={cn(container, "grid gap-10 py-12 md:py-16 lg:grid-cols-12 lg:items-center lg:gap-14 lg:py-20")}>
-          <div className="animate-rise lg:col-span-6">
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary">
-              <MapPin aria-hidden className="size-4" strokeWidth={1.75} />
-              {t.eyebrow}
+      <HeroStage
+        slides={HERO_SLIDES}
+        captions={t.slides}
+        labels={{
+          pause: t.slidePause,
+          play: t.slidePlay,
+          photo: t.slidePhoto,
+          credit: t.slideCredit,
+          controls: t.slideControls,
+        }}
+        footer={
+          <ul style={rise(700)} className="hero-rise flex flex-col gap-3 text-sm sm:flex-row sm:flex-wrap sm:gap-x-8">
+            {t.trustBar.map((item, i) => {
+              const Icon = trustIcons[i];
+              return (
+                <li key={item} className="flex items-center gap-2.5">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full ring-1 ring-olive-light/40">
+                    <Icon aria-hidden className="size-4 text-olive-light" strokeWidth={1.75} />
+                  </span>
+                  <span className="font-medium">{item}</span>
+                </li>
+              );
+            })}
+          </ul>
+        }
+      >
+        <div className={cn(container, "grid grid-cols-1 items-center gap-10 py-14 md:py-20 lg:grid-cols-12 lg:gap-12 lg:py-24")}>
+          <div className="min-w-0 lg:col-span-7">
+            <p style={rise(0)} className="hero-rise inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm font-semibold tracking-wide text-olive-light uppercase">
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin aria-hidden className="size-4" strokeWidth={2} />
+                {t.eyebrow}
+              </span>
+              <span aria-hidden className="h-3.5 w-px bg-white/30" />
+              <span>{t.heroTag}</span>
             </p>
-            <h1 className={cn("mt-5 text-4xl font-bold text-balance md:text-5xl lg:text-[3.25rem]", headingType)}>
+            <h1
+              style={rise(120)}
+              className={cn(
+                "hero-rise mt-5 text-4xl text-balance sm:text-5xl lg:text-6xl",
+                locale === "ne" ? "leading-[1.3] font-semibold" : "leading-[1.05] font-medium tracking-tight",
+              )}
+            >
               {t.heroTitle}
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-muted-foreground">{t.heroText}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href={`/${locale}/quote`} className={primaryButton}>
-                {t.requestQuote}
-                <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
-              </Link>
-              <Link href={`/${locale}/products`} className={outlineButton}>
-                {t.browse}
-              </Link>
-            </div>
-            <ul className="mt-8 grid gap-2.5 text-sm">
+            <p style={rise(240)} className="hero-rise mt-6 max-w-xl text-lg text-white/85 md:text-xl">
+              {t.heroText}
+            </p>
+            <ul style={rise(340)} className="hero-rise mt-7 grid gap-2.5 text-white/90 sm:grid-cols-3 sm:gap-4">
               {t.heroPoints.map((point) => (
-                <li key={point} className="flex items-center gap-2.5">
-                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-                    <Check aria-hidden className="size-3.5" strokeWidth={2.5} />
-                  </span>
+                <li key={point} className="flex items-start gap-2 text-sm">
+                  <BadgeCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-olive-light" strokeWidth={2} />
                   {point}
                 </li>
               ))}
             </ul>
-            {/* PRD: WhatsApp is the hero's second call to action, once the number is set. */}
-            {whatsapp && (
-              <a
-                href={whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-6 inline-flex min-h-11 items-center gap-2 font-medium text-primary hover:underline"
+            <div style={rise(440)} className="hero-rise mt-9 flex flex-wrap gap-3">
+              <Link
+                href={`/${locale}/quote`}
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-card px-6 font-semibold text-primary transition-colors duration-200 hover:bg-muted"
               >
-                <MessageCircle aria-hidden className="size-5" strokeWidth={1.75} />
-                {t.whatsapp}
-              </a>
-            )}
-          </div>
-
-          {/* Real catalogue photos, one per category; hidden until there are at least three. */}
-          {heroTiles.length === 3 && (
-            <div className="lg:col-span-6">
-              <h2 className="sr-only">{t.photosLabel}</h2>
-              <ul className="grid h-[320px] grid-cols-2 grid-rows-2 gap-3 sm:h-[420px] lg:h-[500px]">
-                {heroTiles.map((c, i) => (
-                  <li key={c.slug} className={cn(i === 0 && "row-span-2")}>
-                    <Link
-                      href={`/${locale}/products/${c.slug}`}
-                      className="group relative block size-full overflow-hidden rounded-xl bg-muted"
-                    >
-                      <Image
-                        src={covers.get(c.slug)!}
-                        alt=""
-                        fill
-                        preload={i === 0}
-                        sizes="(min-width: 1024px) 300px, 50vw"
-                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                      />
-                      <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-4 pt-12 text-white">
-                        <span className="block font-semibold leading-snug">{c.name}</span>
-                        <span className="text-sm text-white/90">{count(c.productCount)}</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+                {t.requestQuote}
+                <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
+              </Link>
+              {/* PRD: WhatsApp is the second hero action; until the number is set, the contact page. */}
+              {whatsapp ? (
+                <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={glassButton}>
+                  <MessageCircle aria-hidden className="size-5" strokeWidth={1.75} />
+                  {t.whatsapp}
+                </a>
+              ) : (
+                <Link href={`/${locale}/contact`} className={glassButton}>
+                  <MessageCircle aria-hidden className="size-5" strokeWidth={1.75} />
+                  {t.contactUs}
+                </Link>
+              )}
             </div>
-          )}
-        </div>
+          </div>
 
-        {/* Credentials strip: registration facts without numbers; the details are on the About page. */}
-        <div className="border-t border-border bg-background">
-          <div className={cn(container, "flex flex-col gap-6 py-6 lg:flex-row lg:items-center lg:justify-between")}>
-            <ul className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {t.credentials.map((c, i) => {
-                const Icon = credentialIcons[i];
-                return (
-                  <li key={c.title} className="flex items-start gap-3">
-                    <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" strokeWidth={1.75} />
-                    <span className="text-sm">
-                      <span className="block font-semibold">{c.title}</span>
-                      <span className="block text-muted-foreground">{c.text}</span>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-            <Link href={`/${locale}/about`} className={cn(textLink, "text-sm")}>
-              {t.registrationDetails}
-              <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
-            </Link>
+          <div style={rise(560)} className="hero-rise min-w-0 lg:col-span-5">
+            <HeroActions
+              label={t.heroActions}
+              tabs={[
+                {
+                  label: t.ways[0].title,
+                  panel: (
+                    <>
+                      <p className="font-semibold">{t.findTitle}</p>
+                      <div className="mt-3">
+                        <HeroSearch
+                          action={`/${locale}/products`}
+                          label={dict.products.searchLabel}
+                          button={dict.products.search}
+                          placeholder={dict.products.searchPlaceholder}
+                          examples={searchExamples}
+                        />
+                      </div>
+                      {categories.length > 0 && (
+                        <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+                          <span className="mr-1 text-muted-foreground">{t.popular}</span>
+                          {categories.slice(0, 4).map((c) => (
+                            <Link
+                              key={c.slug}
+                              href={`/${locale}/products/${c.slug}`}
+                              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border px-3 transition-colors duration-200 hover:border-primary hover:text-primary"
+                            >
+                              <CategoryIcon name={c.icon} aria-hidden className="size-3.5" strokeWidth={1.75} />
+                              {c.name}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  ),
+                },
+                {
+                  label: t.ways[1].title,
+                  panel: (
+                    <HeroPanel
+                      title={t.quoteTitle}
+                      text={t.quoteText}
+                      points={t.quotePoints}
+                      href={`/${locale}/quote`}
+                      cta={t.requestQuote}
+                    />
+                  ),
+                },
+                {
+                  label: t.ways[2].title,
+                  panel: (
+                    <HeroPanel
+                      title={t.ways[2].title}
+                      text={t.ways[2].text}
+                      points={t.tradePoints}
+                      href={`/${locale}/import-export`}
+                      cta={t.tradeInquiry}
+                    />
+                  ),
+                },
+              ]}
+            />
           </div>
         </div>
-      </section>
+      </HeroStage>
 
       {/* ── Categories ─────────────────────────────────────── */}
       <section className={cn(container, "py-16 md:py-24")}>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="reveal flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className={cn("text-2xl font-semibold md:text-3xl", headingType)}>{t.categoriesTitle}</h2>
             <p className="mt-2 text-muted-foreground">{t.categoriesText}</p>
@@ -197,7 +245,7 @@ export default async function HomePage() {
             {categories.map((c) => {
               const cover = covers.get(c.slug);
               return (
-                <li key={c.slug}>
+                <li key={c.slug} className="reveal">
                   <Link
                     href={`/${locale}/products/${c.slug}`}
                     className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card transition-[border-color,box-shadow] duration-200 hover:border-primary/50 hover:shadow-[0_14px_34px_-18px_rgb(15_23_42/0.3)]"
@@ -246,7 +294,7 @@ export default async function HomePage() {
 
       {/* ── Import & export ────────────────────────────────── */}
       <section className="bg-primary-hover text-on-primary">
-        <div className={cn(container, "grid gap-12 py-16 md:py-20 lg:grid-cols-12 lg:items-center lg:gap-16")}>
+        <div className={cn(container, "reveal grid gap-12 py-16 md:py-20 lg:grid-cols-12 lg:items-center lg:gap-16")}>
           <div className="lg:col-span-6">
             <p className="text-sm font-semibold tracking-wide text-white/85 uppercase">{t.tradeEyebrow}</p>
             <h2 className={cn("mt-3 text-3xl font-semibold text-balance md:text-4xl", headingType)}>{t.tradeTitle}</h2>
@@ -289,7 +337,7 @@ export default async function HomePage() {
       {/* ── Ready to order ─────────────────────────────────── */}
       {featured.length >= 4 && (
         <section className={cn(container, "py-16 md:py-24")}>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="reveal flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className={cn("text-2xl font-semibold md:text-3xl", headingType)}>{t.featuredTitle}</h2>
               <p className="mt-2 text-muted-foreground">{t.featuredText}</p>
@@ -301,7 +349,7 @@ export default async function HomePage() {
           </div>
           <ul className="mt-8 grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4">
             {featured.slice(0, featured.length >= 8 ? 8 : 4).map((p) => (
-              <li key={p.id}>
+              <li key={p.id} className="reveal">
                 <ProductCard product={p} locale={locale} dict={dict} />
               </li>
             ))}
@@ -309,47 +357,50 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* ── Ways to buy ────────────────────────────────────── */}
+      {/* ── Trade and fulfilment process ──────────────────── */}
       <section className="border-y border-border bg-card">
         <div className={cn(container, "py-16 md:py-24")}>
-          <div className="max-w-2xl">
-            <h2 className={cn("text-2xl font-semibold md:text-3xl", headingType)}>{t.waysTitle}</h2>
-            <p className="mt-2 text-muted-foreground">{t.waysText}</p>
+          <div className="reveal max-w-2xl">
+            <p className="flex items-center gap-3 text-sm font-semibold tracking-wide text-primary uppercase">
+              <span aria-hidden className="h-px w-8 bg-olive" />
+              {t.processEyebrow}
+            </p>
+            <h2 className={cn("mt-4 text-3xl md:text-4xl", headingType)}>{t.processTitle}</h2>
+            <p className="mt-3 text-muted-foreground">{t.processText}</p>
           </div>
-          <ul className="mt-10 grid gap-4 md:grid-cols-3 md:gap-5">
-            {t.ways.map((way, i) => {
-              const Icon = wayIcons[i];
-              return (
-                <li key={way.title} className="flex flex-col rounded-lg border border-border bg-background p-6">
-                  <span className="grid size-11 place-items-center rounded-md bg-primary text-on-primary">
-                    <Icon aria-hidden className="size-5" strokeWidth={1.75} />
-                  </span>
-                  <h3 className="mt-5 text-lg font-semibold">{way.title}</h3>
-                  <p className="mt-1 text-muted-foreground">{way.text}</p>
-                  <ol className="mt-5 space-y-3 border-t border-border pt-5 text-sm">
-                    {wayPoints[i].map((point, n) => (
-                      <li key={point} className="flex items-start gap-3">
-                        <span className="grid size-6 shrink-0 place-items-center rounded-full border border-primary/30 text-xs font-semibold text-primary">
-                          {formatNumber(n + 1, locale)}
-                        </span>
-                        <span className="pt-0.5">{point}</span>
-                      </li>
-                    ))}
-                  </ol>
-                  <Link href={wayHrefs[i]} className={cn(textLink, "mt-auto pt-6")}>
-                    {way.cta}
-                    <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <ol className="mt-12 grid gap-0 md:grid-cols-4 md:gap-8">
+            {t.process.map((step, i) => (
+              <li
+                key={step.title}
+                className="reveal relative border-l border-border pb-10 pl-8 last:pb-0 md:border-t md:border-l-0 md:pt-8 md:pb-0 md:pl-0"
+              >
+                <span
+                  aria-hidden
+                  className="absolute top-0 -left-[5px] size-2.5 rounded-full bg-olive md:-top-[5px] md:left-0"
+                />
+                <span className="block font-serif text-4xl leading-none font-semibold text-olive">
+                  {formatNumber(i + 1, locale).padStart(2, formatNumber(0, locale))}
+                </span>
+                <h3 className="mt-4 text-lg font-semibold">{step.title}</h3>
+                <p className="mt-2 text-muted-foreground">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="reveal mt-12 flex flex-wrap gap-3 border-t border-border pt-8">
+            <Link href={`/${locale}/quote`} className={primaryButton}>
+              {t.requestQuote}
+              <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
+            </Link>
+            <Link href={`/${locale}/import-export`} className={outlineButton}>
+              {t.tradeInquiry}
+            </Link>
+          </div>
         </div>
       </section>
 
       {/* ── Why buy from us ────────────────────────────────── */}
       <section className={cn(container, "grid gap-10 py-16 md:py-24 lg:grid-cols-12 lg:gap-12")}>
-        <div className="lg:col-span-4">
+        <div className="reveal lg:col-span-4">
           <h2 className={cn("text-2xl font-semibold md:text-3xl", headingType)}>{t.whyTitle}</h2>
           <p className="mt-3 text-muted-foreground">{t.whyText}</p>
         </div>
@@ -357,7 +408,7 @@ export default async function HomePage() {
           {t.why.map((point, i) => {
             const Icon = whyIcons[i];
             return (
-              <li key={point.title} className="flex gap-4">
+              <li key={point.title} className="reveal flex gap-4">
                 <span className="grid size-11 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
                   <Icon aria-hidden className="size-5" strokeWidth={1.75} />
                 </span>
@@ -373,7 +424,7 @@ export default async function HomePage() {
 
       {/* ── Bulk quote and contact ─────────────────────────── */}
       <section className={cn(container, "pb-8 md:pb-0")}>
-        <div className="grid overflow-hidden rounded-xl border border-border bg-card md:grid-cols-5">
+        <div className="reveal grid overflow-hidden rounded-xl border border-border bg-card md:grid-cols-5">
           <div className="flex flex-col bg-primary p-6 text-on-primary md:col-span-3 md:p-10">
             <FileText aria-hidden className="size-7" strokeWidth={1.75} />
             <h2 className={cn("mt-5 text-2xl font-semibold md:text-3xl", headingType)}>{t.quoteTitle}</h2>
@@ -395,8 +446,8 @@ export default async function HomePage() {
               {dict.footer.address}
             </p>
             <div className="mt-auto flex flex-wrap gap-3 pt-6">
-              {whatsapp && (
-                <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={primaryButton}>
+              {whatsappQuote && (
+                <a href={whatsappQuote} target="_blank" rel="noopener noreferrer" className={primaryButton}>
                   <MessageCircle aria-hidden className="size-4" strokeWidth={2} />
                   {t.whatsapp}
                 </a>
@@ -408,6 +459,42 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+    </>
+  );
+}
+
+/** One of the hero card's text tabs: a short line, three numbered points and a button. */
+function HeroPanel({
+  title,
+  text,
+  points,
+  href,
+  cta,
+}: {
+  title: string;
+  text: string;
+  points: string[];
+  href: string;
+  cta: string;
+}) {
+  return (
+    <>
+      <p className="font-semibold">{title}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+      <ol className="mt-4 space-y-2.5">
+        {points.map((point, i) => (
+          <li key={point} className="flex items-start gap-3 text-sm">
+            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+              {i + 1}
+            </span>
+            <span className="pt-0.5">{point}</span>
+          </li>
+        ))}
+      </ol>
+      <Link href={href} className={cn(primaryButton, "mt-5 w-full")}>
+        {cta}
+        <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
+      </Link>
     </>
   );
 }

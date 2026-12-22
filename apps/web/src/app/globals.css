@@ -2,23 +2,32 @@
 
 /* Design tokens: see docs/design-system/MASTER.md */
 @theme {
-  --color-primary: #047857;
-  --color-primary-hover: #065f46;
+  /* Evergreen ink, olive highlights, alabaster surfaces (brand brief, Dec 2026). */
+  --color-primary: #144224;
+  --color-primary-hover: #0c2d17;
   --color-on-primary: #ffffff;
-  --color-accent: #ea580c;
-  --color-accent-hover: #c2410c;
+  /* Olive: icons, rules and large type only (3.8:1 on white). Use olive-light on dark. */
+  --color-olive: #6b8e4e;
+  --color-olive-light: #b9cf9f;
+  /* Add to Cart and Place Order only. Burnt amber, 5:1 with white text. */
+  --color-accent: #b45309;
+  --color-accent-hover: #92400e;
   --color-on-accent: #ffffff;
-  --color-background: #fafaf9;
+  --color-background: #f8f6f1;
   --color-card: #ffffff;
-  --color-foreground: #0f172a;
-  --color-muted: #f5f5f4;
-  --color-muted-foreground: #475569;
-  --color-border: #e7e5e4;
-  --color-ring: #047857;
+  --color-foreground: #121c16;
+  --color-muted: #f0ede5;
+  --color-muted-foreground: #4a5a50;
+  --color-border: #e3dfd4;
+  --color-ring: #144224;
   --color-destructive: #dc2626;
   --color-whatsapp: #25d366;
 
   --font-sans: var(--font-mukta), system-ui, sans-serif;
+  /* Headings: Fraunces for Latin, Noto Serif Devanagari for Nepali (loaded on /ne only).
+     Each falls back to Mukta where it isn't loaded, so the admin keeps the sans. */
+  --font-serif:
+    var(--font-fraunces, var(--font-mukta)), var(--font-noto-serif-deva, var(--font-mukta)), Georgia, serif;
 
   --radius-sm: 6px;
   --radius-md: 8px;
@@ -36,6 +45,12 @@
     font-family: var(--font-sans);
     font-size: 16px;
     line-height: 1.6;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-serif, inherit);
+    font-weight: 600;
   }
 
   :focus-visible {
@@ -82,5 +97,65 @@
   }
   body {
     background: #fff;
+  }
+}
+
+/* Home hero: the slideshow progress bar fills over one slide (duration set inline). */
+@keyframes hero-progress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.hero-progress {
+  animation-name: hero-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+/* Home hero: text and controls arrive one after another (delay set per element). */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-rise {
+  animation: hero-rise 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Sections fade up as they scroll into view. Pure CSS: where scroll-driven animations
+   aren't supported, content simply shows. */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal-up linear both;
+    animation-timeline: view();
+    animation-range: entry 5% entry 45%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise,
+  .reveal {
+    animation: none;
   }
 }
