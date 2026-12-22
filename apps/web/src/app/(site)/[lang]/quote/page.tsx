@@ -6,10 +6,11 @@ import { getQuoteProductOptions } from "@/lib/quote";
 import { whatsappLink } from "@/lib/whatsapp";
 import { QuoteForm } from "@/components/quote/QuoteForm";
 import { Steps } from "@/components/content/PageIntro";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
   const dict = await getDictionary();
-  return { title: dict.quote.title, description: dict.quote.intro };
+  return pageMetadata({ path: "/quote", title: dict.quote.title, description: dict.quote.intro });
 }
 
 export default async function QuotePage({ searchParams }: PageProps<"/[lang]/quote">) {

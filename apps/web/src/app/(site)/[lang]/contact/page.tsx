@@ -4,10 +4,11 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { site } from "@/config/site";
 import { whatsappLink } from "@/lib/whatsapp";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
   const dict = await getDictionary();
-  return { title: dict.contact.title, description: dict.contact.intro };
+  return pageMetadata({ path: "/contact", title: dict.contact.title, description: dict.contact.intro });
 }
 
 export default async function ContactPage() {

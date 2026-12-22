@@ -4,6 +4,26 @@ Work performed each day. Newest day first.
 
 ---
 
+## 2026-12-22 (Tue)
+
+### Code: Search engine basics
+- `robots.txt`: admin, API, cart, checkout and buyers' private order links are kept out of search engines.
+- `sitemap.xml`: every public page, category and published product in English and Nepali, each listing its other-language version. It refreshes when the catalog changes.
+- Every public page now has its own canonical URL and English/Nepali alternates (`hreflang`). Before, every page pointed search engines at the home page.
+- Share previews (WhatsApp, Facebook): page title, description and image in the page's language. A product with a photo shares its photo; other pages share a card for the site in English or Nepali.
+- The cards are drawn by a real browser (`npm run og:cards -w @pitl/web`): Next's image renderer broke Nepali conjunct letters. Run it again after changing the home page wording.
+- Live URLs need `NEXT_PUBLIC_SITE_URL` set to the real domain before launch.
+
+### Code: Email alerts and order confirmations (FR-10, Resend)
+- The owner gets an email for each new order (with items, total and delivery details), each payment sent for checking (with the transaction ID), each quote request and each enquiry. "Reply" goes to the customer when they gave an email.
+- A buyer who gives an email gets an order confirmation in their language with the items, total, next step and their private order link.
+- Emails are queued in the same database save as the order or form, sent right after the response, and retried later if Resend can't be reached. Each email is sent at most once, even if a retry happens.
+- The buyer's private link waits encrypted in the queue and is deleted once the email is sent.
+- Needs in `.env`: `RESEND_API_KEY`, `EMAIL_FROM` (on a domain verified in Resend), `OWNER_EMAIL`, `OUTBOX_SECRET`. Until then, emails wait and go out once the keys are set.
+- Tested against the local test database: checkout with an email and a payment ID, a quote request and an enquiry queued the right five emails; Resend's real API was reached (fake key rejected, emails kept for retry); with sending simulated, all five went out with the right recipient, subject and links, and the buyer's link was removed afterwards.
+
+---
+
 ## 2026-12-21 (Mon)
 
 ### Planning and requirements
@@ -171,7 +191,7 @@ Work performed each day. Newest day first.
   - Footer links, breadcrumbs, "Edit cart", "Open in Google Maps", the bulk-quote links and the logo are now at least 44 px tall to tap.
   - The WhatsApp button no longer covers the copyright line at the bottom of the page.
   - Cart count badge text raised from 11 px to 12 px.
-- Admin screens maintained in the other workstream (dashboard, products list and form, quotes, enquiries, admin menu) have their own list of small tap targets and a "Filter" button that overflows at tablet width; passed on for fixing there.
+- Admin screens: products filter bar no longer overflows at tablet width; back links and 'View on website' are 44 px tall to tap; all admin pages re-measured at 320–1440 px with nothing overflowing or under 44 px.
 
 ### Code: Product photos (Cloudinary)
 - Product form has a Photos section: up to 8 photos (JPG, PNG, WebP or iPhone HEIC, each under 10 MB), added by picking or dropping files, reordered with arrow buttons; the first is the cover. Save waits until uploads finish.
@@ -220,9 +240,9 @@ Work performed each day. Newest day first.
 - Hosting (Vercel suggested).
 - Product list, prices, photos, logo.
 - Tax-invoice format: the firm is VAT-registered; confirm with the accountant whether invoices must show PAN and VAT.
+- Resend account, a domain for sending email, and the owner's email address (FR-10).
+- The live domain for `NEXT_PUBLIC_SITE_URL` (search engines and share previews).
 
 ### Next
 - Connect MongoDB Atlas, seed demo data, re-test on the real cluster.
-- Email alerts to the owner and order confirmations to buyers (FR-10).
 - Payment screenshots and invoices in a private Google Drive folder, linked from the sheet row.
-- Admin screens: the tap-target list and the products "Filter" button overflow from the responsiveness pass.

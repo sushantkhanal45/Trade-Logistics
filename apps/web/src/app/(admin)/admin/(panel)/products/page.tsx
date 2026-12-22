@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { ImageOff, Plus, Search, X } from "lucide-react";
 import { formatNpr } from "@/lib/format";
 import { getCategoryOptions, listProducts, PRODUCTS_PAGE_SIZE, type ProductFilters, type ProductRow } from "@/lib/admin/products";
+import { CatalogTabs } from "@/components/admin/CatalogTabs";
 import { buttonClass, inputClass } from "@/components/admin/form";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { Pager } from "@/components/admin/Pager";
@@ -22,6 +23,7 @@ export default function ProductsPage({ searchParams }: PageProps<"/admin/product
           Add product
         </Link>
       </div>
+      <CatalogTabs current="products" />
       <Suspense fallback={<ContentSkeleton className="mt-2" />}>
         <ProductList searchParams={searchParams} />
       </Suspense>
@@ -65,7 +67,7 @@ async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, 
           Wide screens (the sidebar takes 240px from md up): one row. */}
       <form
         method="get"
-        className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_200px_160px_auto]"
+        className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_200px_160px_auto]"
         role="search"
       >
         <label className="relative col-span-2 sm:col-span-3 lg:col-span-1">

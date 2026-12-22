@@ -1,10 +1,11 @@
 import { getDictionary } from "@/i18n/dictionaries";
 import { PageIntro, Steps } from "@/components/content/PageIntro";
 import { TradeInquiryForm } from "@/components/trade/TradeInquiryForm";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
   const dict = await getDictionary();
-  return { title: dict.importExport.title, description: dict.importExport.intro };
+  return pageMetadata({ path: "/import-export", title: dict.importExport.title, description: dict.importExport.intro });
 }
 
 export default async function ImportExportPage() {

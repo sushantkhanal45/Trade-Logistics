@@ -1,9 +1,10 @@
 import { getDictionary } from "@/i18n/dictionaries";
 import { TextSections } from "@/components/content/PageIntro";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
   const dict = await getDictionary();
-  return { title: dict.legal.privacy.title };
+  return pageMetadata({ path: "/legal/privacy", title: dict.legal.privacy.title });
 }
 
 export default async function PrivacyPage() {

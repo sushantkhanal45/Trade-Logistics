@@ -1,9 +1,9 @@
 // Catalog (FR-01, FR-09, FR-12). Requirement IDs refer to the PRD.
 // Money is stored in whole paisa (NPR × 100) so sums stay exact.
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
-import { PRODUCT_STATUSES } from "./enums";
+import { CATEGORY_ICONS, PRODUCT_STATUSES } from "./enums";
 
-export { PRODUCT_STATUSES };
+export { CATEGORY_ICONS, PRODUCT_STATUSES };
 
 const { ObjectId } = Schema.Types;
 
@@ -12,7 +12,7 @@ const categorySchema = new Schema(
     slug: { type: String, required: true, unique: true },
     nameEn: { type: String, required: true },
     nameNe: String,
-    imageUrl: String,
+    icon: { type: String, enum: CATEGORY_ICONS, default: "package" },
     sortOrder: { type: Number, default: 0 },
     isPublished: { type: Boolean, default: true },
     /** Blocks every product in this category from the cart (e.g. fuel/coal until confirmed). */

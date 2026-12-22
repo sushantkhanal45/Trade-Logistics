@@ -13,6 +13,7 @@ import { getBuyerOrder, getPaymentQr, type BuyerOrder } from "@/lib/order";
 import { getInvoiceSummary } from "@/lib/invoice";
 import { whatsappLink } from "@/lib/whatsapp";
 import { PaymentReferenceForm } from "@/components/order/PaymentReferenceForm";
+import { privatePage } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ orderNo: string }>;
@@ -22,7 +23,7 @@ type Props = {
 export async function generateMetadata() {
   const dict = await getDictionary();
   // The URL carries the access token: keep it out of search engines and Referer headers.
-  return { title: dict.order.metaTitle, robots: { index: false, follow: false }, referrer: "no-referrer" as const };
+  return { title: dict.order.metaTitle, ...privatePage, referrer: "no-referrer" as const };
 }
 
 /** The buyer's private order page (FR-13, FR-14, FR-19). There is no login: the token in the link is the key. */

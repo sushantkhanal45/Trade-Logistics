@@ -9,13 +9,14 @@ import { cn } from "@/lib/utils";
  * Main sections. On phones they sit in one row of equal columns, icon over a short
  * label, so keep this list to five; anything else (settings, account) goes in the header.
  */
-const items: { href: string; label: string; short?: string; icon: LucideIcon }[] = [
+const items: { href: string; label: string; short?: string; icon: LucideIcon; also?: string[] }[] = [
   // Work that comes in from customers first, then the catalogue.
   { href: "/admin", label: "Dashboard", short: "Home", icon: LayoutDashboard },
   { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
   { href: "/admin/quotes", label: "Quote requests", short: "Quotes", icon: Inbox },
   { href: "/admin/enquiries", label: "Enquiries", icon: MessagesSquare },
-  { href: "/admin/products", label: "Products", icon: Package },
+  // Categories sit under Products (CatalogTabs) to keep five items on phones.
+  { href: "/admin/products", label: "Products", icon: Package, also: ["/admin/categories"] },
 ];
 
 /** Highlights the current section. Reads the URL, so render it inside <Suspense>. */
@@ -27,8 +28,9 @@ export function AdminNav() {
 export function AdminNavLinks({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="Admin" className="grid auto-cols-fr grid-flow-col gap-1 md:flex md:flex-col">
-      {items.map(({ href, label, short, icon: Icon }) => {
-        const active = pathname !== null && (href === "/admin" ? pathname === href : pathname.startsWith(href));
+      {items.map(({ href, label, short, icon: Icon, also = [] }) => {
+        const active =
+          pathname !== null && (href === "/admin" ? pathname === href : [href, ...also].some((p) => pathname.startsWith(p)));
         return (
           <Link
             key={href}

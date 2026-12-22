@@ -61,3 +61,27 @@ export const buttonClass = {
     "inline-flex h-11 items-center justify-center gap-2 rounded-md px-3 font-medium text-muted-foreground " +
     "transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
 };
+
+/** A titled block of a long admin form. */
+export function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+  return (
+    <section className="rounded-lg border border-border bg-card p-5 md:p-6">
+      <h2 className="text-lg font-semibold">{title}</h2>
+      {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+      <div className="mt-5">{children}</div>
+    </section>
+  );
+}
+
+/** A checkbox with a bold label and a line explaining what ticking it does. */
+export function Checkbox({ name, label, hint, defaultChecked }: { name: string; label: string; hint: string; defaultChecked: boolean }) {
+  return (
+    <label className="flex cursor-pointer items-start gap-3">
+      <input type="checkbox" name={name} defaultChecked={defaultChecked} className="mt-1 size-5 shrink-0 accent-primary" />
+      <span>
+        <span className="font-medium">{label}</span>
+        <span className="block text-sm text-muted-foreground">{hint}</span>
+      </span>
+    </label>
+  );
+}

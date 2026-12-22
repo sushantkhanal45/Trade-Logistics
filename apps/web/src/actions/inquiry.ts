@@ -3,7 +3,7 @@
 import mongoose from "mongoose";
 import { after } from "next/server";
 import { connectDb } from "@/lib/db";
-import { deliverOutbox, enqueueSheetSync } from "@/lib/outbox";
+import { deliverOutbox, enqueueEmail, enqueueSheetSync } from "@/lib/outbox";
 import { nextReference } from "@/lib/reference-number";
 import { fieldErrors, HONEYPOT_FIELD, type FieldErrors } from "@/lib/validation/common";
 import { contactInquirySchema, tradeInquirySchema } from "@/lib/validation/inquiry";
@@ -16,6 +16,7 @@ async function saveInquiry(fields: Omit<Inquiry, "refNo" | "status" | "createdAt
     const refNo = await nextReference("INQ", session);
     const [inquiry] = await InquiryModel.create([{ ...fields, refNo }], { session });
     await enqueueSheetSync("Inquiry", inquiry._id.toString(), session);
+    await enqueueEmail("owner.inquiry", inquiry._id.toString(), session); // FR-10
     return refNo;
   });
   after(deliverOutbox);

@@ -7,10 +7,11 @@ import { getCategories, searchProducts } from "@/lib/catalog";
 import { formatNumber } from "@/lib/format";
 import { CategoryIcon } from "@/components/product/CategoryIcon";
 import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
   const dict = await getDictionary();
-  return { title: dict.products.title, description: dict.products.intro };
+  return pageMetadata({ path: "/products", title: dict.products.title, description: dict.products.intro });
 }
 
 export default async function ProductsPage({ searchParams }: PageProps<"/[lang]/products">) {
@@ -59,7 +60,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[lang]/
               className="flex items-center gap-4 rounded-lg border border-border bg-card p-4 transition-colors duration-200 hover:border-primary"
             >
               <span className="grid size-11 shrink-0 place-items-center rounded-md bg-muted text-primary">
-                <CategoryIcon slug={c.slug} className="size-5" />
+                <CategoryIcon name={c.icon} className="size-5" />
               </span>
               <span>
                 <span className="block font-medium leading-snug">{c.name}</span>

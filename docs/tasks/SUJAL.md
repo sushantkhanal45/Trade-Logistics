@@ -1,0 +1,64 @@
+# Sujal: UI refinement of the whole system
+
+Your part is how every screen looks and feels, on the public site and in the admin. Sushant handles the data, integrations and launch (see [SUSHANT.md](SUSHANT.md)). For who owns which files, see [../WORK_SPLIT.md](../WORK_SPLIT.md).
+
+## Before you start
+
+1. Pull `main` and create your branch: `git switch -c sujal origin/main`.
+2. `npm install` at the repo root. Copy `apps/web/.env.example` to `apps/web/.env` and fill in `MONGODB_URI` (ask Sushant for a database of your own).
+3. `npm run db:seed -w @pitl/web` for demo products, then `npm run admin:create -w @pitl/web` for an admin login.
+4. Start the site: `npm run dev`. Open `/en`, `/ne` and `/admin`.
+5. Read [../design-system/MASTER.md](../design-system/MASTER.md). Every colour, radius and font comes from the tokens in `apps/web/src/app/globals.css`. Don't put raw hex values in components.
+
+The design should look minimal, calm and trustworthy for a trading business, in the spirit of the AgriGo theme the client liked, but not a copy of it.
+
+## Public site
+
+Refine every page in English and Nepali:
+
+- [ ] **Header, footer and mobile menu:** the language switch, cart button with its count, and the floating WhatsApp button. Make sure they don't overlap content on small phones.
+- [ ] **Home:** hero, categories, why choose us and registration trust signals, calls to quote and contact.
+- [ ] **Products:**
+  - The list, category and product detail pages.
+  - Cards, a consistent image ratio, prices, "price on request", pagination and empty states.
+  - The photo gallery on product detail.
+- [ ] **Cart and checkout:**
+  - Quantity stepper and totals.
+  - The checkout form, including the country field and international fields.
+  - Clear errors next to each field.
+- [ ] **Order page:**
+  - Payment QR, the steps to pay, the payment ID form and status.
+  - This is what a buyer looks at after ordering, so it must be easy to follow.
+- [ ] **Invoice:** the screen view and the printed A4 page (`components/invoice/`).
+- [ ] **Quote, contact and import-export forms:** layout, required-field marks, errors, success messages.
+- [ ] **About, delivery and legal pages:** readable long text (line length, headings, spacing).
+- [ ] **New pages:**
+  - `loading.tsx` skeletons for slow pages.
+  - `not-found.tsx` and `error.tsx`, in both languages.
+
+## Admin
+
+- [ ] **Login page.**
+- [ ] **Navigation and dashboard.**
+- [ ] **Lists** (products, categories, quotes, enquiries, orders): tables on large screens, cards on phones, filters, pagination, empty states.
+- [ ] **Detail and edit pages:** product form and photos, category form, order actions, quote and enquiry status, settings and the payment QR upload, bulk import.
+- [ ] **Status badges and buttons:** the same look on every page.
+
+## Quality bar for every screen
+
+- [ ] Check widths 360, 768, 1024 and 1440 px, with no sideways scrolling.
+- [ ] Check English and Nepali, because Nepali text is longer and needs line height for Devanagari.
+- [ ] Buttons and links are at least 44 px to tap. Focus rings are visible. Text contrast is at least 4.5:1.
+- [ ] Every image has alt text and a reserved size, so the layout doesn't jump.
+- [ ] Animations are short and respect "reduce motion".
+- [ ] Lighthouse: Accessibility and Best Practices at 90 or above on home, product, checkout and order.
+- [ ] Add before and after screenshots to each pull request.
+
+## How to work without blocking Sushant
+
+- Change markup and styling. Don't change how data is loaded or saved (`actions/`, `lib/`, `models/`).
+- If a screen needs data it doesn't have yet, tell Sushant. He adds it on his side, and you style it.
+- In `page.tsx` and `layout.tsx` files, change the JSX only. Leave `generateMetadata` and the data-loading lines at the top to Sushant.
+- Page text lives in `apps/web/src/i18n/dictionaries/en.json` and `ne.json`. You may reword text, but change only the blocks for the screen you're working on, and keep both files in step.
+- Ask before adding a new npm package.
+- Open small pull requests often, one area at a time (e.g. "Header and footer", "Product pages").

@@ -7,6 +7,7 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getBuyerInvoice } from "@/lib/invoice";
 import { InvoiceDocument } from "@/components/invoice/InvoiceDocument";
 import { PrintButton } from "@/components/invoice/PrintButton";
+import { privatePage } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ orderNo: string }>;
@@ -16,7 +17,7 @@ type Props = {
 export async function generateMetadata() {
   const dict = await getDictionary();
   // Same private link as the order page: keep it out of search engines and Referer headers.
-  return { title: dict.order.viewInvoice, robots: { index: false, follow: false }, referrer: "no-referrer" as const };
+  return { title: dict.order.viewInvoice, ...privatePage, referrer: "no-referrer" as const };
 }
 
 /** FR-18: the buyer's invoice, opened from their order page. */

@@ -1,8 +1,9 @@
 import { getDictionary } from "@/i18n/dictionaries";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
   const dict = await getDictionary();
-  return { title: dict.legal.terms.title };
+  return pageMetadata({ path: "/legal/terms", title: dict.legal.terms.title });
 }
 
 /** Sale, cancellation and refund terms are TBD (client or legal to supply), so none are stated. */

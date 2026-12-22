@@ -20,7 +20,7 @@ export function ProductCard({
       href={`/${locale}/products/${product.categorySlug}/${product.slug}`}
       className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors duration-200 hover:border-primary"
     >
-      <ProductImage src={product.imageUrl} alt={product.name} categorySlug={product.categorySlug} />
+      <ProductImage src={product.imageUrl} alt={product.name} categoryIcon={product.categoryIcon} />
       <div className="flex flex-1 flex-col gap-3 p-4">
         <h3 className="font-medium leading-snug group-hover:text-primary">{product.name}</h3>
         <div className="mt-auto flex items-end justify-between gap-2">
