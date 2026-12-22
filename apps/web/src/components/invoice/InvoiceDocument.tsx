@@ -1,5 +1,6 @@
 import en from "@/i18n/dictionaries/en.json";
 import { site } from "@/config/site";
+import { displayNumber } from "@/lib/contact-numbers";
 import type { InvoiceView } from "@/lib/invoice";
 
 // The invoice as a page that prints on one A4 sheet (FR-18). English only: it is a
@@ -12,7 +13,8 @@ const date = (d: Date) =>
 
 const quantity = (q: number, unit: string) => (/^\d/.test(unit) ? `${q} × ${unit}` : `${q} ${unit}`);
 
-export function InvoiceDocument({ invoice }: { invoice: InvoiceView }) {
+/** `phone` is the business number for calls from Admin → Settings, or null while none is set. */
+export function InvoiceDocument({ invoice, phone }: { invoice: InvoiceView; phone: string | null }) {
   const cancelled = invoice.status === "CANCELLED";
   return (
     <article className="relative mx-auto w-full max-w-[800px] bg-card p-5 text-sm shadow-sm sm:p-10 print:max-w-none print:p-0 print:shadow-none">
@@ -29,7 +31,7 @@ export function InvoiceDocument({ invoice }: { invoice: InvoiceView }) {
           <p className="mt-2">{en.footer.address}</p>
           <p>Firm registration no. {site.firmRegistration}</p>
           {site.showPan && <p>PAN {site.pan}</p>}
-          {site.whatsappNumber && <p>Phone +{site.whatsappNumber.replace(/\D/g, "")}</p>}
+          {phone && <p>Phone {displayNumber(phone)}</p>}
           {site.email && <p>{site.email}</p>}
         </div>
         <div className="sm:text-right">

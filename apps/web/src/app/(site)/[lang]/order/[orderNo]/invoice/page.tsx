@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import { ArrowLeft } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getBuyerInvoice } from "@/lib/invoice";
+import { getContactNumbers } from "@/lib/contact";
+import { mainCall } from "@/lib/contact-numbers";
 import { InvoiceDocument } from "@/components/invoice/InvoiceDocument";
 import { PrintButton } from "@/components/invoice/PrintButton";
 import { privatePage } from "@/lib/seo";
@@ -54,7 +56,7 @@ async function InvoiceView({ params, searchParams }: Props) {
           className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-card px-4 font-semibold transition-colors hover:bg-muted"
         />
       </div>
-      <InvoiceDocument invoice={invoice} />
+      <InvoiceDocument invoice={invoice} phone={mainCall(await getContactNumbers())} />
     </>
   );
 }

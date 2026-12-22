@@ -30,7 +30,6 @@ OUTBOX_SECRET="${SECRET}y"
 RESEND_API_KEY="re_live_key_123456"
 EMAIL_FROM="Pawan Trade <orders@pawantrade.com.np>"
 OWNER_EMAIL="owner@pawantrade.com.np"
-NEXT_PUBLIC_WHATSAPP_NUMBER="9779800000000"
 CLOUDINARY_CLOUD_NAME="demo"
 CLOUDINARY_API_KEY="123"
 CLOUDINARY_API_SECRET="abc"
@@ -73,14 +72,12 @@ describe("env:check", () => {
     const r = check(
       LIVE.replace(/CRON_SECRET=.*/, 'CRON_SECRET="short"')
         .replace(/RESEND_API_KEY=.*/, 'RESEND_API_KEY="abc123"')
-        .replace(/NEXT_PUBLIC_WHATSAPP_NUMBER=.*/, 'NEXT_PUBLIC_WHATSAPP_NUMBER="+977 98"')
         .replace(/OWNER_EMAIL=.*/, 'OWNER_EMAIL="owner"'),
       "--launch",
     );
     expect(r.code).toBe(1);
     expect(r.out).toMatch(/CRON_SECRET\s+INVALID/);
     expect(r.out).toMatch(/RESEND_API_KEY\s+INVALID/);
-    expect(r.out).toMatch(/NEXT_PUBLIC_WHATSAPP_NUMBER\s+INVALID/);
     expect(r.out).toMatch(/OWNER_EMAIL\s+INVALID/);
   });
 

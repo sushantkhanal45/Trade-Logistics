@@ -1,11 +1,13 @@
 "use server";
 
 import mongoose from "mongoose";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { connectDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/dal";
 import { getPaymentQrSetting, PAYMENT_QR_KEY, type PaymentQrSetting } from "@/lib/order";
+import { CONTACT_NUMBERS_KEY, CONTACT_TAG } from "@/lib/contact";
+import { contactNumbersSchema } from "@/lib/contact-numbers";
 import { QR_MAX_BYTES } from "@/lib/validation/payment-qr";
 import { AuditLogModel, SettingModel } from "@/models";
 
@@ -88,6 +90,53 @@ export async function savePaymentQr(_prev: PaymentQrState, formData: FormData): 
     return { status: "error", message: "Could not save. Please try again." };
   }
 
+  revalidatePath("/admin/settings");
+  return { status: "saved", at: Date.now() };
+}
+
+export type ContactNumbersState =
+  | { status: "idle" }
+  | { status: "saved"; at: number }
+  /** `path` is where the problem is, e.g. "numbers.1.number", so the form can show it by that field. */
+  | { status: "invalid"; path: string; message: string }
+  | { status: "error"; message: string };
+
+/**
+ * The business's phone and WhatsApp numbers. The main one (first after saving)
+ * gets every pre-filled WhatsApp message; all of them are listed on the contact page.
+ */
+export async function saveContactNumbers(_prev: ContactNumbersState, formData: FormData): Promise<ContactNumbersState> {
+  const admin = await requireAdmin();
+
+  let raw: unknown;
+  try {
+    raw = JSON.parse(String(formData.get("payload") ?? ""));
+  } catch {
+    return { status: "error", message: "Could not read the form. Reload the page and try again." };
+  }
+  const parsed = contactNumbersSchema.safeParse(raw);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    return { status: "invalid", path: issue?.path.join(".") ?? "", message: issue?.message ?? "Check the numbers." };
+  }
+  const numbers = parsed.data;
+
+  try {
+    await connectDb();
+    await mongoose.connection.transaction(async (session) => {
+      await SettingModel.updateOne({ _id: CONTACT_NUMBERS_KEY }, { $set: { value: { numbers } } }, { upsert: true, session });
+      await AuditLogModel.create(
+        [{ actorId: admin.id, action: "settings.contact-numbers", entity: "Setting", entityId: CONTACT_NUMBERS_KEY, data: { numbers } }],
+        { session },
+      );
+    });
+  } catch (err) {
+    console.error("saveContactNumbers failed", err);
+    return { status: "error", message: "Could not save. Please try again." };
+  }
+
+  // The floating WhatsApp button is on every page: clear the cached numbers everywhere.
+  updateTag(CONTACT_TAG);
   revalidatePath("/admin/settings");
   return { status: "saved", at: Date.now() };
 }

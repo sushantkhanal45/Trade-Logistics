@@ -65,11 +65,6 @@ const CHECKS: Check[] = [
     test: (v) => email(v.match(/<([^>]+)>\s*$/)?.[1] ?? v) && 'use "Name <name@your-domain>"',
   },
   { key: "OWNER_EMAIL", need: "launch", test: email },
-  {
-    key: "NEXT_PUBLIC_WHATSAPP_NUMBER",
-    need: "launch",
-    test: (v) => (/^\d{8,15}$/.test(v) ? null : "digits only, with country code (e.g. 977…)"),
-  },
   { key: "NEXT_PUBLIC_CONTACT_EMAIL", need: "optional", test: email },
   { key: "CLOUDINARY_CLOUD_NAME", need: "launch" },
   { key: "CLOUDINARY_API_KEY", need: "launch" },

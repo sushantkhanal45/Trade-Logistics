@@ -69,7 +69,6 @@ The live site gets its **own database and its own database user**. Developers ke
    |---|---|
    | `MONGODB_URI` | from step 2 |
    | `NEXT_PUBLIC_SITE_URL` | `https://your-domain` (no trailing slash or path) |
-   | `NEXT_PUBLIC_WHATSAPP_NUMBER` | digits only with country code, e.g. `9779800000000` |
    | `NEXT_PUBLIC_CONTACT_EMAIL` | business email, or leave out to hide it |
    | `CLOUDINARY_*` (3) | from step 3 |
    | `GOOGLE_SCRIPT_URL`, `GOOGLE_SCRIPT_SECRET` | from step 3 |
@@ -104,7 +103,8 @@ The schedule in `vercel.json` calls `/api/cron/outbox` every 15 minutes, which r
 ## 6. Test on the live site
 
 - [ ] `/en` and `/ne` load. `/robots.txt` and `/sitemap.xml` use the real domain.
-- [ ] Admin login works. Upload a product photo, and upload the payment QR in Settings.
+- [ ] Admin login works. Upload a product photo; in Settings, add the phone and WhatsApp numbers (mark the main one) and upload the payment QR.
+- [ ] The floating WhatsApp button opens a chat with the main number; the contact page lists every number.
 - [ ] Place a Nepal order with an email address: the owner email and buyer confirmation arrive, the order shows in the admin, and a row appears in this month's sheet tab.
 - [ ] Place an international order, and check that the delivery total is marked "to be confirmed".
 - [ ] Send a payment ID from the order page. It shows as waiting in the admin, and the owner gets an email.

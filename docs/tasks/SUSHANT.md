@@ -17,7 +17,7 @@ Your part is everything behind the screens, and getting the site live. Sujal ref
 
 ## Business details (when the client sends them)
 
-- [ ] **Contact details:** phone and WhatsApp number, email, office hours, map location (`config/site.ts` and the dictionaries).
+- [ ] **Contact details:** phone and WhatsApp numbers (the owner adds them in Admin > Settings), email, office hours, map location (`config/site.ts` and the dictionaries).
 - [ ] **Terms:** delivery areas, charges and pickup address; sale, cancellation and refund terms.
 - [ ] **PAN:** whether it may be shown on the About page and footer.
 - [ ] **Payment:** QR image and bank details (uploaded in Admin > Settings).

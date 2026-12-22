@@ -6,6 +6,15 @@ Work performed each day. Newest day first.
 
 ## 2026-12-22 (Tue)
 
+### Code: Phone and WhatsApp numbers in the admin
+- The business numbers are now entered in **Admin → Settings → Phone and WhatsApp numbers** instead of a server variable, so a new number needs no redeploy. Saving updates every page at once.
+- Up to 5 numbers, each with an optional label in English and Nepali (e.g. "India orders"), and ticks for WhatsApp and calls.
+- One number is the **main** one and must have WhatsApp: the floating button and the product, quote and order messages all open a chat with it, so orders and payment messages arrive in one place.
+- The contact page lists every number with its label; with several numbers each WhatsApp number gets its own chat link. Call buttons and the invoice use the first number that takes calls.
+- Numbers are accepted as people write them (`+977 981-2345678`, `00977…`) but must include the country code: a 10-digit 98… number could be Nepali or Indian, so it isn't guessed. The same number twice is refused.
+- Every save is recorded in the audit log. `NEXT_PUBLIC_WHATSAPP_NUMBER` is removed from `.env.example` and the environment check.
+- Tests: 14 new unit tests (number formats, main-number rules, duplicates, the 5-number limit, malformed stored data). Checked in a browser on the local test database: error and focus for a number without a country code, a main number without WhatsApp refused, the main number moved to the top after saving, the floating button, contact page (English and Nepali labels), product and quote links.
+
 ### Code: Search engine basics
 - `robots.txt`: admin, API, cart, checkout and buyers' private order links are kept out of search engines.
 - `sitemap.xml`: every public page, category and published product in English and Nepali, each listing its other-language version. It refreshes when the catalog changes.
@@ -86,7 +95,7 @@ Work performed each day. Newest day first.
 - Team decision: both developers and the live site use the same Atlas database `pitl`. Test records are marked "TEST" and removed after each test, and the database gets one clean-up pass before the client goes live.
 
 ### Still open
-- WhatsApp number (Vercel variable, then redeploy); payment QR and bank details (Admin → Settings).
+- Phone and WhatsApp numbers, payment QR and bank details (Admin → Settings).
 - Real product list (import, then remove the demo products), business details, terms, PAN and the invoice format.
 - Google Sheet: service account and spreadsheet, then the three `GOOGLE_*` variables.
 - Domain, then Resend email and the final site address.

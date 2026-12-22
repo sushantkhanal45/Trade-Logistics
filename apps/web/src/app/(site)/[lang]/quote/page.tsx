@@ -4,6 +4,8 @@ import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
 import { getQuoteProductOptions } from "@/lib/quote";
 import { whatsappLink } from "@/lib/whatsapp";
+import { getContactNumbers } from "@/lib/contact";
+import { mainWhatsApp } from "@/lib/contact-numbers";
 import { QuoteForm } from "@/components/quote/QuoteForm";
 import { Steps } from "@/components/content/PageIntro";
 import { pageMetadata } from "@/lib/seo";
@@ -17,7 +19,8 @@ export default async function QuotePage({ searchParams }: PageProps<"/[lang]/quo
   const locale = await getLocale();
   const dict = await getDictionary();
   const t = dict.quote;
-  const whatsapp = whatsappLink(dict.whatsapp.greeting);
+  const whatsappNumber = mainWhatsApp(await getContactNumbers());
+  const whatsapp = whatsappLink(whatsappNumber, dict.whatsapp.greeting);
 
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16">
@@ -26,7 +29,7 @@ export default async function QuotePage({ searchParams }: PageProps<"/[lang]/quo
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_340px]">
         <Suspense fallback={<FormSkeleton />}>
-          <QuoteFormWithParams searchParams={searchParams} locale={locale} labels={t} />
+          <QuoteFormWithParams searchParams={searchParams} locale={locale} labels={t} whatsappNumber={whatsappNumber} />
         </Suspense>
 
         <aside className="h-fit rounded-lg border border-border bg-card p-6 lg:sticky lg:top-24">
@@ -55,10 +58,12 @@ async function QuoteFormWithParams({
   searchParams,
   locale,
   labels,
+  whatsappNumber,
 }: {
   searchParams: PageProps<"/[lang]/quote">["searchParams"];
   locale: Locale;
   labels: Dictionary["quote"];
+  whatsappNumber: string | null;
 }) {
   const [params, options] = await Promise.all([searchParams, getQuoteProductOptions(locale)]);
   const product = typeof params.product === "string" ? params.product : undefined;
@@ -69,6 +74,7 @@ async function QuoteFormWithParams({
       preselectedSlug={product}
       fromCart={params.from === "cart"}
       labels={labels}
+      whatsappNumber={whatsappNumber}
     />
   );
 }
