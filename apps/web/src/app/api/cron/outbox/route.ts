@@ -2,8 +2,8 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { deliverOutbox } from "@/lib/outbox";
 
 /**
- * Retries outbox jobs (Google Sheet rows and emails) that failed earlier. Scheduled every
- * 15 minutes in apps/web/vercel.json; Vercel Cron sends `Authorization: Bearer <CRON_SECRET>`
+ * Retries outbox jobs (Google Sheet rows and emails) that failed earlier. Scheduled once a
+ * day in apps/web/vercel.json (the Vercel Hobby limit); Vercel Cron sends `Authorization: Bearer <CRON_SECRET>`
  * by itself when CRON_SECRET is set. New jobs don't wait for it: each request that adds
  * one also starts a delivery.
  */

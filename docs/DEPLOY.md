@@ -17,31 +17,14 @@ Create the accounts on the client's email where possible, so the business owns t
 
 ## 2. Database (MongoDB Atlas)
 
-The live site gets its **own database and its own database user**. Developers keep using `pitl` (shared, with demo data and test orders); the live site uses `pitl_live`. That way test orders never use up real order and invoice numbers, test data never mixes with real orders, and the password in the developers' `.env` files can't reach real orders.
+The developers and the live site use **one database, `pitl`**, on the same cluster and with the same connection string. Anything a developer changes in the admin or the database shows on the live site straight away.
 
-| | Development | Live site |
-|---|---|---|
-| Database | `pitl` | `pitl_live` |
-| Database user | the developers' user | a separate user, e.g. `pitl-live` |
-| Used by | `apps/web/.env` on each developer's computer | Vercel's environment variables only |
-| Data | demo catalogue, test orders | real categories and products only |
-
-1. The cluster is in **Mumbai (AWS ap-south-1)**, the closest region to Nepal; the site runs there too (`bom1` in `apps/web/vercel.json`). Use the same cluster for both databases.
-2. Database Access > Add New Database User:
-   - Name: `pitl-live`, with a long generated password.
-   - Built-in role: none. Specific privileges: **readWrite** on database **`pitl_live`** only.
-   - Don't give it access to `pitl`.
-   - Check the developers' user too: it should have readWrite on `pitl` only, not "Read and write to any database" or Atlas admin, so it can't reach `pitl_live`.
-3. Network Access: Vercel has no fixed IP addresses, so allow `0.0.0.0/0`. The long passwords are what protect the databases.
-4. Connect > Drivers: copy the connection string, put in the `pitl-live` user and its password, and put `pitl_live` before the `?`. This is the live `MONGODB_URI`. It goes into Vercel; apart from step 5 below, briefly on your own computer, it never goes into a `.env` file or a chat.
-5. Load the categories and create the owner account on `pitl_live` from your own computer:
-   1. Temporarily set `MONGODB_URI` in `apps/web/.env` to the live string.
-   2. Run `npm run db:seed -w @pitl/web -- --categories-only`. Leaving out `--categories-only` would add the demo products.
-   3. Run `npm run admin:create -w @pitl/web`.
-   4. Put your development string back straight away, so local testing never writes to the live database.
-
-   Add the real products in the admin, or with bulk import. Every order, quote and enquiry uses up a number, so the only test orders on the live site are the ones in section 6, cleared afterwards.
-6. If the developers' password has been shared widely, change it in Database Access after launch. It only affects the development database.
+1. The cluster is in **Mumbai (AWS ap-south-1)**, the closest region to Nepal; the site runs there too (`bom1` in `apps/web/vercel.json`).
+2. Network Access: Vercel has no fixed IP addresses, so allow `0.0.0.0/0`. The long database password is what protects the data.
+3. `MONGODB_URI` goes into Vercel (from `apps/web/.env.vercel`) and into each developer's `apps/web/.env`. It never goes into a chat or a commit.
+4. The categories were loaded with `npm run db:seed -w @pitl/web -- --categories-only`, and the owner account with `npm run admin:create -w @pitl/web`. Running `db:seed` without `--categories-only` adds demo products.
+5. Every order, quote and enquiry uses up a number, so test records are deleted after each test, and once more before launch (section 6).
+6. If the database password has been shared widely, change it in Database Access after launch, then update Vercel and every `.env`.
 
 ## 3. Other services
 
@@ -89,7 +72,7 @@ The live site gets its **own database and its own database user**. Developers ke
 
 6. Deploy.
 
-The schedule in `vercel.json` calls `/api/cron/outbox` every 15 minutes, which retries emails and sheet rows that failed. New ones don't wait for it; each request sends its own straight away. Vercel signs the call with `CRON_SECRET` by itself.
+The schedule in `vercel.json` calls `/api/cron/outbox` once a day (03:00 UTC; the Hobby plan allows no more often), which retries emails and sheet rows that failed. To retry sooner, press **Try again** on the admin dashboard. New ones don't wait for it; each request sends its own straight away. Vercel signs the call with `CRON_SECRET` by itself.
 
 > To try a deployment on Hobby first, change the schedule to `"0 3 * * *"` (once a day). Hobby rejects anything more often. Set it back before launch.
 
@@ -112,14 +95,14 @@ The schedule in `vercel.json` calls `/api/cron/outbox` every 15 minutes, which r
 - [ ] Mark the payment as verified in the admin and open the invoice.
 - [ ] The admin dashboard shows no warning about the sheet or email.
 - [ ] Share a product link on WhatsApp: the preview shows the title and photo.
-- [ ] Vercel > Cron Jobs shows `/api/cron/outbox` running every 15 minutes.
-- [ ] Clear the test records before the site is announced, so real numbering starts at 00001. In Atlas > Browse Collections > `pitl_live`, delete every document in:
+- [ ] Vercel > Cron Jobs shows `/api/cron/outbox` running once a day (the Hobby plan's limit; every 15 minutes needs Pro).
+- [ ] Clear the test records before the site is announced, so real numbering starts at 00001. In Atlas > Browse Collections > `pitl`, delete every document in:
   - `orders`, `invoices`, `quoterequests`, `inquiries`
   - `outboxjobs`
   - `counters`: this resets the order, invoice, quote and enquiry numbers
   - and delete the test rows from the Google Sheet.
 
-  Leave `categories`, `products`, `settings`, `adminusers` and `auditlogs` alone.
+  Delete the demo products once the real ones are in. Leave `categories`, the real `products`, `settings`, `adminusers` and `auditlogs` alone.
 
 ## If something goes wrong
 
