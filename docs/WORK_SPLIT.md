@@ -1,75 +1,49 @@
 # Work split
 
-Two people work on this repo at the same time. Each part owns a set of folders, so the two parts can be built side by side without merge conflicts. If you need to change a file outside your part, tell the other person first, keep the change small, and push it the same day.
+Two people work on this repo at the same time. The split is by layer: Sujal owns how the screens look, and Sushant owns the data, integrations and launch. Each person owns a set of files, so both can work at once without merge conflicts.
 
-## Part A: Admin and data
+- Sujal's tasks: [tasks/SUJAL.md](tasks/SUJAL.md)
+- Sushant's tasks: [tasks/SUSHANT.md](tasks/SUSHANT.md)
 
-What's left:
-- Finish bulk product import and export (CSV), which is in progress.
-- Connect MongoDB Atlas. Seed categories and products, then re-test the admin on the real cluster.
-- Cloudinary product photos, once the account keys are ready.
-- Google Sheets set up on the client's Google account.
-- Payment screenshots and invoices saved to a private Google Drive folder and linked from the sheet row.
-- Enter the client's real data: product list, prices, photos, logo.
-- The admin dashboard, products, categories, quotes, enquiries, sign-in and admin accounts.
+## Who owns which files
 
-Owns:
-- `apps/web/src/app/(admin)/**`, except the `orders/` and `settings/` folders under `(panel)/`
-- `apps/web/src/components/admin/**`
-- `apps/web/src/actions/admin/**`, except `orders.ts` and `settings.ts`
-- `apps/web/src/lib/admin/**`, except `orders.ts`
-- `apps/web/src/lib/auth/**`, `apps/web/src/lib/google/**`, `apps/web/src/lib/sheets/**`
-- `apps/web/src/lib/catalog.ts`, `apps/web/src/lib/csv.ts`
-- `apps/web/src/models/catalog.ts`, `apps/web/src/models/leads.ts`, `apps/web/src/models/admin.ts`
-- `apps/web/scripts/**`, except `scripts/og/`
-- `apps/web/next.config.ts`, `README.md`
+All paths are under `apps/web/` unless shown otherwise.
 
-## Part B: Store, orders and launch
-
-What's left:
-- Fill in the public pages once the client sends the details: phone and WhatsApp, email, office hours, map, delivery areas and charges, sale, cancellation and refund terms, and whether to show the PAN.
-- Payment QR and bank details. Tax-invoice format, after the accountant confirms the PAN and VAT lines.
-- Export details at checkout: EXIM code, VAT on exports, the INR rate, and which products can be exported.
-- The admin Orders and Settings pages.
-- Launch:
-  - Vercel hosting, the domain, and `NEXT_PUBLIC_SITE_URL`.
-  - The Resend sending domain and the owner's email.
-  - A scheduler for `/api/cron/outbox`.
-  - Environment variables on the host.
-- A final pass on mobile layout, accessibility and page speed.
-
-Owns:
-- `apps/web/src/app/(site)/**`
-- `apps/web/src/app/(admin)/admin/(panel)/orders/**` and `.../(panel)/settings/**`
-- `apps/web/src/app/robots.ts`, `apps/web/src/app/sitemap.ts`, `apps/web/src/app/api/cron/**`
-- `apps/web/src/components/`: `cart`, `checkout`, `contact`, `content`, `forms`, `invoice`, `layout`, `order`, `product`, `quote`, `trade`
-- `apps/web/src/actions/`: `cart.ts`, `checkout.ts`, `order.ts`, `quote.ts`, `inquiry.ts`, `admin/orders.ts`, `admin/settings.ts`
-- `apps/web/src/lib/`: `order.ts`, `format.ts`, `seo.ts`, `site-url.ts`, `secret-box.ts`, `email/**`, `admin/orders.ts`, `validation/**`
-- `apps/web/src/models/orders.ts`, `apps/web/src/config/site.ts`, `apps/web/src/store/**`
-- `apps/web/public/**`, `apps/web/scripts/og/**`
+| Sujal (UI) | Sushant (data and launch) |
+|---|---|
+| `src/components/**` | `src/actions/**` |
+| `src/app/globals.css`, `src/app/fonts.ts` | `src/lib/**` |
+| New `loading.tsx`, `not-found.tsx`, `error.tsx` files | `src/models/**` |
+| The JSX in `src/app/**/page.tsx` and `layout.tsx` | `generateMetadata` and data loading in those files |
+| `public/**`, `scripts/og/**` | `src/app/api/**`, `src/app/robots.ts`, `src/app/sitemap.ts` |
+| `docs/design-system/**` | `src/proxy.ts`, `src/config/site.ts`, `src/store/**`, `src/i18n/dictionaries.ts` |
+| | `scripts/**` (except `og/`), `next.config.ts`, `.env.example`, `README.md` |
 
 ## Shared files
 
-Both parts touch these files. Pull before you edit them, keep the change small, and push soon after.
+Pull before you edit these, keep the change small, and push soon after.
 
 | File | Rule |
 |---|---|
-| `apps/web/src/i18n/dictionaries/en.json` and `ne.json` | Change only your own blocks. Put a new block next to a related block of yours, never at the end of the file. Don't reformat the file. |
-| `apps/web/src/models/index.ts`, `models/enums.ts` | Add lines only; don't reorder. |
-| `apps/web/src/lib/outbox.ts`, `models/outbox.ts` | A adds Sheets and Drive jobs; B adds email jobs. Tell the other person before changing the shared parts (`enqueue`, `deliverOutbox`, retries). |
-| `apps/web/src/lib/db.ts`, `apps/web/src/proxy.ts`, `apps/web/src/app/globals.css` | Ask first. |
-| `package.json`, `package-lock.json` | Only one person installs packages at a time. Commit the lockfile together with `package.json`. |
-| `apps/web/.env.example` | Append to your own section. |
+| `src/app/**/page.tsx`, `layout.tsx` | Sujal changes the JSX; Sushant changes metadata and data loading. If you need to change the other person's part, tell them first. |
+| `src/i18n/dictionaries/en.json`, `ne.json` | Change only the blocks for the screen you're working on. Put a new block next to a related one, never at the end of the file. Don't reformat. Keep en and ne in step. |
+| `package.json`, `package-lock.json` | Ask before adding a package. Only one person installs at a time, and the lockfile is committed together with `package.json`. |
 | `docs/DAILY_PROGRESS.md` | Pull first. Add your entries under the day's date heading, then commit and push right away. |
+
+## Handing work over
+
+- **Sujal needs data a screen doesn't have:** Sujal tells Sushant. Sushant adds it in `lib/` or `actions/` and passes it in.
+- **Sushant adds a new field or feature:** Sushant adds plain, working markup, then Sujal styles it.
 
 ## Git
 
-- Each person works on their own branch from `main`: `sushant` for one, and a new branch for the other. Don't both push to the same branch.
-- Start each day with `git pull origin main` (or `git rebase origin/main`) on your branch.
-- Make small commits. Add files by path, not with `git add -A`, so the other part's files never slip into your commit.
-- Open a pull request into `main` when a piece of work is finished, and merge often (daily if you can). Long-lived branches are where conflicts come from.
+- Each person has their own branch from `main`: `sushant` and `sujal`. Never push to the other person's branch.
+- Start each day with `git pull origin main` on your branch.
+- Make small commits. Add files by path, not with `git add -A`.
+- Open a pull request into `main` when a piece of work is finished, and merge often. Long-lived branches are where conflicts come from.
 - Never commit `apps/web/.env`, `darta.jpg` or `pan.jpg`.
 
-## Running the app at the same time
+## Running the app
 
-Two dev servers in the same folder share `apps/web/.next`, so on one computer use different ports (e.g. A on 3000, B on 3001), and don't run `npm run build` while the other person's dev server is running. Each person should use their own local or Atlas database name, so test data doesn't mix.
+- Each person uses their own database name, so test data doesn't mix.
+- On the same computer, use different ports (e.g. 3000 and 3001), and don't run `npm run build` while the other dev server is running, because they share `apps/web/.next`.
