@@ -42,7 +42,7 @@ async function EnquiryDetailView({ params }: Pick<PageProps<"/admin/enquiries/[i
         <span className="font-mono text-sm">{inquiry.refNo}</span> · received {formatDateTime(inquiry.createdAt)}
       </p>
 
-      <div className="mt-8 grid gap-8 xl:grid-cols-[1fr_340px] xl:items-start">
+      <div className="mt-8 grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
         <div className="flex flex-col gap-6">
           <Section title="From">
             <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">

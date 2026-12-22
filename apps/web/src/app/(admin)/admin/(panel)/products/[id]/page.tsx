@@ -49,7 +49,7 @@ async function EditProduct({ params, searchParams }: Pick<PageProps<"/admin/prod
         </p>
       )}
 
-      <div className="mt-8 grid gap-8 xl:grid-cols-[1fr_300px] xl:items-start">
+      <div className="mt-8 grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start">
         <ProductForm
           action={saveProduct.bind(null, product.id)}
           categories={categories}
