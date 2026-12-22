@@ -65,7 +65,7 @@ export default async function ImportExportPage() {
 
       <section id="inquiry" aria-labelledby="ie-form" className="mt-14 scroll-mt-24">
         <div className="mb-6 border-t border-border pt-10">
-          <span aria-hidden className="block h-px w-10 bg-olive" />
+          <span aria-hidden className="block h-px w-10 bg-brass" />
           <h2 id="ie-form" className="mt-4 text-2xl md:text-3xl">
             {t.formTitle}
           </h2>

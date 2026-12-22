@@ -19,11 +19,15 @@ Based on the UI/UX Pro Max recommendation ("Minimalism & Swiss Style" for a whol
 | `--color-primary-hover` | `#0C2D17` | Hover/pressed primary, dark bands |
 | `--color-on-primary` | `#FFFFFF` | Text on primary |
 | `--color-olive` | `#6B8E4E` | Olive highlights: icons, rules, step numbers, large type only (3.8:1 on white) |
-| `--color-olive-light` | `#B9CF9F` | Olive on dark backgrounds (hero eyebrow, icons) |
+| `--color-olive-light` | `#B9CF9F` | Small success touches on dark (hero ticks) |
+| `--color-brass` | `#B08A3E` | Warm metallic accent: thin rules, step numbers, timeline dots, icons (3.5:1, decoration and large type only) |
+| `--color-brass-deep` | `#8A6420` | Brass text on light backgrounds, e.g. small labels above headings (5.4:1 on white) |
+| `--color-brass-light` | `#D9BE7C` | Brass on evergreen/dark sections and the hero (5.7:1 on evergreen) |
 | `--color-accent` | `#B45309` | **Only** "Add to Cart" and "Place Order" (burnt amber, 5:1 with white) |
 | `--color-accent-hover` | `#92400E` | Hover/pressed accent |
 | `--color-on-accent` | `#FFFFFF` | Text on accent |
 | `--color-background` | `#F8F6F1` | Page (alabaster) |
+| `--color-sand` | `#EFE7D6` | Background for alternate sections (e.g. the trade process) |
 | `--color-card` | `#FFFFFF` | Cards, forms, header |
 | `--color-foreground` | `#121C16` | Body text, dark photo overlays |
 | `--color-muted` | `#F0EDE5` | Subtle panels, input backgrounds |
@@ -33,7 +37,7 @@ Based on the UI/UX Pro Max recommendation ("Minimalism & Swiss Style" for a whol
 | `--color-destructive` | `#DC2626` | Errors |
 | `--color-whatsapp` | `#25D366` | Floating WhatsApp button only |
 
-Brand brief (Dec 2026): editorial industrial look, evergreen `#144224` with olive `#6B8E4E` on alabaster, hairline dividers, serif headings. It replaced the earlier emerald `#047857` / orange `#EA580C` palette.
+Brand brief (Dec 2026): editorial industrial look, evergreen `#144224` with olive `#6B8E4E` on alabaster, hairline dividers, serif headings. It replaced the earlier emerald `#047857` / orange `#EA580C` palette. Brass and sand were added after it as the warm partner to evergreen; olive stays for small success touches.
 
 Rejected from the tool output: mint background `#ECFDF5` (not minimal) and primary `#059669` (white text fails contrast).
 
