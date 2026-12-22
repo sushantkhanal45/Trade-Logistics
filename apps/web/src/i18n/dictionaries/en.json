@@ -18,24 +18,27 @@
   },
   "home": {
     "eyebrow": "Kapilvastu, Nepal",
-    "heroTitle": "Wholesale and retail supply, with import and export",
-    "heroText": "Groceries, construction materials, electrical goods, textiles and more. Order online without an account, or send us your list for a bulk quote.",
+    "heroTitle": "Wholesale supply and cross-border trade from Kapilvastu",
+    "heroText": "Groceries, building materials, electrical goods, textiles and more for homes, shops and businesses. Order online without an account, or send us your list for a bulk quote.",
     "browse": "Browse products",
     "requestQuote": "Request a quote",
     "whatsapp": "Chat on WhatsApp",
-    "waysTitle": "Ways to order",
+    "waysTitle": "Three ways to buy",
     "ways": [
       {
         "title": "Order online",
-        "text": "Add to cart, pay by QR and confirm on WhatsApp."
+        "text": "For priced goods in stock.",
+        "cta": "Browse products"
       },
       {
         "title": "Bulk quote",
-        "text": "Send your list of goods and quantities."
+        "text": "For large orders and lists of goods.",
+        "cta": "Request a quote"
       },
       {
         "title": "Import & export",
-        "text": "Trade inquiries from India and overseas."
+        "text": "For suppliers, buyers and trading partners.",
+        "cta": "Send a trade inquiry"
       }
     ],
     "credentials": [
@@ -83,7 +86,6 @@
         "text": "Based in Kapilvastu, beside the Nepal–India border, for cross-border trade."
       }
     ],
-    "howTitle": "How ordering works",
     "steps": [
       {
         "title": "Add to cart",
@@ -101,7 +103,30 @@
     "quoteTitle": "Buying in bulk?",
     "quoteText": "Tell us what you need and where to deliver. We will reply with a quote.",
     "contactTitle": "Talk to us",
-    "contactText": "Questions about a product, an order or a trade inquiry? Get in touch."
+    "contactText": "Questions about a product, an order or a trade inquiry? Get in touch.",
+    "heroPoints": [
+      "No account needed to order",
+      "Pay by QR straight to the firm",
+      "Bulk quotes for shops and contractors"
+    ],
+    "photosLabel": "Some of the goods we supply",
+    "featuredTitle": "Ready to order",
+    "featuredText": "Priced products you can add to your cart today.",
+    "tradeEyebrow": "Import & Export",
+    "tradeTitle": "Trade across the Nepal–India border and beyond",
+    "tradeText": "We are registered to import from India and overseas and to export goods from Nepal. Suppliers, buyers and trading partners can send us an inquiry.",
+    "tradeCta": "Send a trade inquiry",
+    "waysText": "Order online, ask for a bulk price, or talk to us about a trade.",
+    "quotePoints": [
+      "Send your list of goods and quantities",
+      "We reply with availability and price",
+      "Order once the price suits you"
+    ],
+    "tradePoints": [
+      "Import from India and overseas",
+      "Export from Nepal",
+      "Inquiries from suppliers and buyers"
+    ]
   },
   "footer": {
     "address": "Yasodhara Rural Municipality-5, Kapilvastu, Nepal",
