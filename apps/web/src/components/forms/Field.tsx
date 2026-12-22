@@ -9,6 +9,7 @@ export type FieldControlProps = {
   className: string;
   "aria-invalid": boolean;
   "aria-describedby"?: string;
+  "aria-required"?: boolean;
 };
 
 /** Label, control, hint and error wired together for screen readers. */
@@ -36,13 +37,21 @@ export function Field({
     <div className={cn("flex flex-col gap-1.5", className)}>
       <label htmlFor={id} className="text-sm font-medium">
         {label}
-        {optional && <span className="ml-1 font-normal text-muted-foreground">({optional})</span>}
+        {optional ? (
+          <span className="ml-1 font-normal text-muted-foreground">({optional})</span>
+        ) : (
+          // Required: the asterisk is visual; screen readers get aria-required on the control.
+          <span aria-hidden className="ml-0.5 text-destructive">
+            *
+          </span>
+        )}
       </label>
       {children({
         id,
         name,
         "aria-invalid": Boolean(error),
         "aria-describedby": describedBy,
+        "aria-required": optional ? undefined : true,
         className: cn(
           "h-12 w-full rounded-md border bg-card px-3.5 text-base outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground/80 focus:border-primary focus:ring-3 focus:ring-primary/15",
           error ? "border-destructive focus:border-destructive focus:ring-destructive/15" : "border-border hover:border-foreground/25",
@@ -87,7 +96,7 @@ export function FormAlert({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** `accent` (orange) is only for Place Order, per the design system; every other form is `primary`. */
+/** `accent` (amber) is only for Place Order, per the design system; every other form is `primary`. */
 export function SubmitButton({
   pending,
   label,

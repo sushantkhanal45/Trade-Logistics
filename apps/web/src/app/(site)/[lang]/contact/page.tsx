@@ -4,6 +4,7 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { site } from "@/config/site";
 import { whatsappLink } from "@/lib/whatsapp";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { PageIntro } from "@/components/content/PageIntro";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
@@ -24,20 +25,19 @@ export default async function ContactPage() {
 
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16">
-      <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{t.title}</h1>
-      <p className="mt-3 max-w-2xl text-muted-foreground">{t.intro}</p>
+      <PageIntro title={t.title} intro={t.intro} />
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px] lg:gap-12">
-        <section aria-labelledby="contact-form-title" className="rounded-lg border border-border bg-card p-6 md:p-8">
-          <h2 id="contact-form-title" className="mb-6 text-xl font-semibold">
+        <section aria-labelledby="contact-form-title" className="rounded-xl border border-border bg-card p-6 md:p-8">
+          <h2 id="contact-form-title" className="mb-2 text-2xl">
             {t.formTitle}
           </h2>
           <ContactForm labels={t} />
         </section>
 
         <div className="space-y-6">
-          <section aria-labelledby="contact-details-title" className="rounded-lg border border-border bg-card p-6">
-            <h2 id="contact-details-title" className="font-semibold">
+          <section aria-labelledby="contact-details-title" className="rounded-xl border border-border bg-card p-6">
+            <h2 id="contact-details-title" className="text-xl">
               {t.detailsTitle}
             </h2>
             <dl className="mt-5 space-y-5">
@@ -84,12 +84,15 @@ export default async function ContactPage() {
             )}
           </section>
 
-          <section aria-labelledby="contact-quote-title" className="rounded-lg bg-muted p-6">
-            <h2 id="contact-quote-title" className="font-semibold">
+          <section aria-labelledby="contact-quote-title" className="rounded-xl bg-primary-hover p-6 text-on-primary">
+            <h2 id="contact-quote-title" className="text-xl">
               {t.quoteTitle}
             </h2>
-            <p className="mt-2 text-sm text-muted-foreground">{t.quoteText}</p>
-            <Link href={`/${locale}/quote`} className="mt-1 inline-block py-3 font-semibold text-primary hover:underline">
+            <p className="mt-2 text-sm text-white/80">{t.quoteText}</p>
+            <Link
+              href={`/${locale}/quote`}
+              className="mt-5 inline-flex h-11 items-center rounded-md bg-card px-5 font-semibold text-primary transition-colors duration-200 hover:bg-muted"
+            >
               {t.quoteCta}
             </Link>
           </section>
@@ -97,7 +100,7 @@ export default async function ContactPage() {
       </div>
 
       <section className="mt-12">
-        <div className="overflow-hidden rounded-lg border border-border bg-muted">
+        <div className="overflow-hidden rounded-xl border border-border bg-muted">
           <iframe
             title={t.mapTitle}
             src={`https://www.google.com/maps?q=${mapQuery}&z=13&output=embed`}
@@ -122,7 +125,7 @@ export default async function ContactPage() {
 function DetailRow({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
   return (
     <div className="flex gap-3">
-      <span className="mt-0.5 text-primary">{icon}</span>
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">{icon}</span>
       <div>
         <dt className="text-sm text-muted-foreground">{label}</dt>
         <dd className="mt-0.5">{children}</dd>

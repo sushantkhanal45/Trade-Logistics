@@ -7,6 +7,7 @@ import { fieldErrors, type FieldErrors } from "@/lib/validation/common";
 import { contactInquirySchema } from "@/lib/validation/inquiry";
 import { cn } from "@/lib/utils";
 import { Field, FormAlert, Honeypot, SubmitButton } from "@/components/forms/Field";
+import { RequiredNote } from "@/components/forms/FormSection";
 import { FormSuccess, SecondaryButton } from "@/components/forms/FormSuccess";
 
 type Labels = Dictionary["contact"];
@@ -71,6 +72,7 @@ function ContactFormRound({ labels: t, onReset }: { labels: Labels; onReset: () 
         <FormAlert>{state.status === "error" && !clientErrors ? t.errors.server : t.errors.summary}</FormAlert>
       )}
       <Honeypot />
+      <RequiredNote>{t.requiredNote}</RequiredNote>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label={t.name} name="name" error={errorText("name")}>

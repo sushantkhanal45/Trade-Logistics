@@ -11,6 +11,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import type { ProductSummary } from "@/lib/catalog";
 import { HOME_COUNTRY } from "@/lib/countries";
 import { formatInrApprox, formatNpr, formatNumber } from "@/lib/format";
+import { FormSection, RequiredNote } from "@/components/forms/FormSection";
 import { cn } from "@/lib/utils";
 import { fieldErrors, type FieldErrors } from "@/lib/validation/common";
 import { checkoutSchema } from "@/lib/validation/checkout";
@@ -181,9 +182,10 @@ export function CheckoutForm({
         <Honeypot />
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="lines" value={JSON.stringify(payload)} />
+        <RequiredNote>{t.requiredNote}</RequiredNote>
         <input type="hidden" name="seenSubtotalPaisa" value={subtotalPaisa} />
 
-        <Section number={1} title={t.countrySection} className="space-y-4">
+        <FormSection number={1} title={t.countrySection} className="space-y-4">
           <Field label={t.country} name="country" error={errorText("country")}>
             {(props) => (
               <select
@@ -207,9 +209,9 @@ export function CheckoutForm({
               {t.abroadNote}
             </p>
           )}
-        </Section>
+        </FormSection>
 
-        <Section number={2} title={t.contactSection} className="grid gap-5 sm:grid-cols-2">
+        <FormSection number={2} title={t.contactSection} className="grid gap-5 sm:grid-cols-2">
           <Field label={t.name} name="name" error={errorText("name")}>
             {(props) => <input {...props} autoComplete="name" maxLength={80} />}
           </Field>
@@ -232,9 +234,9 @@ export function CheckoutForm({
           >
             {(props) => <input {...props} type="email" autoComplete="email" maxLength={120} />}
           </Field>
-        </Section>
+        </FormSection>
 
-        <Section number={3} title={domestic ? t.fulfilmentSection : t.delivery} className="space-y-5">
+        <FormSection number={3} title={domestic ? t.fulfilmentSection : t.delivery} className="space-y-5">
           {domestic ? (
             <div className="grid gap-3 sm:grid-cols-2">
               {(["DELIVERY", "PICKUP"] as const).map((option) => (
@@ -299,12 +301,12 @@ export function CheckoutForm({
               />
             )}
           </Field>
-        </Section>
+        </FormSection>
 
-        <Section number={4} title={t.confirmSection} className="space-y-4">
+        <FormSection number={4} title={t.confirmSection} className="space-y-4">
           <Consent name="whatsappConsent" label={t.whatsappConsent} error={errorText("whatsappConsent")} />
           <Consent name="estimateAccepted" label={t.estimateAccepted} error={errorText("estimateAccepted")} />
-        </Section>
+        </FormSection>
       </div>
 
       <aside className="rounded-xl border border-border bg-card p-5 md:p-6 lg:sticky lg:top-24">
@@ -385,31 +387,6 @@ export function CheckoutForm({
         </div>
       </aside>
     </form>
-  );
-}
-
-/** A numbered card per step of the form. The legend floats so it sits inside the card, not on its border. */
-function Section({
-  number,
-  title,
-  className,
-  children,
-}: {
-  number: number;
-  title: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <fieldset className="min-w-0 rounded-xl border border-border bg-card p-5 md:p-6">
-      <legend className="float-left mb-5 flex w-full items-center gap-3 text-lg font-semibold">
-        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-          {number}
-        </span>
-        {title}
-      </legend>
-      <div className={cn("clear-both", className)}>{children}</div>
-    </fieldset>
   );
 }
 

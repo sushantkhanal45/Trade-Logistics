@@ -5,7 +5,8 @@ import type { Locale } from "@/i18n/config";
 import { getQuoteProductOptions } from "@/lib/quote";
 import { whatsappLink } from "@/lib/whatsapp";
 import { QuoteForm } from "@/components/quote/QuoteForm";
-import { Steps } from "@/components/content/PageIntro";
+import { PageIntro, Steps } from "@/components/content/PageIntro";
+import { MessageCircle } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
@@ -21,30 +22,38 @@ export default async function QuotePage({ searchParams }: PageProps<"/[lang]/quo
 
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16">
-      <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{t.title}</h1>
-      <p className="mt-3 max-w-2xl text-muted-foreground">{t.intro}</p>
+      <PageIntro title={t.title} intro={t.intro} />
 
-      <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_340px]">
+      <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_360px] lg:gap-10">
         <Suspense fallback={<FormSkeleton />}>
           <QuoteFormWithParams searchParams={searchParams} locale={locale} labels={t} />
         </Suspense>
 
-        <aside className="h-fit rounded-lg border border-border bg-card p-6 lg:sticky lg:top-24">
-          <h2 className="font-semibold">{t.nextTitle}</h2>
-          <div className="mt-5">
-            <Steps steps={t.next} />
+        <aside className="h-fit overflow-hidden rounded-xl bg-primary-hover text-on-primary lg:sticky lg:top-24">
+          <div className="p-6 md:p-7">
+            <h2 className="text-xl">{t.nextTitle}</h2>
+            <div className="mt-6">
+              <Steps steps={t.next} tone="dark" />
+            </div>
           </div>
-          <p className="mt-6 border-t border-border pt-5 text-sm text-muted-foreground">
+          <div className="border-t border-white/15 p-6 md:px-7">
             {whatsapp ? (
-              <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">
+              <a
+                href={whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 font-semibold hover:underline"
+              >
+                <MessageCircle aria-hidden className="size-5" strokeWidth={1.75} />
                 {dict.whatsapp.label}
               </a>
             ) : (
-              <Link href={`/${locale}/contact`} className="font-medium text-primary hover:underline">
+              <Link href={`/${locale}/contact`} className="inline-flex min-h-11 items-center gap-2 font-semibold hover:underline">
+                <MessageCircle aria-hidden className="size-5" strokeWidth={1.75} />
                 {dict.nav.contact}
               </Link>
             )}
-          </p>
+          </div>
         </aside>
       </div>
     </div>
@@ -75,14 +84,17 @@ async function QuoteFormWithParams({
 
 function FormSkeleton() {
   return (
-    <div aria-hidden className="space-y-4">
-      <div className="h-6 w-40 rounded bg-muted" />
-      <div className="h-28 rounded-lg bg-muted" />
-      <div className="h-6 w-32 rounded bg-muted" />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="h-11 rounded-md bg-muted" />
-        <div className="h-11 rounded-md bg-muted" />
-      </div>
+    <div aria-hidden className="animate-pulse space-y-5">
+      <div className="h-4 w-56 rounded bg-muted" />
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="space-y-4 rounded-xl border border-border bg-card p-5 md:p-7">
+          <div className="h-8 w-48 rounded bg-muted" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="h-12 rounded-md bg-muted" />
+            <div className="h-12 rounded-md bg-muted" />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
