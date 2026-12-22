@@ -17,16 +17,31 @@ Create the accounts on the client's email where possible, so the business owns t
 
 ## 2. Database (MongoDB Atlas)
 
-1. Create a cluster in **Mumbai (AWS ap-south-1)**. It's the closest region to Nepal, and the site runs there too (`bom1` in `apps/web/vercel.json`).
-2. Database Access: create a user with **readWrite** on the `pitl` database only. Use a long generated password.
-3. Network Access: Vercel has no fixed IP addresses, so allow `0.0.0.0/0`. The long password is what protects the database.
-4. Connect > Drivers: copy the connection string and put `pitl` before the `?`. This is `MONGODB_URI`.
-5. Create the owner account on the live database from your own computer:
-   1. Temporarily set `MONGODB_URI` in `apps/web/.env` to the live string.
-   2. Run `npm run admin:create -w @pitl/web`.
-   3. Put your local string back.
+The live site gets its **own database and its own database user**. Developers keep using `pitl` (shared, with demo data and test orders); the live site uses `pitl_live`. That way test orders never use up real order and invoice numbers, test data never mixes with real orders, and the password in the developers' `.env` files can't reach real orders.
 
-   Don't load demo data on the live database. Add real products in the admin, or with bulk import.
+| | Development | Live site |
+|---|---|---|
+| Database | `pitl` | `pitl_live` |
+| Database user | the developers' user | a separate user, e.g. `pitl-live` |
+| Used by | `apps/web/.env` on each developer's computer | Vercel's environment variables only |
+| Data | demo catalogue, test orders | real categories and products only |
+
+1. The cluster is in **Mumbai (AWS ap-south-1)**, the closest region to Nepal; the site runs there too (`bom1` in `apps/web/vercel.json`). Use the same cluster for both databases.
+2. Database Access > Add New Database User:
+   - Name: `pitl-live`, with a long generated password.
+   - Built-in role: none. Specific privileges: **readWrite** on database **`pitl_live`** only.
+   - Don't give it access to `pitl`.
+   - Check the developers' user too: it should have readWrite on `pitl` only, not "Read and write to any database" or Atlas admin, so it can't reach `pitl_live`.
+3. Network Access: Vercel has no fixed IP addresses, so allow `0.0.0.0/0`. The long passwords are what protect the databases.
+4. Connect > Drivers: copy the connection string, put in the `pitl-live` user and its password, and put `pitl_live` before the `?`. This is the live `MONGODB_URI`. It goes into Vercel; apart from step 5 below, briefly on your own computer, it never goes into a `.env` file or a chat.
+5. Load the categories and create the owner account on `pitl_live` from your own computer:
+   1. Temporarily set `MONGODB_URI` in `apps/web/.env` to the live string.
+   2. Run `npm run db:seed -w @pitl/web -- --categories-only`. Leaving out `--categories-only` would add the demo products.
+   3. Run `npm run admin:create -w @pitl/web`.
+   4. Put your development string back straight away, so local testing never writes to the live database.
+
+   Add the real products in the admin, or with bulk import. Every order, quote and enquiry uses up a number, so the only test orders on the live site are the ones in section 6, cleared afterwards.
+6. If the developers' password has been shared widely, change it in Database Access after launch. It only affects the development database.
 
 ## 3. Other services
 
@@ -98,7 +113,13 @@ The schedule in `vercel.json` calls `/api/cron/outbox` every 15 minutes, which r
 - [ ] The admin dashboard shows no warning about the sheet or email.
 - [ ] Share a product link on WhatsApp: the preview shows the title and photo.
 - [ ] Vercel > Cron Jobs shows `/api/cron/outbox` running every 15 minutes.
-- [ ] Delete the test orders, or mark them cancelled.
+- [ ] Clear the test records before the site is announced, so real numbering starts at 00001. In Atlas > Browse Collections > `pitl_live`, delete every document in:
+  - `orders`, `invoices`, `quoterequests`, `inquiries`
+  - `outboxjobs`
+  - `counters`: this resets the order, invoice, quote and enquiry numbers
+  - and delete the test rows from the Google Sheet.
+
+  Leave `categories`, `products`, `settings`, `adminusers` and `auditlogs` alone.
 
 ## If something goes wrong
 
