@@ -34,9 +34,8 @@ NEXT_PUBLIC_WHATSAPP_NUMBER="9779800000000"
 CLOUDINARY_CLOUD_NAME="demo"
 CLOUDINARY_API_KEY="123"
 CLOUDINARY_API_SECRET="abc"
-GOOGLE_SERVICE_ACCOUNT_EMAIL="sheets@project.iam.gserviceaccount.com"
-GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\\nabc\\n-----END PRIVATE KEY-----\\n"
-GOOGLE_SHEET_ID="sheet-id"
+GOOGLE_SCRIPT_URL="https://script.google.com/macros/s/AKfy-test_123/exec"
+GOOGLE_SCRIPT_SECRET="${SECRET}z"
 `;
 
 describe("env:check", () => {

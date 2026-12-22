@@ -47,6 +47,51 @@ Work performed each day. Newest day first.
 ### Code: Admin scrollbar
 - The window scrollbar is hidden in the admin panel (pages still scroll by wheel, touchpad and keyboard); the public site keeps it.
 
+### Code: Category management
+- Admin "Categories" screen: add, edit and delete categories with English and Nepali names, URL name (suggested from the English name), icon, display order, "quote only" (no cart) and visible/hidden.
+- A URL name already in use is refused next to the field. A category that still has products can't be deleted; the page says how many products to move first.
+- Saving refreshes the public site: a hidden category disappears from the menu and home page, and a new icon shows on the home page.
+- List shows as a table on wide screens and as cards below 1024 px, so it never overflows beside the sidebar.
+
+### Code: Bulk product import and export (CSV)
+- Admin → Products → Import / export: download all products (or an empty template) as a CSV that opens in Excel, edit it, upload it back.
+- Columns: URL name, English and Nepali names, category, unit, price, minimum order, descriptions, in stock, quote only, export, status, display order. Rows are matched to products by URL name; a column left out of the file is not touched.
+- Upload shows a check first: how many products are new, changed or unchanged, each change as old → new, and every problem with its row number. Nothing is saved until the file has no problems, then all rows are saved together or none are.
+- New products start as drafts. Price changes are kept in each product's price history, and the import is recorded in the audit log.
+- Excel files saved with commas, semicolons or tabs all work. Cells starting with `=`, `+`, `-` or `@` are written so Excel can't run them as formulas. Up to 2 MB or 3,000 rows per file.
+
+### Code: Delete products and demo products
+- Delete product, from the bottom of the product page, with a second "Yes, delete it" step. Its price history and photos go with it, and the deletion is recorded in the audit log. Past orders and quotes keep the item, without a link to the deleted product.
+- "Remove demo products" on the import page deletes only the 15 demo products, and disappears once they're gone. Kept for now: the demo products stay until the client's real list is imported.
+- Product forms on phones: wider fields, and the URL name field no longer capitalises or autocorrects.
+
+### Setup: Atlas data and admin account
+- `npm run db:seed -- --categories-only` adds only the 8 categories. Seeding never overwrites a category that already exists, and now saves category icons.
+- Minimum admin password lowered to 8 characters (sign-in still locks for 15 minutes after 5 wrong passwords). Admin account created on Atlas.
+
+### Code: Tests for the catalogue admin
+- Unit tests on a throwaway database (9): category rules, product delete with its price history, demo removal leaving other products alone, and import saving all rows or none. Checked that the import test fails when its all-or-nothing rule is removed on purpose.
+- Browser tests at phone size (3): add, rename, duplicate and delete a category; add and delete a product; an import with errors, then a correct one.
+- Totals: 62 unit tests and 6 browser tests pass; typecheck and lint pass.
+
+### Deployment: Vercel
+- Site live at `https://trade-lilac-ten.vercel.app` on the Hobby plan, built from `main`, running in Mumbai (`bom1`).
+- Settings: root directory `apps/web`; production variables for Atlas, Cloudinary, the site address and the two secrets.
+- Hobby only allows a once-a-day schedule, so the retry for failed emails and sheet rows runs daily at 03:00 UTC (new ones still send at once). Set it back to every 15 minutes on the Pro plan.
+- Fixed while deploying:
+  - The first build failed with "output directory not found": the root directory was the repo root instead of `apps/web`.
+  - Robots, sitemap, canonical links and share previews pointed to `localhost:3000`: the site address wasn't in the production build until it was set for Production and redeployed.
+- Checked on the live site: both languages, products, categories, quote, cart, checkout, admin redirect, robots and sitemap with the live address, the scheduled job refusing calls without its secret, and a missing product showing "not found" with `noindex`.
+- Full test at phone size: Nepal order → payment ID → admin sign-in → "Payment received" → invoice issued → buyer sees the invoice link. Emails and sheet rows queued without errors. Test records were deleted and the counters reset; the database is back to 8 categories, 15 demo products and the admin account.
+- Team decision: both developers and the live site use the same Atlas database `pitl`. Test records are marked "TEST" and removed after each test, and the database gets one clean-up pass before the client goes live.
+
+### Still open
+- WhatsApp number (Vercel variable, then redeploy); payment QR and bank details (Admin → Settings).
+- Real product list (import, then remove the demo products), business details, terms, PAN and the invoice format.
+- Google Sheet: service account and spreadsheet, then the three `GOOGLE_*` variables.
+- Domain, then Resend email and the final site address.
+- Vercel Pro before launch, with the retry schedule back to every 15 minutes.
+
 ---
 
 ## 2026-12-21 (Mon)

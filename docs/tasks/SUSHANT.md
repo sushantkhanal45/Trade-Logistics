@@ -12,7 +12,7 @@ Your part is everything behind the screens, and getting the site live. Sujal ref
 
 - [x] **MongoDB Atlas:** connect, seed, and re-test admin, checkout and order on the real cluster.
 - [x] **Cloudinary:** add the account keys and test product photo upload.
-- [ ] **Google Sheets:** set up the service account and the record spreadsheet on the client's Google account.
+- [ ] **Google Sheets:** create the record spreadsheet, add the Apps Script (`apps/web/apps-script/Code.gs`) and deploy it as a web app; set `GOOGLE_SCRIPT_URL` and `GOOGLE_SCRIPT_SECRET`.
 - [ ] **Client data:** enter the product list, prices and photos (through the admin or bulk import), and the logo.
 
 ## Business details (when the client sends them)

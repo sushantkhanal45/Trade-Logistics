@@ -9,7 +9,7 @@ Steps to put the site live on Vercel, in order. Do them once. After that, every 
 | Vercel | Hosting | **Pro.** Hobby is for non-commercial sites only, and it runs scheduled jobs at most once a day. |
 | MongoDB Atlas | Database | A free M0 cluster is enough to start. |
 | Cloudinary | Product photos | Free |
-| Google Cloud | Writing records to the Google Sheet | Free |
+| Google account | The record sheet and its Apps Script | Free |
 | Resend | Email alerts and order confirmations | Free tier |
 | A domain registrar | The site's address, e.g. a `.com.np` domain | — |
 
@@ -46,7 +46,7 @@ The live site gets its **own database and its own database user**. Developers ke
 ## 3. Other services
 
 - **Cloudinary:** Settings > API Keys gives `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`.
-- **Google Sheet:** follow the steps in `apps/web/.env.example` (service account, Sheets API, JSON key). Then share the spreadsheet with the service account email as Editor. This gives `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY` and `GOOGLE_SHEET_ID`.
+- **Google Sheet:** create the record spreadsheet, open Extensions > Apps Script and paste in `apps/web/apps-script/Code.gs`. Set its `SECRET` to a new random value (the command under Secrets below) and save. Then Deploy > New deployment > Web app, with Execute as **Me** and Who has access **Anyone**, and authorise it. The `/exec` URL is `GOOGLE_SCRIPT_URL` and the secret is `GOOGLE_SCRIPT_SECRET`. After changing the script later, use Manage deployments > Edit > New version so the URL stays the same.
 - **Resend:** add the domain and copy the DNS records it shows to the registrar. Wait until Resend says **Verified**.
   - `EMAIL_FROM` must use that domain, e.g. `Pawan Trade <orders@your-domain>`.
   - Create an API key with sending access only. This is `RESEND_API_KEY`.
@@ -72,7 +72,7 @@ The live site gets its **own database and its own database user**. Developers ke
    | `NEXT_PUBLIC_WHATSAPP_NUMBER` | digits only with country code, e.g. `9779800000000` |
    | `NEXT_PUBLIC_CONTACT_EMAIL` | business email, or leave out to hide it |
    | `CLOUDINARY_*` (3) | from step 3 |
-   | `GOOGLE_*` (3) | from step 3 |
+   | `GOOGLE_SCRIPT_URL`, `GOOGLE_SCRIPT_SECRET` | from step 3 |
    | `RESEND_API_KEY`, `EMAIL_FROM`, `OWNER_EMAIL` | from step 3 |
    | `CRON_SECRET`, `OUTBOX_SECRET` | from step 3 |
 
