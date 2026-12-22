@@ -14,6 +14,7 @@ Work performed each day. Newest day first.
 - Numbers are accepted as people write them (`+977 981-2345678`, `00977…`) but must include the country code: a 10-digit 98… number could be Nepali or Indian, so it isn't guessed. The same number twice is refused.
 - Every save is recorded in the audit log. `NEXT_PUBLIC_WHATSAPP_NUMBER` is removed from `.env.example` and the environment check.
 - Tests: 14 new unit tests (number formats, main-number rules, duplicates, the 5-number limit, malformed stored data). Checked in a browser on the local test database: error and focus for a number without a country code, a main number without WhatsApp refused, the main number moved to the top after saving, the floating button, contact page (English and Nepali labels), product and quote links.
+- Browser test (phone-sized screen): a number without a country code is refused with the cursor on it, a main number without WhatsApp and a repeated number are refused, the main number is saved first, the floating button (English and Nepali) and the contact page use the saved numbers, and removing them all brings back the contact-page fallback. A deliberate bug in the main-number order makes it fail. It runs on the development server, which doesn't keep the cache, so clearing the cache on save is checked on the live site instead.
 
 ### Code: Search engine basics
 - `robots.txt`: admin, API, cart, checkout and buyers' private order links are kept out of search engines.
