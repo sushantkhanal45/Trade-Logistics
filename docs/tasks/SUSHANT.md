@@ -12,7 +12,9 @@ Your part is everything behind the screens, and getting the site live. Sujal ref
 
 - [x] **MongoDB Atlas:** connect, seed, and re-test admin, checkout and order on the real cluster.
 - [x] **Cloudinary:** add the account keys and test product photo upload.
-- [ ] **Google Sheets:** create the record spreadsheet, add the Apps Script (`apps/web/apps-script/Code.gs`) and deploy it as a web app; set `GOOGLE_SCRIPT_URL` and `GOOGLE_SCRIPT_SECRET`.
+- [x] **Google Sheets (test):** sheet on Sushant's Google account, Apps Script deployed, both values set locally and on Vercel; test enquiry INQ-2026-12-00001 reached the sheet.
+  - [ ] Delete the test enquiry INQ-2026-12-00001: from `inquiries` in the database and its row in the sheet.
+- [ ] **Google Sheets (client, before launch):** a new sheet on the client's Google account, the same Apps Script with a **new** secret, deployed as a web app; put its `/exec` URL and secret in Vercel as `GOOGLE_SCRIPT_URL` and `GOOGLE_SCRIPT_SECRET`, then redeploy.
 - [ ] **Client data:** enter the product list, prices and photos (through the admin or bulk import), and the logo.
 
 ## Business details (when the client sends them)
