@@ -9,11 +9,18 @@
   /* Olive: icons, rules and large type only (3.8:1 on white). Use olive-light on dark. */
   --color-olive: #6b8e4e;
   --color-olive-light: #b9cf9f;
+  /* Brass: the warm metallic partner to evergreen. brass = rules, icons, large numerals
+     (3.5:1, decoration only); brass-deep = text on light (5.4:1); brass-light = on dark (5.7:1). */
+  --color-brass: #b08a3e;
+  --color-brass-deep: #8a6420;
+  --color-brass-light: #d9be7c;
   /* Add to Cart and Place Order only. Burnt amber, 5:1 with white text. */
   --color-accent: #b45309;
   --color-accent-hover: #92400e;
   --color-on-accent: #ffffff;
   --color-background: #f8f6f1;
+  /* Sand: background for alternate sections. */
+  --color-sand: #efe7d6;
   --color-card: #ffffff;
   --color-foreground: #121c16;
   --color-muted: #f0ede5;
