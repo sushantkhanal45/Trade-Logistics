@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Trash2 } from "lucide-react";
+import { AlertCircle, Info, Trash2 } from "lucide-react";
 import { getCartProducts } from "@/actions/cart";
 import { placeOrder, type CheckoutState, type LineProblem } from "@/actions/checkout";
 import type { Locale } from "@/i18n/config";
@@ -16,6 +16,7 @@ import { fieldErrors, type FieldErrors } from "@/lib/validation/common";
 import { checkoutSchema } from "@/lib/validation/checkout";
 import { useCart } from "@/store/cart";
 import { Field, FormAlert, Honeypot, SubmitButton } from "@/components/forms/Field";
+import { ProductImage } from "@/components/product/ProductImage";
 
 type Labels = Dictionary["checkout"];
 
@@ -85,15 +86,25 @@ export function CheckoutForm({
   }, [clientErrors, state]);
 
   if (!hydrated || (items.length > 0 && products === null)) {
-    return <p className="mt-8 text-muted-foreground">{t.loading}</p>;
+    return (
+      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_400px]" aria-busy="true">
+        <p className="sr-only">{t.loading}</p>
+        <div className="space-y-6">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-44 animate-pulse rounded-xl border border-border bg-card" />
+          ))}
+        </div>
+        <div className="h-80 animate-pulse rounded-xl border border-border bg-card" />
+      </div>
+    );
   }
   if (items.length === 0 && state.status !== "success") {
     return (
-      <div className="mt-8 rounded-lg border border-border bg-card p-8 text-center">
-        <p className="text-muted-foreground">{t.empty}</p>
+      <div className="mt-8 rounded-xl border border-border bg-card px-6 py-14 text-center">
+        <p className="text-lg font-semibold">{t.empty}</p>
         <Link
           href={`/${locale}/products`}
-          className="mt-4 inline-flex h-11 items-center rounded-md bg-primary px-5 font-semibold text-on-primary hover:bg-primary-hover"
+          className="mt-5 inline-flex h-12 items-center rounded-md bg-primary px-6 font-semibold text-on-primary transition-colors duration-200 hover:bg-primary-hover"
         >
           {t.browse}
         </Link>
@@ -163,17 +174,16 @@ export function CheckoutForm({
         setClientErrors(null);
         startTransition(() => formAction(form));
       }}
-      className="mt-8 grid gap-10 lg:grid-cols-[1fr_380px]"
+      className="mt-8 grid gap-6 lg:grid-cols-[1fr_400px] lg:items-start lg:gap-8"
     >
-      <div className="space-y-10">
+      <div className="space-y-6">
         {notice && <FormAlert>{notice}</FormAlert>}
         <Honeypot />
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="lines" value={JSON.stringify(payload)} />
         <input type="hidden" name="seenSubtotalPaisa" value={subtotalPaisa} />
 
-        <fieldset className="space-y-4">
-          <legend className="mb-4 text-lg font-semibold">{t.countrySection}</legend>
+        <Section number={1} title={t.countrySection} className="space-y-4">
           <Field label={t.country} name="country" error={errorText("country")}>
             {(props) => (
               <select
@@ -191,11 +201,15 @@ export function CheckoutForm({
               </select>
             )}
           </Field>
-          {!domestic && <p className="rounded-md bg-muted px-4 py-3 text-sm">{t.abroadNote}</p>}
-        </fieldset>
+          {!domestic && (
+            <p className="flex items-start gap-2.5 rounded-lg bg-primary/5 px-4 py-3 text-sm text-foreground">
+              <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={2} />
+              {t.abroadNote}
+            </p>
+          )}
+        </Section>
 
-        <fieldset className="grid gap-5 sm:grid-cols-2">
-          <legend className="mb-4 text-lg font-semibold">{t.contactSection}</legend>
+        <Section number={2} title={t.contactSection} className="grid gap-5 sm:grid-cols-2">
           <Field label={t.name} name="name" error={errorText("name")}>
             {(props) => <input {...props} autoComplete="name" maxLength={80} />}
           </Field>
@@ -218,18 +232,17 @@ export function CheckoutForm({
           >
             {(props) => <input {...props} type="email" autoComplete="email" maxLength={120} />}
           </Field>
-        </fieldset>
+        </Section>
 
-        <fieldset className="space-y-5">
-          <legend className="mb-4 text-lg font-semibold">{t.fulfilmentSection}</legend>
+        <Section number={3} title={domestic ? t.fulfilmentSection : t.delivery} className="space-y-5">
           {domestic ? (
             <div className="grid gap-3 sm:grid-cols-2">
               {(["DELIVERY", "PICKUP"] as const).map((option) => (
                 <label
                   key={option}
                   className={cn(
-                    "flex cursor-pointer gap-3 rounded-lg border bg-card p-4 transition-colors",
-                    fulfilment === option ? "border-primary ring-1 ring-primary" : "border-border hover:border-primary/50",
+                    "flex cursor-pointer gap-3 rounded-lg border p-4 transition-colors duration-200",
+                    fulfilment === option ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-border bg-card hover:border-primary/50",
                   )}
                 >
                   <input
@@ -286,19 +299,15 @@ export function CheckoutForm({
               />
             )}
           </Field>
-        </fieldset>
+        </Section>
 
-        <fieldset className="space-y-3">
+        <Section number={4} title={t.confirmSection} className="space-y-4">
           <Consent name="whatsappConsent" label={t.whatsappConsent} error={errorText("whatsappConsent")} />
           <Consent name="estimateAccepted" label={t.estimateAccepted} error={errorText("estimateAccepted")} />
-        </fieldset>
-
-        <div className="lg:hidden">
-          <SubmitButton pending={pending || state.status === "success"} label={t.placeOrder} pendingLabel={t.placingOrder} />
-        </div>
+        </Section>
       </div>
 
-      <aside className="h-fit rounded-lg border border-border bg-card p-6 lg:sticky lg:top-24">
+      <aside className="rounded-xl border border-border bg-card p-5 md:p-6 lg:sticky lg:top-24">
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="text-lg font-semibold">{t.summaryTitle}</h2>
           <Link href={`/${locale}/cart`} className="-my-3 py-3 text-sm font-medium text-primary hover:underline">
@@ -307,8 +316,15 @@ export function CheckoutForm({
         </div>
         <ul className="mt-4 divide-y divide-border">
           {lines.map(({ item, product, problem, linePaisa }) => (
-            <li key={item.productId} className="flex items-start justify-between gap-3 py-3">
-              <div className="min-w-0">
+            <li key={item.productId} className="flex items-start gap-3 py-3">
+              <ProductImage
+                src={product?.imageUrl ?? null}
+                alt=""
+                categoryIcon={product?.categoryIcon}
+                className="size-14 shrink-0 rounded-md border border-border"
+                sizes="56px"
+              />
+              <div className="min-w-0 flex-1">
                 <p className={cn("font-medium", problem && "text-muted-foreground line-through")}>
                   {product?.name ?? "—"}
                 </p>
@@ -327,7 +343,7 @@ export function CheckoutForm({
                   <Trash2 aria-hidden className="size-4" strokeWidth={1.5} />
                 </button>
               ) : (
-                <p className="shrink-0 font-medium">{formatNpr(linePaisa / 100, locale)}</p>
+                <p className="shrink-0 font-medium tabular-nums">{formatNpr(linePaisa / 100, locale)}</p>
               )}
             </li>
           ))}
@@ -347,7 +363,7 @@ export function CheckoutForm({
         </dl>
         <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-border pt-4">
           <p className="font-medium">{t.total}</p>
-          <p className="text-2xl font-semibold">{formatNpr(subtotal, locale)}</p>
+          <p className="text-2xl font-bold tabular-nums">{formatNpr(subtotal, locale)}</p>
         </div>
         {country === "IN" && (
           <p className="mt-1 text-right text-sm text-muted-foreground">
@@ -359,11 +375,41 @@ export function CheckoutForm({
         <p className="mt-3 text-xs text-muted-foreground">{t.estimateNote}</p>
         {blocked && <p className="mt-3 text-sm text-destructive">{t.fixCart}</p>}
 
-        <div className="mt-6 hidden lg:block [&>button]:w-full">
-          <SubmitButton pending={pending || state.status === "success"} label={t.placeOrder} pendingLabel={t.placingOrder} />
+        <div className="mt-6 [&>button]:w-full">
+          <SubmitButton
+            pending={pending || state.status === "success"}
+            label={t.placeOrder}
+            pendingLabel={t.placingOrder}
+            tone="accent"
+          />
         </div>
       </aside>
     </form>
+  );
+}
+
+/** A numbered card per step of the form. The legend floats so it sits inside the card, not on its border. */
+function Section({
+  number,
+  title,
+  className,
+  children,
+}: {
+  number: number;
+  title: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <fieldset className="min-w-0 rounded-xl border border-border bg-card p-5 md:p-6">
+      <legend className="float-left mb-5 flex w-full items-center gap-3 text-lg font-semibold">
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+          {number}
+        </span>
+        {title}
+      </legend>
+      <div className={cn("clear-both", className)}>{children}</div>
+    </fieldset>
   );
 }
 
@@ -371,18 +417,24 @@ function Consent({ name, label, error }: { name: string; label: string; error?: 
   const errorId = `${name}-error`;
   return (
     <div>
-      <label className="flex cursor-pointer items-start gap-3">
+      <label
+        className={cn(
+          "flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors duration-200 has-[:checked]:border-primary has-[:checked]:bg-primary/5",
+          error ? "border-destructive" : "border-border hover:border-primary/50",
+        )}
+      >
         <input
           type="checkbox"
           name={name}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          className="mt-1 size-4 shrink-0 accent-[var(--color-primary)]"
+          className="mt-0.5 size-5 shrink-0 accent-[var(--color-primary)]"
         />
-        <span className="text-sm">{label}</span>
+        <span className="text-sm leading-relaxed">{label}</span>
       </label>
       {error && (
-        <p id={errorId} className="mt-1 pl-7 text-sm text-destructive">
+        <p id={errorId} className="mt-1.5 flex items-start gap-1.5 text-sm text-destructive">
+          <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={2} />
           {error}
         </p>
       )}
