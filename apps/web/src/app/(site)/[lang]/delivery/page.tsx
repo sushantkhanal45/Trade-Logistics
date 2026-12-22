@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { PageIntro, TextSections } from "@/components/content/PageIntro";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
   const dict = await getDictionary();
-  return { title: dict.delivery.title, description: dict.delivery.intro };
+  return pageMetadata({ path: "/delivery", title: dict.delivery.title, description: dict.delivery.intro });
 }
 
 /** FR-05: areas, charges and timings are client-supplied and still TBD, so nothing specific is stated. */

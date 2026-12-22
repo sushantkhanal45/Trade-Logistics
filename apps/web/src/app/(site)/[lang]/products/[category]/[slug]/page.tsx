@@ -10,6 +10,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { PriceTag } from "@/components/product/PriceTag";
 import { AddToCart } from "@/components/cart/AddToCart";
+import { pageMetadata, snippet } from "@/lib/seo";
 
 type Props = PageProps<"/[lang]/products/[category]/[slug]">;
 
@@ -23,7 +24,15 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props) {
   const { category, slug } = await params;
   const product = await getProduct(category, slug, await getLocale());
-  return { title: product?.name, description: product?.description ?? undefined };
+  if (!product) return {};
+  const photo = product.photos[0];
+  return pageMetadata({
+    path: `/products/${category}/${slug}`,
+    title: product.name,
+    description: product.description ? snippet(product.description) : undefined,
+    // A product with a photo shares the photo; one without falls back to the site card.
+    image: photo && { url: photo.url, width: photo.width, height: photo.height, alt: product.name },
+  });
 }
 
 export default function ProductPage({ params }: Props) {

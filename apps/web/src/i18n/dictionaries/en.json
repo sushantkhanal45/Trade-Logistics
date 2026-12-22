@@ -502,5 +502,14 @@
     "invoiceCancelled": "Invoice {invoiceNo} was cancelled.",
     "printInvoice": "Print or save as PDF",
     "backToOrder": "Back to your order"
+  },
+  "email": {
+    "orderSubject": "Order {orderNo} received",
+    "orderHeading": "Thank you for your order {orderNo}",
+    "greeting": "Hello {name}, we have received your order.",
+    "nextPay": "To complete it, open your order page, scan our payment QR and send us the transaction ID. Please pay within {hours} hours.",
+    "nextConfirm": "We will check availability, freight and export documents, then send you the final total. Nothing to pay yet.",
+    "viewOrder": "View your order",
+    "footer": "You received this email because you placed an order with {site}."
   }
 }

@@ -4,7 +4,7 @@ import { z } from "zod";
 import mongoose from "mongoose";
 import { after } from "next/server";
 import { connectDb } from "@/lib/db";
-import { deliverOutbox, enqueueSheetSync } from "@/lib/outbox";
+import { deliverOutbox, enqueueEmail, enqueueSheetSync } from "@/lib/outbox";
 import { hashToken } from "@/lib/order";
 import { requiredText } from "@/lib/validation/common";
 import { OrderModel } from "@/models";
@@ -43,7 +43,10 @@ export async function submitPaymentReference(_prev: PaymentRefState, formData: F
         { $set: { transactionId, status: "PAYMENT_SUBMITTED" }, $unset: { rejectionReason: 1 } },
         { session },
       );
-      if (order) await enqueueSheetSync("Order", order._id.toString(), session); // FR-17: transaction ID in the row
+      if (order) {
+        await enqueueSheetSync("Order", order._id.toString(), session); // FR-17: transaction ID in the row
+        await enqueueEmail("owner.payment", order._id.toString(), session); // FR-10: a payment to check
+      }
       return order !== null;
     });
     if (updated) after(deliverOutbox);

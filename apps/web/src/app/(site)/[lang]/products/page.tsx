@@ -7,10 +7,11 @@ import { getCategories, searchProducts } from "@/lib/catalog";
 import { formatNumber } from "@/lib/format";
 import { CategoryIcon } from "@/components/product/CategoryIcon";
 import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
   const dict = await getDictionary();
-  return { title: dict.products.title, description: dict.products.intro };
+  return pageMetadata({ path: "/products", title: dict.products.title, description: dict.products.intro });
 }
 
 export default async function ProductsPage({ searchParams }: PageProps<"/[lang]/products">) {

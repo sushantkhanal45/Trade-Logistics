@@ -9,7 +9,8 @@
     "lint": "node ../../node_modules/eslint/bin/eslint.js",
     "typecheck": "node ../../node_modules/next/dist/bin/next typegen && node ../../node_modules/typescript/bin/tsc --noEmit",
     "db:seed": "node --import tsx scripts/seed.ts",
-    "admin:create": "node --import tsx scripts/create-admin.ts"
+    "admin:create": "node --import tsx scripts/create-admin.ts",
+    "og:cards": "node --import tsx scripts/og/build-cards.mjs"
   },
   "dependencies": {
     "@formatjs/intl-localematcher": "^0.10.4",

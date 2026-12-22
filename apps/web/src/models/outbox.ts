@@ -2,7 +2,7 @@
 // transaction as the change that causes it, then delivered and retried by lib/outbox.
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
 
-export const OUTBOX_KINDS = ["sheet.sync"] as const;
+export const OUTBOX_KINDS = ["sheet.sync", "email.send"] as const;
 export const OUTBOX_STATUSES = ["PENDING", "DONE", "FAILED"] as const;
 
 export type OutboxKind = (typeof OUTBOX_KINDS)[number];
@@ -21,6 +21,11 @@ const outboxJobSchema = new Schema(
     attempts: { type: Number, default: 0 },
     runAfter: { type: Date, default: Date.now },
     lastError: String,
+    /**
+     * Data that exists only when the job is queued (the buyer's order-link token for the
+     * confirmation email), sealed with lib/secret-box and removed once the job is done.
+     */
+    payload: String,
     doneAt: Date,
   },
   { timestamps: true },

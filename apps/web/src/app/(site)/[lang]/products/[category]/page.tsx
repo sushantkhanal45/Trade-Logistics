@@ -7,6 +7,7 @@ import { formatNumber } from "@/lib/format";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
 import { Pagination } from "@/components/product/Pagination";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const params = await getCategoryParams();
@@ -18,7 +19,8 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/[lang]/products/[category]">) {
   const { category } = await params;
   const data = await getCategoryProducts(category, await getLocale());
-  return { title: data?.name };
+  if (!data) return {};
+  return pageMetadata({ path: `/products/${category}`, title: data.name });
 }
 
 type Props = PageProps<"/[lang]/products/[category]">;

@@ -1,9 +1,12 @@
 import "server-only";
-import type { ClientSession } from "mongoose";
+import { Types, type ClientSession } from "mongoose";
 import { connectDb } from "./db";
+import { emailConfigured, sendEmail } from "./email/resend";
+import { buildEmail, isEmailTemplate, type BuyerOrderPayload, type EmailTemplate } from "./email/messages";
+import { open, seal, secretBoxConfigured } from "./secret-box";
 import { forgetTab, ensureTab, sheetsConfigured, SheetsError, upsertRow } from "./google/sheets";
 import { markSynced, sheetRecord, SHEET_HEADERS, type SheetEntity } from "./sheets/records";
-import { OutboxJobModel, OutboxLockModel, type OutboxKind } from "@/models";
+import { OutboxJobModel, OutboxLockModel, type OutboxJob, type OutboxKind } from "@/models";
 
 /*
  * Outbox (FR-17's retry queue). A change that has to reach an outside service records a
@@ -28,15 +31,39 @@ export async function enqueueSheetSync(entity: SheetEntity, id: string, session?
   await enqueue("sheet.sync", `${entity}:${id}`, session);
 }
 
+/**
+ * Queues one email (FR-10). Call it once per message, inside the transaction that saves the
+ * record. The key gets a unique suffix, so two emails about the same record (two payment
+ * submissions, say) are never merged into one; it is also Resend's idempotency key.
+ */
+export async function enqueueEmail(template: Exclude<EmailTemplate, "buyer.order">, id: string, session?: ClientSession): Promise<void> {
+  await enqueue("email.send", `${template}:${id}:${new Types.ObjectId()}`, session);
+}
+
+/**
+ * Queues the buyer's order confirmation. The private link's token is sealed into the job,
+ * because the order keeps only its hash. Without OUTBOX_SECRET it can't be sealed, so no
+ * confirmation is queued (the buyer still has the link on screen and on WhatsApp).
+ */
+export async function enqueueBuyerConfirmation(orderId: string, token: string, session?: ClientSession): Promise<void> {
+  if (!secretBoxConfigured()) {
+    console.warn("OUTBOX_SECRET is not set: no order confirmation email queued.");
+    return;
+  }
+  const payload: BuyerOrderPayload = { token };
+  await enqueue("email.send", `buyer.order:${orderId}:${new Types.ObjectId()}`, session, seal(payload));
+}
+
 const isDuplicateKey = (err: unknown) =>
   typeof err === "object" && err !== null && (err as { code?: number }).code === 11000;
 
-async function enqueue(kind: OutboxKind, key: string, session?: ClientSession): Promise<void> {
+async function enqueue(kind: OutboxKind, key: string, session?: ClientSession, payload?: string): Promise<void> {
   // One pending job per key: a second request for the same record just bumps the version.
   const write = () =>
     OutboxJobModel.updateOne(
       { kind, key, status: "PENDING" },
-      { $inc: { version: 1 }, $set: { runAfter: new Date() }, $setOnInsert: { attempts: 0 } },
+      // The payload is set only on insert: asking again can't replace it.
+      { $inc: { version: 1 }, $set: { runAfter: new Date() }, $setOnInsert: { attempts: 0, ...(payload && { payload }) } },
       { upsert: true, session },
     );
   try {
@@ -50,7 +77,8 @@ async function enqueue(kind: OutboxKind, key: string, session?: ClientSession): 
   }
 }
 
-async function run(kind: OutboxKind, key: string): Promise<void> {
+async function run(job: Pick<OutboxJob, "kind" | "key" | "payload">): Promise<void> {
+  const { kind, key } = job;
   switch (kind) {
     case "sheet.sync": {
       const [entity, id] = key.split(":") as [SheetEntity, string];
@@ -67,12 +95,27 @@ async function run(kind: OutboxKind, key: string): Promise<void> {
       await markSynced(entity, id);
       return;
     }
+    case "email.send": {
+      const [template, id] = key.split(":");
+      if (!isEmailTemplate(template)) throw new Error(`Unknown email template "${template}".`);
+      const payload = template === "buyer.order" ? open<BuyerOrderPayload>(job.payload) : null;
+      const message = await buildEmail(template, id, payload);
+      if (!message) {
+        // Record deleted, no buyer address, or a payload sealed with an old OUTBOX_SECRET.
+        // Nothing can be sent, and retrying would not change that.
+        console.warn(`outbox ${key}: nothing to send, skipped`);
+        return;
+      }
+      await sendEmail(message, key);
+      return;
+    }
   }
 }
 
 /** Whether a kind of job can run now; jobs for services without keys wait, unharmed. */
 const ready: Record<OutboxKind, () => boolean> = {
   "sheet.sync": sheetsConfigured,
+  "email.send": emailConfigured,
 };
 
 /** Takes the lease, or returns false if another process holds it. */
@@ -115,11 +158,12 @@ export async function deliverOutbox(): Promise<{ done: number; failed: number; s
         if (!job) break;
 
         try {
-          await run(job.kind, job.key);
+          await run(job);
           // Done only if nobody asked again meanwhile; otherwise it runs once more.
           const res = await OutboxJobModel.updateOne(
             { _id: job._id, version: job.version },
-            { $set: { status: "DONE", doneAt: new Date() }, $unset: { lastError: 1 } },
+            // The payload (a sealed order-link token) is not kept once the email is sent.
+            { $set: { status: "DONE", doneAt: new Date() }, $unset: { lastError: 1, payload: 1 } },
           );
           if (res.modifiedCount === 1) result.done++;
         } catch (err) {
@@ -150,18 +194,20 @@ export async function deliverOutbox(): Promise<{ done: number; failed: number; s
   return result;
 }
 
-/** For the admin: how many records are waiting for the sheet, and how many gave up. */
-export async function outboxHealth(): Promise<{ configured: boolean; waiting: number; failed: number; lastError: string | null }> {
+/** For the admin: how many jobs of a kind are waiting, and how many gave up. */
+export async function outboxHealth(
+  kind: OutboxKind = "sheet.sync",
+): Promise<{ configured: boolean; waiting: number; failed: number; lastError: string | null }> {
   await connectDb();
   const [waiting, failed, last] = await Promise.all([
-    OutboxJobModel.countDocuments({ kind: "sheet.sync", status: "PENDING" }),
-    OutboxJobModel.countDocuments({ kind: "sheet.sync", status: "FAILED" }),
-    OutboxJobModel.findOne({ kind: "sheet.sync", status: { $in: ["PENDING", "FAILED"] }, lastError: { $exists: true } })
+    OutboxJobModel.countDocuments({ kind, status: "PENDING" }),
+    OutboxJobModel.countDocuments({ kind, status: "FAILED" }),
+    OutboxJobModel.findOne({ kind, status: { $in: ["PENDING", "FAILED"] }, lastError: { $exists: true } })
       .sort({ updatedAt: -1 })
       .select("lastError")
       .lean(),
   ]);
-  return { configured: sheetsConfigured(), waiting, failed, lastError: last?.lastError ?? null };
+  return { configured: ready[kind](), waiting, failed, lastError: last?.lastError ?? null };
 }
 
 /** Puts failed jobs back in the queue (admin "Try again"). */

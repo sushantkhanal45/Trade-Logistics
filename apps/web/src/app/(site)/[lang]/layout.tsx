@@ -6,6 +6,7 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppFab } from "@/components/layout/WhatsAppFab";
+import { siteUrl } from "@/lib/seo";
 
 export async function generateStaticParams() {
   return locales.map((l) => ({ lang: l }));
@@ -16,7 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: dict.meta.title, template: `%s | ${dict.meta.title}` },
     description: dict.meta.description,
-    alternates: { languages: { en: "/en", ne: "/ne" } },
+    // Relative canonical, hreflang and share-image URLs resolve against the live domain.
+    metadataBase: siteUrl,
   };
 }
 

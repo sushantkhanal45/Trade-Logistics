@@ -2,10 +2,11 @@ import Link from "next/link";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { site } from "@/config/site";
 import { PageIntro } from "@/components/content/PageIntro";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
   const dict = await getDictionary();
-  return { title: dict.about.title };
+  return pageMetadata({ path: "/about", title: dict.about.title });
 }
 
 export default async function AboutPage() {

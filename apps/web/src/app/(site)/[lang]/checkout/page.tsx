@@ -2,10 +2,11 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { site } from "@/config/site";
 import { countryOptions } from "@/lib/countries";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
+import { privatePage } from "@/lib/seo";
 
 export async function generateMetadata() {
   const dict = await getDictionary();
-  return { title: dict.checkout.title, robots: { index: false } };
+  return { title: dict.checkout.title, ...privatePage };
 }
 
 /** FR-13 guest checkout and FR-19 international orders. The cart lives in the browser. */

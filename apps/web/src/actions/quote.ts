@@ -3,7 +3,7 @@
 import mongoose, { Types } from "mongoose";
 import { after } from "next/server";
 import { connectDb } from "@/lib/db";
-import { deliverOutbox, enqueueSheetSync } from "@/lib/outbox";
+import { deliverOutbox, enqueueEmail, enqueueSheetSync } from "@/lib/outbox";
 import { nextReference } from "@/lib/reference-number";
 import { fieldErrors, HONEYPOT_FIELD, type FieldErrors } from "@/lib/validation/common";
 import { quoteSchema } from "@/lib/validation/quote";
@@ -83,6 +83,7 @@ export async function submitQuote(_prev: QuoteFormState, formData: FormData): Pr
         { session },
       );
       await enqueueSheetSync("QuoteRequest", quote._id.toString(), session);
+      await enqueueEmail("owner.quote", quote._id.toString(), session); // FR-10
       return refNo;
     });
     after(deliverOutbox);

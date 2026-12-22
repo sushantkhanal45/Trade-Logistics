@@ -10,8 +10,13 @@ import {
 import { getCategories } from "@/lib/catalog";
 import { CategoryIcon } from "@/components/product/CategoryIcon";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
+import { pageMetadata } from "@/lib/seo";
 
 const stepIcons: LucideIcon[] = [ShoppingCart, QrCode, MessageCircle];
+
+export async function generateMetadata() {
+  return pageMetadata({ path: "" });
+}
 
 export default async function HomePage() {
   const locale = await getLocale();

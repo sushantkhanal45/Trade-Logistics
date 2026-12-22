@@ -1,9 +1,10 @@
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { CartView } from "@/components/cart/CartView";
+import { privatePage } from "@/lib/seo";
 
 export async function generateMetadata() {
   const dict = await getDictionary();
-  return { title: dict.cart.title, robots: { index: false } };
+  return { title: dict.cart.title, ...privatePage };
 }
 
 export default async function CartPage() {

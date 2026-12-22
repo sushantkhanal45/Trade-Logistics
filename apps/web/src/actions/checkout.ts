@@ -3,7 +3,7 @@
 import mongoose from "mongoose";
 import { after } from "next/server";
 import { connectDb } from "@/lib/db";
-import { deliverOutbox, enqueueSheetSync } from "@/lib/outbox";
+import { deliverOutbox, enqueueBuyerConfirmation, enqueueEmail, enqueueSheetSync } from "@/lib/outbox";
 import { getProductsByIds } from "@/lib/catalog";
 import { HOME_COUNTRY } from "@/lib/countries";
 import { newAccessToken } from "@/lib/order";
@@ -138,6 +138,9 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
         { session },
       );
       await enqueueSheetSync("Order", order._id.toString(), session);
+      // FR-10: the owner hears of every order; a buyer who gave an email gets a confirmation.
+      await enqueueEmail("owner.order", order._id.toString(), session);
+      if (data.email) await enqueueBuyerConfirmation(order._id.toString(), token, session);
       return orderNo;
     });
     after(deliverOutbox);
