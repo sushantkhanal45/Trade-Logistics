@@ -6,6 +6,16 @@ Work performed each day. Newest day first.
 
 ## 2026-12-22 (Tue)
 
+### Code: Phone and WhatsApp numbers in the admin
+- The business numbers are now entered in **Admin → Settings → Phone and WhatsApp numbers** instead of a server variable, so a new number needs no redeploy. Saving updates every page at once.
+- Up to 5 numbers, each with an optional label in English and Nepali (e.g. "India orders"), and ticks for WhatsApp and calls.
+- One number is the **main** one and must have WhatsApp: the floating button and the product, quote and order messages all open a chat with it, so orders and payment messages arrive in one place.
+- The contact page lists every number with its label; with several numbers each WhatsApp number gets its own chat link. Call buttons and the invoice use the first number that takes calls.
+- Numbers are accepted as people write them (`+977 981-2345678`, `00977…`) but must include the country code: a 10-digit 98… number could be Nepali or Indian, so it isn't guessed. The same number twice is refused.
+- Every save is recorded in the audit log. `NEXT_PUBLIC_WHATSAPP_NUMBER` is removed from `.env.example` and the environment check.
+- Tests: 14 new unit tests (number formats, main-number rules, duplicates, the 5-number limit, malformed stored data). Checked in a browser on the local test database: error and focus for a number without a country code, a main number without WhatsApp refused, the main number moved to the top after saving, the floating button, contact page (English and Nepali labels), product and quote links.
+- Browser test (phone-sized screen): a number without a country code is refused with the cursor on it, a main number without WhatsApp and a repeated number are refused, the main number is saved first, the floating button (English and Nepali) and the contact page use the saved numbers, and removing them all brings back the contact-page fallback. A deliberate bug in the main-number order makes it fail. It runs on the development server, which doesn't keep the cache, so clearing the cache on save is checked on the live site instead.
+
 ### Code: Search engine basics
 - `robots.txt`: admin, API, cart, checkout and buyers' private order links are kept out of search engines.
 - `sitemap.xml`: every public page, category and published product in English and Nepali, each listing its other-language version. It refreshes when the catalog changes.
@@ -41,8 +51,56 @@ Work performed each day. Newest day first.
 - Unit tests (Vitest, 53 tests, `npm test`): line problems (unavailable, not for export, below minimum), pricing in paisa with rounding, checkout form rules for Nepal and abroad, reference numbers in Nepal time, no duplicate numbers under 25 parallel requests, an aborted invoice giving its number back (on a throwaway MongoDB replica set), CSV parsing and the formula guard, the encrypted order link, NPR/Nepali number formatting, slugs, and the env check never printing values. Checked that the tests fail when the export rule or the transaction is broken on purpose.
 - Browser tests (Playwright, `npm run test:e2e`): a Nepal order in English through payment ID, admin verification and the buyer's invoice; an India order in Nepali refusing a Nepal-only product; and an India order waiting for freight confirmation. They run on a throwaway database with email, Sheets and Cloudinary off, in their own build folder, and read button labels from the dictionaries.
 
+### Code: Checks on GitHub
+- GitHub Actions workflow: on every pull request into `main` (and push to `main`), one job runs typecheck, lint and the unit tests, another runs the browser tests in Chromium. No real keys are used; failure screenshots and traces are kept for 7 days.
+
 ### Code: Admin scrollbar
 - The window scrollbar is hidden in the admin panel (pages still scroll by wheel, touchpad and keyboard); the public site keeps it.
+
+### Code: Category management
+- Admin "Categories" screen: add, edit and delete categories with English and Nepali names, URL name (suggested from the English name), icon, display order, "quote only" (no cart) and visible/hidden.
+- A URL name already in use is refused next to the field. A category that still has products can't be deleted; the page says how many products to move first.
+- Saving refreshes the public site: a hidden category disappears from the menu and home page, and a new icon shows on the home page.
+- List shows as a table on wide screens and as cards below 1024 px, so it never overflows beside the sidebar.
+
+### Code: Bulk product import and export (CSV)
+- Admin → Products → Import / export: download all products (or an empty template) as a CSV that opens in Excel, edit it, upload it back.
+- Columns: URL name, English and Nepali names, category, unit, price, minimum order, descriptions, in stock, quote only, export, status, display order. Rows are matched to products by URL name; a column left out of the file is not touched.
+- Upload shows a check first: how many products are new, changed or unchanged, each change as old → new, and every problem with its row number. Nothing is saved until the file has no problems, then all rows are saved together or none are.
+- New products start as drafts. Price changes are kept in each product's price history, and the import is recorded in the audit log.
+- Excel files saved with commas, semicolons or tabs all work. Cells starting with `=`, `+`, `-` or `@` are written so Excel can't run them as formulas. Up to 2 MB or 3,000 rows per file.
+
+### Code: Delete products and demo products
+- Delete product, from the bottom of the product page, with a second "Yes, delete it" step. Its price history and photos go with it, and the deletion is recorded in the audit log. Past orders and quotes keep the item, without a link to the deleted product.
+- "Remove demo products" on the import page deletes only the 15 demo products, and disappears once they're gone. Kept for now: the demo products stay until the client's real list is imported.
+- Product forms on phones: wider fields, and the URL name field no longer capitalises or autocorrects.
+
+### Setup: Atlas data and admin account
+- `npm run db:seed -- --categories-only` adds only the 8 categories. Seeding never overwrites a category that already exists, and now saves category icons.
+- Minimum admin password lowered to 8 characters (sign-in still locks for 15 minutes after 5 wrong passwords). Admin account created on Atlas.
+
+### Code: Tests for the catalogue admin
+- Unit tests on a throwaway database (9): category rules, product delete with its price history, demo removal leaving other products alone, and import saving all rows or none. Checked that the import test fails when its all-or-nothing rule is removed on purpose.
+- Browser tests at phone size (3): add, rename, duplicate and delete a category; add and delete a product; an import with errors, then a correct one.
+- Totals: 62 unit tests and 6 browser tests pass; typecheck and lint pass.
+
+### Deployment: Vercel
+- Site live at `https://trade-lilac-ten.vercel.app` on the Hobby plan, built from `main`, running in Mumbai (`bom1`).
+- Settings: root directory `apps/web`; production variables for Atlas, Cloudinary, the site address and the two secrets.
+- Hobby only allows a once-a-day schedule, so the retry for failed emails and sheet rows runs daily at 03:00 UTC (new ones still send at once). Set it back to every 15 minutes on the Pro plan.
+- Fixed while deploying:
+  - The first build failed with "output directory not found": the root directory was the repo root instead of `apps/web`.
+  - Robots, sitemap, canonical links and share previews pointed to `localhost:3000`: the site address wasn't in the production build until it was set for Production and redeployed.
+- Checked on the live site: both languages, products, categories, quote, cart, checkout, admin redirect, robots and sitemap with the live address, the scheduled job refusing calls without its secret, and a missing product showing "not found" with `noindex`.
+- Full test at phone size: Nepal order → payment ID → admin sign-in → "Payment received" → invoice issued → buyer sees the invoice link. Emails and sheet rows queued without errors. Test records were deleted and the counters reset; the database is back to 8 categories, 15 demo products and the admin account.
+- Team decision: both developers and the live site use the same Atlas database `pitl`. Test records are marked "TEST" and removed after each test, and the database gets one clean-up pass before the client goes live.
+
+### Still open
+- Phone and WhatsApp numbers, payment QR and bank details (Admin → Settings).
+- Real product list (import, then remove the demo products), business details, terms, PAN and the invoice format.
+- Google Sheet: service account and spreadsheet, then the three `GOOGLE_*` variables.
+- Domain, then Resend email and the final site address.
+- Vercel Pro before launch, with the retry schedule back to every 15 minutes.
 
 ---
 

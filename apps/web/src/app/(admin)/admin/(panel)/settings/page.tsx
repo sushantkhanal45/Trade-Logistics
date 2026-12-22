@@ -1,7 +1,9 @@
 import { Suspense } from "react";
-import { savePaymentQr } from "@/actions/admin/settings";
+import { saveContactNumbers, savePaymentQr } from "@/actions/admin/settings";
 import { requireAdmin } from "@/lib/auth/dal";
 import { getPaymentQrSetting } from "@/lib/order";
+import { getContactNumbers } from "@/lib/contact";
+import { ContactNumbersForm } from "@/components/admin/ContactNumbersForm";
 import { PaymentQrForm } from "@/components/admin/PaymentQrForm";
 import { Section } from "@/components/admin/leads";
 import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
@@ -12,10 +14,31 @@ export default function SettingsPage() {
   return (
     <div className="max-w-[860px]">
       <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
-      <p className="mt-1 text-muted-foreground">Details buyers see when they pay.</p>
+      <p className="mt-1 text-muted-foreground">Your contact numbers, and the details buyers see when they pay.</p>
+      <Suspense fallback={<ContentSkeleton />}>
+        <ContactSettings />
+      </Suspense>
       <Suspense fallback={<ContentSkeleton />}>
         <PaymentSettings />
       </Suspense>
+    </div>
+  );
+}
+
+async function ContactSettings() {
+  await requireAdmin();
+  const numbers = await getContactNumbers();
+
+  return (
+    <div className="mt-8">
+      <Section title="Phone and WhatsApp numbers">
+        <p className="mb-5 text-sm text-muted-foreground">
+          All numbers are listed on the contact page. Every WhatsApp button on the site (floating button, product, quote
+          and order messages) opens a chat with the <span className="font-medium text-foreground">main</span> number, so
+          orders and payment messages arrive in one place.
+        </p>
+        <ContactNumbersForm action={saveContactNumbers} current={numbers} />
+      </Section>
     </div>
   );
 }

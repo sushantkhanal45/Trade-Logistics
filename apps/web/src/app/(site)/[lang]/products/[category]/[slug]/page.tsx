@@ -6,6 +6,8 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getProduct, getProductParams } from "@/lib/catalog";
 import { formatNumber } from "@/lib/format";
 import { whatsappLink } from "@/lib/whatsapp";
+import { getContactNumbers } from "@/lib/contact";
+import { mainWhatsApp } from "@/lib/contact-numbers";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { PriceTag } from "@/components/product/PriceTag";
@@ -68,13 +70,14 @@ async function ProductContent({ params }: { params: Props["params"] }) {
   const locale = await getLocale();
   const dict = await getDictionary();
   const t = dict.products;
-  const product = await getProduct(category, slug, locale);
+  const [product, numbers] = await Promise.all([getProduct(category, slug, locale), getContactNumbers()]);
   if (!product) notFound();
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "";
   const pageUrl = `${siteUrl}/${locale}/products/${category}/${slug}`;
   // PRD FR-04: pre-filled WhatsApp message with product name and page URL.
   const waHref = whatsappLink(
+    mainWhatsApp(numbers),
     t.whatsappMessage
       .replace("{name}", product.name)
       .replace("{unit}", product.unit)

@@ -4,7 +4,7 @@ import { connectDb } from "./db";
 import { emailConfigured, sendEmail } from "./email/resend";
 import { buildEmail, isEmailTemplate, type BuyerOrderPayload, type EmailTemplate } from "./email/messages";
 import { open, seal, secretBoxConfigured } from "./secret-box";
-import { forgetTab, ensureTab, sheetsConfigured, SheetsError, upsertRow } from "./google/sheets";
+import { sheetsConfigured, upsertSheetRow } from "./google/sheets";
 import { markSynced, sheetRecord, SHEET_HEADERS, type SheetEntity } from "./sheets/records";
 import { OutboxJobModel, OutboxLockModel, type OutboxJob, type OutboxKind } from "@/models";
 
@@ -84,14 +84,7 @@ async function run(job: Pick<OutboxJob, "kind" | "key" | "payload">): Promise<vo
       const [entity, id] = key.split(":") as [SheetEntity, string];
       const record = await sheetRecord(entity, id);
       if (!record) return; // deleted since; nothing to write
-      try {
-        await ensureTab(record.tab, SHEET_HEADERS);
-        await upsertRow(record.tab, record.refNo, record.row);
-      } catch (err) {
-        // A tab deleted by hand: forget it so the retry recreates it.
-        if (err instanceof SheetsError && err.status === 400) forgetTab(record.tab);
-        throw err;
-      }
+      await upsertSheetRow(record.tab, record.refNo, SHEET_HEADERS, record.row);
       await markSynced(entity, id);
       return;
     }

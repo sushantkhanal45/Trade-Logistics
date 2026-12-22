@@ -7,6 +7,8 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppFab } from "@/components/layout/WhatsAppFab";
 import { siteUrl } from "@/lib/seo";
+import { getContactNumbers } from "@/lib/contact";
+import { mainWhatsApp } from "@/lib/contact-numbers";
 
 export async function generateStaticParams() {
   return locales.map((l) => ({ lang: l }));
@@ -25,6 +27,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SiteLayout({ children }: LayoutProps<"/[lang]">) {
   const locale = await getLocale();
   const dict = await getDictionary();
+  const numbers = await getContactNumbers();
+  const whatsappNumber = mainWhatsApp(numbers);
 
   return (
     <html
@@ -42,8 +46,8 @@ export default async function SiteLayout({ children }: LayoutProps<"/[lang]">) {
         <main id="main" className="flex-1">
           {children}
         </main>
-        <Footer locale={locale} dict={dict} />
-        <WhatsAppFab locale={locale} label={dict.whatsapp.label} greeting={dict.whatsapp.greeting} />
+        <Footer locale={locale} dict={dict} numbers={numbers} />
+        <WhatsAppFab locale={locale} number={whatsappNumber} label={dict.whatsapp.label} greeting={dict.whatsapp.greeting} />
       </body>
     </html>
   );

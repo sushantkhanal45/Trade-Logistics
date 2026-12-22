@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth/dal";
 import { getInvoiceForOrder } from "@/lib/invoice";
+import { getContactNumbers } from "@/lib/contact";
+import { mainCall } from "@/lib/contact-numbers";
 import { BackLink } from "@/components/admin/BackLink";
 import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
 import { InvoiceDocument } from "@/components/invoice/InvoiceDocument";
@@ -35,7 +37,7 @@ async function AdminInvoice({ params }: Props) {
         <BackLink href={`/admin/orders/${id}`}>Order {invoice.orderNo}</BackLink>
         <PrintButton label="Print or save as PDF" className={buttonClass.outline} />
       </div>
-      <InvoiceDocument invoice={invoice} />
+      <InvoiceDocument invoice={invoice} phoneNumber={mainCall(await getContactNumbers())} />
     </>
   );
 }

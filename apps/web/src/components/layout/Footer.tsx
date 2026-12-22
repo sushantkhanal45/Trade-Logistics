@@ -4,12 +4,14 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { site } from "@/config/site";
 import { whatsappLink } from "@/lib/whatsapp";
+import { displayNumber, mainCall, mainWhatsApp, type ContactNumber } from "@/lib/contact-numbers";
 import { Logo } from "./Logo";
 
 const linkClass =
   "inline-flex min-h-11 items-center text-muted-foreground transition-colors duration-200 hover:text-foreground md:min-h-9";
 
-export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+/** `numbers` come from Admin → Settings (loaded once in the site layout). */
+export function Footer({ locale, dict, numbers }: { locale: Locale; dict: Dictionary; numbers: ContactNumber[] }) {
   const columns = [
     {
       title: dict.footer.shop,
@@ -29,8 +31,8 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
       ],
     },
   ];
-  const phone = site.whatsappNumber.replace(/\D/g, "");
-  const whatsapp = whatsappLink(dict.whatsapp.greeting);
+  const phone = mainCall(numbers);
+  const whatsapp = whatsappLink(mainWhatsApp(numbers), dict.whatsapp.greeting);
 
   return (
     <footer className="mt-24 border-t border-border bg-card print:hidden">
@@ -78,7 +80,7 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
               <li>
                 <a href={`tel:+${phone}`} className={`${linkClass} gap-2.5`}>
                   <Phone aria-hidden className="size-4 shrink-0" strokeWidth={1.5} />
-                  <span className="tabular-nums">+{phone}</span>
+                  <span className="tabular-nums">{displayNumber(phone)}</span>
                 </a>
               </li>
             )}
