@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The browser tests (npm run test:e2e) build into their own folder, so they can run
+  // while a normal dev server is up.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   cacheComponents: true,
   experimental: {
     // Product import uploads a CSV of up to 2 MB through a Server Action (default limit 1 MB).

@@ -18,6 +18,7 @@ All paths are under `apps/web/` unless shown otherwise.
 | `public/**`, `scripts/og/**` | `src/app/api/**`, `src/app/robots.ts`, `src/app/sitemap.ts` |
 | `docs/design-system/**` | `src/proxy.ts`, `src/config/site.ts`, `src/store/**`, `src/i18n/dictionaries.ts` |
 | | `scripts/**` (except `og/`), `next.config.ts`, `.env.example`, `README.md` |
+| | `tests/**`, `vitest.config.mts`, `playwright.config.ts` |
 
 ## Shared files
 

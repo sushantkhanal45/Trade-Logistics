@@ -11,7 +11,10 @@
     "db:seed": "node --import tsx scripts/seed.ts",
     "admin:create": "node --import tsx scripts/create-admin.ts",
     "og:cards": "node --import tsx scripts/og/build-cards.mjs",
-    "env:check": "node --import tsx scripts/check-env.ts"
+    "env:check": "node --import tsx scripts/check-env.ts",
+    "test": "node ../../node_modules/vitest/vitest.mjs run",
+    "test:watch": "node ../../node_modules/vitest/vitest.mjs",
+    "test:e2e": "node --import tsx scripts/e2e.ts"
   },
   "dependencies": {
     "@formatjs/intl-localematcher": "^0.10.4",
@@ -28,6 +31,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/negotiator": "^0.6.5",
     "@types/node": "^20",
@@ -36,8 +40,10 @@
     "dotenv": "^17.4.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "mongodb-memory-server": "^12.1.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

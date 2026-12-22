@@ -7,10 +7,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** Separate root layout: the admin panel is English-only and has no public header/footer. */
+/**
+ * Separate root layout: the admin panel is English-only and has no public header/footer.
+ * The window's scrollbar is hidden here (the page still scrolls by wheel, touch and keys);
+ * the public site keeps it.
+ */
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <html lang="en" className={`${mukta.variable} h-full scroll-pb-28 antialiased`}>
+    <html
+      lang="en"
+      className={`${mukta.variable} h-full scroll-pb-28 antialiased [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+    >
       <body className="min-h-full bg-muted">{children}</body>
     </html>
   );

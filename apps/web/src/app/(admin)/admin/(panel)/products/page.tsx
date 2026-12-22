@@ -16,18 +16,13 @@ export const metadata = { title: "Products | Admin" };
 export default function ProductsPage({ searchParams }: PageProps<"/admin/products">) {
   return (
     <div className="max-w-[1100px]">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      {/* One row on every width: adding a product is the main action here, also on a phone. */}
+      <div className="flex items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">Products</h1>
-        <div className="flex flex-wrap gap-3">
-          <Link href="/admin/products/import" className={buttonClass.outline}>
-            <FileSpreadsheet aria-hidden className="size-5" strokeWidth={1.5} />
-            Import / export
-          </Link>
-          <Link href="/admin/products/new" className={buttonClass.primary}>
-            <Plus aria-hidden className="size-5" strokeWidth={1.5} />
-            Add product
-          </Link>
-        </div>
+        <Link href="/admin/products/new" className={cn(buttonClass.primary, "shrink-0 px-4 sm:px-5")}>
+          <Plus aria-hidden className="size-5" strokeWidth={1.5} />
+          Add product
+        </Link>
       </div>
       <CatalogTabs current="products" />
       <Suspense fallback={<ContentSkeleton className="mt-2" />}>
@@ -53,6 +48,13 @@ async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, 
     getCategoryOptions(),
   ]);
   const filtered = Object.values(filters).some(Boolean);
+  const removedDemo = Number(pick("demoRemoved"));
+  const notice =
+    pick("deleted") === "1"
+      ? "Product deleted."
+      : Number.isInteger(removedDemo) && removedDemo >= 0 && pick("demoRemoved") !== undefined
+        ? `Removed ${removedDemo === 1 ? "1 demo product" : `${removedDemo} demo products`}.`
+        : null;
 
   /** Same filters, another page. */
   const pageHref = (n: number) => {
@@ -64,10 +66,21 @@ async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, 
 
   return (
     <>
-      <p className="mt-1 text-muted-foreground">
-        {total} {total === 1 ? "product" : "products"}
-        {filtered && " match these filters"}
-      </p>
+      {notice && (
+        <p role="status" className="mt-4 rounded-md border border-primary/30 bg-primary/5 px-4 py-3 text-sm text-primary">
+          {notice}
+        </p>
+      )}
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
+        <p className="text-muted-foreground">
+          {total} {total === 1 ? "product" : "products"}
+          {filtered && " match these filters"}
+        </p>
+        <Link href="/admin/products/import" className={cn(buttonClass.ghost, "-mr-3 text-primary")}>
+          <FileSpreadsheet aria-hidden className="size-5" strokeWidth={1.5} />
+          Import / export
+        </Link>
+      </div>
 
       {/* Phones: search, then the two selects, then the button. Tablets: search on its own row.
           Wide screens (the sidebar takes 240px from md up): one row. */}

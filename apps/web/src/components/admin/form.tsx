@@ -65,7 +65,7 @@ export const buttonClass = {
 /** A titled block of a long admin form. */
 export function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
-    <section className="rounded-lg border border-border bg-card p-5 md:p-6">
+    <section className="rounded-lg border border-border bg-card p-4 sm:p-5 md:p-6">
       <h2 className="text-lg font-semibold">{title}</h2>
       {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
       <div className="mt-5">{children}</div>
