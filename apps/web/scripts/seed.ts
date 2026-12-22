@@ -29,6 +29,29 @@ const categories = [
   { slug: "fuel-coal", icon: "flame", nameEn: "Coal & Household Fuel", nameNe: "कोइला तथा घरायसी इन्धन", cartBlocked: true },
 ];
 
+/**
+ * DEMO PHOTOS ONLY: Wikimedia Commons links, shown until Cloudinary and the client's own
+ * photos are in place. Most need the author credited, which the site does not do, so they
+ * must not go live. Re-running the seed resets each demo product's photos to these.
+ */
+const demoPhotos: Record<string, [url: string, width: number, height: number]> = {
+  "basmati-rice-25kg": ["https://upload.wikimedia.org/wikipedia/commons/0/07/Khyma_and_Basmati_rice.jpg", 640, 420],
+  "masoor-dal": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/3_types_of_lentil.jpg/960px-3_types_of_lentil.jpg", 960, 540],
+  "mustard-oil-15l": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Mustard.png/960px-Mustard.png", 960, 555],
+  "wheat-flour-50kg": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Atta_flour.jpg/960px-Atta_flour.jpg", 960, 725],
+  "potato": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Patates.jpg/960px-Patates.jpg", 960, 624],
+  "onion": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Mixed_onions.jpg/960px-Mixed_onions.jpg", 960, 960],
+  "cement-opc-50kg": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Portland_Cement_Bags.jpg/960px-Portland_Cement_Bags.jpg", 960, 727],
+  "tmt-bar-12mm": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/A_bunch_of_rebar.jpg/960px-A_bunch_of_rebar.jpg", 960, 746],
+  "floor-tiles-600": ["https://upload.wikimedia.org/wikipedia/commons/0/07/Chinese_porcelain_tiles%2C_Cochin_synagogue.jpg", 640, 480],
+  "led-bulb-9w": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Led-lampa.jpg/960px-Led-lampa.jpg", 960, 640],
+  "copper-wire-2-5mm": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Lautsprecherkabel_Makro_nah.jpg/960px-Lautsprecherkabel_Makro_nah.jpg", 960, 1440],
+  "cotton-shirting": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Rouleaux_de_tissu.jpg/960px-Rouleaux_de_tissu.jpg", 960, 747],
+  "school-notebook": ["https://upload.wikimedia.org/wikipedia/commons/e/ea/Notebooks.jpg", 1280, 960],
+  "angle-grinder": ["https://upload.wikimedia.org/wikipedia/commons/d/db/AngleGrinder.jpg", 1076, 646],
+  "steam-coal": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Bituminous_Coal.JPG/960px-Bituminous_Coal.JPG", 960, 640],
+};
+
 async function main() {
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("MONGODB_URI is not set (apps/web/.env)");
@@ -72,6 +95,7 @@ async function main() {
           inStock: p.inStock ?? true,
           status: "PUBLISHED",
           sortOrder: i,
+          images: demoPhotos[p.slug] ? [{ publicId: demoPhotos[p.slug][0], width: demoPhotos[p.slug][1], height: demoPhotos[p.slug][2] }] : [],
         },
       },
       { upsert: true },

@@ -18,7 +18,7 @@ type Props = { params: Promise<{ id: string }> };
 export default function AdminInvoicePage({ params }: Props) {
   return (
     <div className="px-4 py-8 md:px-6 print:p-0">
-      <Suspense fallback={<ContentSkeleton className="mx-auto max-w-[800px]" />}>
+      <Suspense fallback={<ContentSkeleton className="mx-auto max-w-[820px]" />}>
         <AdminInvoice params={params} />
       </Suspense>
     </div>
@@ -33,11 +33,11 @@ async function AdminInvoice({ params }: Props) {
 
   return (
     <>
-      <div className="mx-auto mb-4 flex max-w-[800px] flex-wrap items-center justify-between gap-3 print:hidden">
+      <div className="mx-auto mb-4 flex max-w-[820px] flex-wrap items-center justify-between gap-3 print:hidden">
         <BackLink href={`/admin/orders/${id}`}>Order {invoice.orderNo}</BackLink>
         <PrintButton label="Print or save as PDF" className={buttonClass.outline} />
       </div>
-      <InvoiceDocument invoice={invoice} phone={mainCall(await getContactNumbers())} />
+      <InvoiceDocument invoice={invoice} phoneNumber={mainCall(await getContactNumbers())} />
     </>
   );
 }

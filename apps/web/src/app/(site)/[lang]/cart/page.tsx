@@ -1,6 +1,7 @@
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { CartView } from "@/components/cart/CartView";
 import { privatePage } from "@/lib/seo";
+import { CheckoutSteps } from "@/components/cart/CheckoutSteps";
 
 export async function generateMetadata() {
   const dict = await getDictionary();
@@ -13,8 +14,11 @@ export default async function CartPage() {
   const p = dict.products;
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16">
-      <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{dict.cart.title}</h1>
+    <div className="mx-auto max-w-[1200px] px-4 py-10 md:px-6 md:py-14">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{dict.cart.title}</h1>
+        <CheckoutSteps steps={dict.cart.steps} current={0} label={dict.cart.stepsLabel} />
+      </div>
       <CartView
         locale={locale}
         labels={{

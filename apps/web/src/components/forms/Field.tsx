@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { AlertCircle } from "lucide-react";
 import { HONEYPOT_FIELD } from "@/lib/validation/common";
 import { cn } from "@/lib/utils";
 
@@ -43,8 +44,8 @@ export function Field({
         "aria-invalid": Boolean(error),
         "aria-describedby": describedBy,
         className: cn(
-          "h-11 w-full rounded-md border bg-card px-3 outline-none transition-colors focus:border-primary",
-          error ? "border-destructive" : "border-border",
+          "h-12 w-full rounded-md border bg-card px-3.5 text-base outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground/80 focus:border-primary focus:ring-3 focus:ring-primary/15",
+          error ? "border-destructive focus:border-destructive focus:ring-destructive/15" : "border-border hover:border-foreground/25",
         ),
       })}
       {hint && (
@@ -53,7 +54,8 @@ export function Field({
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="text-sm text-destructive">
+        <p id={`${id}-error`} className="flex items-start gap-1.5 text-sm text-destructive">
+          <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={2} />
           {error}
         </p>
       )}
@@ -75,19 +77,41 @@ export function Honeypot() {
 
 export function FormAlert({ children }: { children: React.ReactNode }) {
   return (
-    <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-      {children}
+    <p
+      role="alert"
+      className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+    >
+      <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={2} />
+      <span>{children}</span>
     </p>
   );
 }
 
-export function SubmitButton({ pending, label, pendingLabel }: { pending: boolean; label: string; pendingLabel: string }) {
+/** `accent` (orange) is only for Place Order, per the design system; every other form is `primary`. */
+export function SubmitButton({
+  pending,
+  label,
+  pendingLabel,
+  tone = "primary",
+}: {
+  pending: boolean;
+  label: string;
+  pendingLabel: string;
+  tone?: "primary" | "accent";
+}) {
   return (
     <button
       type="submit"
       disabled={pending}
-      className="h-12 w-full rounded-md bg-primary px-8 font-semibold text-on-primary transition-colors duration-200 hover:bg-primary-hover disabled:opacity-60 sm:w-auto"
+      aria-busy={pending}
+      className={cn(
+        "inline-flex h-12 w-full items-center justify-center gap-2 rounded-md px-8 font-semibold transition-colors duration-200 disabled:cursor-wait disabled:opacity-70 sm:w-auto",
+        tone === "accent" ? "bg-accent text-on-accent hover:bg-accent-hover" : "bg-primary text-on-primary hover:bg-primary-hover",
+      )}
     >
+      {pending && (
+        <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent" />
+      )}
       {pending ? pendingLabel : label}
     </button>
   );

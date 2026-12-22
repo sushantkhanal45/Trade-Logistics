@@ -73,3 +73,14 @@
     transition-duration: 0ms !important;
   }
 }
+
+/* Invoices print on one A4 sheet (FR-18). */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  body {
+    background: #fff;
+  }
+}

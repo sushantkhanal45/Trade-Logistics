@@ -27,22 +27,23 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SiteLayout({ children }: LayoutProps<"/[lang]">) {
   const locale = await getLocale();
   const dict = await getDictionary();
-  const whatsappNumber = mainWhatsApp(await getContactNumbers());
+  const numbers = await getContactNumbers();
+  const whatsappNumber = mainWhatsApp(numbers);
 
   return (
     <html lang={locale} className={`${mukta.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-2"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-2 focus:font-medium focus:shadow-lg"
         >
-          Skip to content
+          {dict.nav.skip}
         </a>
         <Header locale={locale} dict={dict} />
         <main id="main" className="flex-1">
           {children}
         </main>
-        <Footer locale={locale} dict={dict} />
+        <Footer locale={locale} dict={dict} numbers={numbers} />
         <WhatsAppFab locale={locale} number={whatsappNumber} label={dict.whatsapp.label} greeting={dict.whatsapp.greeting} />
       </body>
     </html>

@@ -2,7 +2,10 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { CategoryIcon } from "./CategoryIcon";
 
-/** Product photo, or the category's icon as a calm placeholder until photos are supplied. */
+/**
+ * Product photo in a fixed square (no layout shift), or the category's icon as a calm
+ * placeholder until photos are supplied. Inside a `group` link the photo zooms slightly on hover.
+ */
 export function ProductImage({
   src,
   alt,
@@ -21,10 +24,19 @@ export function ProductImage({
   return (
     <div className={cn("relative aspect-square overflow-hidden bg-muted", className)}>
       {src ? (
-        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" />
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          sizes={sizes}
+          preload={priority}
+          className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+        />
       ) : (
-        <div className="grid size-full place-items-center text-primary/60">
-          <CategoryIcon name={categoryIcon} className="size-10" />
+        <div className="grid size-full place-items-center">
+          <span className="grid size-[38%] max-h-24 max-w-24 min-h-10 min-w-10 place-items-center rounded-full bg-card text-primary/70 shadow-sm">
+            <CategoryIcon name={categoryIcon} className="size-1/2" />
+          </span>
         </div>
       )}
     </div>

@@ -1,49 +1,134 @@
 import Link from "next/link";
-import { MapPin } from "lucide-react";
+import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { site } from "@/config/site";
+import { whatsappLink } from "@/lib/whatsapp";
+import { displayNumber, mainCall, mainWhatsApp, type ContactNumber } from "@/lib/contact-numbers";
+import { Logo } from "./Logo";
 
-export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+const linkClass =
+  "inline-flex min-h-11 items-center text-muted-foreground transition-colors duration-200 hover:text-foreground md:min-h-9";
+
+/** `numbers` come from Admin → Settings (loaded once in the site layout). */
+export function Footer({ locale, dict, numbers }: { locale: Locale; dict: Dictionary; numbers: ContactNumber[] }) {
+  const columns = [
+    {
+      title: dict.footer.shop,
+      links: [
+        { href: "/products", label: dict.nav.products },
+        { href: "/quote", label: dict.nav.quote },
+        { href: "/cart", label: dict.nav.cart },
+        { href: "/delivery", label: dict.nav.delivery },
+      ],
+    },
+    {
+      title: dict.footer.company,
+      links: [
+        { href: "/about", label: dict.nav.about },
+        { href: "/import-export", label: dict.nav.importExport },
+        { href: "/contact", label: dict.nav.contact },
+      ],
+    },
+  ];
+  const phone = mainCall(numbers);
+  const whatsapp = whatsappLink(mainWhatsApp(numbers), dict.whatsapp.greeting);
+
   return (
     <footer className="mt-24 border-t border-border bg-card print:hidden">
-      <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-12 md:grid-cols-[2fr_1fr] md:px-6">
-        <div className="space-y-3">
-          <p className="font-semibold">{site.name[locale]}</p>
-          <p className="flex items-start gap-2 text-sm text-muted-foreground">
-            <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={1.5} />
-            {dict.footer.address}
-          </p>
-          <p className="text-sm text-muted-foreground">
-            {dict.about.registrationNo} {site.firmRegistration}
+      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-12 sm:grid-cols-2 md:px-6 md:py-14 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr] lg:gap-12">
+        <div className="sm:col-span-2 lg:col-span-1">
+          <Link href={`/${locale}`} aria-label={site.name[locale]} className="inline-flex min-h-11 items-center rounded-md">
+            <Logo name={site.name[locale]} />
+          </Link>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">{dict.footer.about}</p>
+          {/* FR-08: the firm certificate requires the registration number on signage. */}
+          <p className="mt-4 text-sm text-muted-foreground">
+            {dict.about.registrationNo} <span className="text-foreground">{site.firmRegistration}</span>
             {site.showPan && (
               <>
-                {" · "}PAN {site.pan}
+                {" · "}PAN <span className="text-foreground">{site.pan}</span>
               </>
             )}
           </p>
         </div>
-        <nav aria-label="Footer" className="-my-3 flex flex-wrap gap-x-5 text-sm md:justify-end lg:my-0 lg:gap-x-6 lg:gap-y-2">
-          {[
-            { href: "/about", label: dict.nav.about },
-            { href: "/products", label: dict.nav.products },
-            { href: "/import-export", label: dict.nav.importExport },
-            { href: "/delivery", label: dict.nav.delivery },
-            { href: "/contact", label: dict.nav.contact },
-            { href: "/legal/privacy", label: dict.footer.privacy },
-            { href: "/legal/terms", label: dict.footer.terms },
-          ].map((l) => (
-            <Link key={l.href} href={`/${locale}${l.href}`} className="inline-flex min-h-11 items-center text-muted-foreground hover:text-foreground lg:min-h-0"
-            >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
+
+        {columns.map((col) => (
+          <nav key={col.title} aria-label={col.title}>
+            <h2 className="text-sm font-semibold">{col.title}</h2>
+            <ul className="mt-2 text-sm md:mt-3">
+              {col.links.map((l) => (
+                <li key={l.href}>
+                  <Link href={`/${locale}${l.href}`} className={linkClass}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+
+        <div>
+          <h2 className="text-sm font-semibold">{dict.footer.getInTouch}</h2>
+          <ul className="mt-2 space-y-1 text-sm text-muted-foreground md:mt-3">
+            <li className="flex items-start gap-2.5 py-2">
+              <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={1.5} />
+              <span>{dict.footer.address}</span>
+            </li>
+            {/* Phone, WhatsApp and email appear only once the client supplies them (PRD: TBD). */}
+            {phone && (
+              <li>
+                <a href={`tel:+${phone}`} className={`${linkClass} gap-2.5`}>
+                  <Phone aria-hidden className="size-4 shrink-0" strokeWidth={1.5} />
+                  <span className="tabular-nums">{displayNumber(phone)}</span>
+                </a>
+              </li>
+            )}
+            {whatsapp && (
+              <li>
+                <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={`${linkClass} gap-2.5`}>
+                  <MessageCircle aria-hidden className="size-4 shrink-0" strokeWidth={1.5} />
+                  {dict.whatsapp.label}
+                </a>
+              </li>
+            )}
+            {site.email && (
+              <li>
+                <a href={`mailto:${site.email}`} className={`${linkClass} gap-2.5 break-all`}>
+                  <Mail aria-hidden className="size-4 shrink-0" strokeWidth={1.5} />
+                  {site.email}
+                </a>
+              </li>
+            )}
+          </ul>
+          <Link
+            href={`/${locale}/contact`}
+            className="mt-4 inline-flex h-11 items-center rounded-md border border-border px-4 text-sm font-semibold transition-colors duration-200 hover:border-primary hover:text-primary"
+          >
+            {dict.footer.contactPage}
+          </Link>
+        </div>
       </div>
+
+      {/* Extra bottom room on phones so the floating WhatsApp button never sits on these links. */}
       <div className="border-t border-border">
-        <p className="mx-auto max-w-[1200px] px-4 pt-5 pb-24 text-xs text-muted-foreground md:px-6 md:pb-5">
-          © {site.name[locale]}. {dict.footer.rights}
-        </p>
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-2 px-4 pb-24 pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between md:px-6 md:pb-5">
+          <p>
+            © {site.name[locale]}. {dict.footer.rights}
+          </p>
+          <ul className="flex gap-5">
+            <li>
+              <Link href={`/${locale}/legal/privacy`} className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0">
+                {dict.footer.privacy}
+              </Link>
+            </li>
+            <li>
+              <Link href={`/${locale}/legal/terms`} className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0">
+                {dict.footer.terms}
+              </Link>
+            </li>
+          </ul>
+        </div>
       </div>
     </footer>
   );

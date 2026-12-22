@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
@@ -7,6 +6,8 @@ import { formatNumber } from "@/lib/format";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
 import { Pagination } from "@/components/product/Pagination";
+import { QuoteBanner } from "@/components/product/QuoteBanner";
+import { CategoryIcon } from "@/components/product/CategoryIcon";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateStaticParams() {
@@ -40,12 +41,23 @@ function parsePage(value: string | string[] | undefined): number {
 
 function CategorySkeleton() {
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16" aria-busy="true">
-      <div className="h-4 w-48 rounded bg-muted" />
-      <div className="mt-4 h-10 w-64 rounded bg-muted" />
-      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 md:gap-4">
-        {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="aspect-[3/4] rounded-lg bg-muted" />
+    <div aria-busy="true">
+      <div className="border-b border-border bg-card">
+        <div className="mx-auto max-w-[1200px] px-4 py-10 md:px-6 md:py-12">
+          <div className="h-4 w-48 rounded bg-muted" />
+          <div className="mt-5 h-10 w-72 rounded bg-muted" />
+          <div className="mt-3 h-4 w-32 rounded bg-muted" />
+        </div>
+      </div>
+      <div className="mx-auto mt-10 grid max-w-[1200px] grid-cols-2 gap-3 px-4 sm:grid-cols-3 md:gap-5 md:px-6 lg:grid-cols-4">
+        {Array.from({ length: 8 }, (_, i) => (
+          <div key={i} className="overflow-hidden rounded-lg border border-border bg-card">
+            <div className="aspect-square animate-pulse bg-muted" />
+            <div className="space-y-2 p-4">
+              <div className="h-4 w-3/4 rounded bg-muted" />
+              <div className="h-5 w-1/2 rounded bg-muted" />
+            </div>
+          </div>
         ))}
       </div>
     </div>
@@ -68,46 +80,62 @@ async function CategoryContent({ params, searchParams }: Pick<Props, "params" | 
   const to = from + data.products.length - 1;
   const num = (v: number) => formatNumber(v, locale);
 
-  return (
-    <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16">
-      <Breadcrumbs
-        items={[
-          { label: dict.products.home, href: `/${locale}` },
-          { label: dict.products.title, href: `/${locale}/products` },
-          { label: data.name },
-        ]}
-      />
-      <h1 className="mt-4 text-3xl font-bold tracking-tight md:text-4xl">{data.name}</h1>
+  const icon = data.products[0]?.categoryIcon;
+  const countLabel = (data.total === 1 ? t.productOne : t.productMany).replace("{n}", num(data.total));
 
-      {data.products.length === 0 ? (
-        <p className="mt-6 text-muted-foreground">
-          {dict.products.emptyCategory}{" "}
-          <Link href={`/${locale}/quote`} className="font-medium text-primary hover:underline">
-            {dict.products.requestQuote}
-          </Link>
-        </p>
-      ) : (
-        <div className="mt-8">
-          {data.pageCount > 1 && (
-            <p className="mb-4 text-sm text-muted-foreground">
-              {t.showingRange
-                .replace("{from}", num(from))
-                .replace("{to}", num(to))
-                .replace("{total}", num(data.total))}
-            </p>
-          )}
-          <ProductGrid>
-            {data.products.map((p) => (
-              <li key={p.id}>
-                <ProductCard product={p} locale={locale} dict={dict} />
-              </li>
-            ))}
-          </ProductGrid>
-          <div className="mt-10">
-            <Pagination page={page} pageCount={data.pageCount} href={pageHref} locale={locale} labels={t} />
+  return (
+    <>
+      <section className="border-b border-border bg-card">
+        <div className="mx-auto max-w-[1200px] px-4 py-10 md:px-6 md:py-12">
+          <Breadcrumbs
+            items={[
+              { label: dict.products.home, href: `/${locale}` },
+              { label: dict.products.title, href: `/${locale}/products` },
+              { label: data.name },
+            ]}
+          />
+          <div className="mt-5 flex items-center gap-4">
+            {icon && (
+              <span className="hidden size-14 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary sm:grid">
+                <CategoryIcon name={icon} className="size-7" />
+              </span>
+            )}
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{data.name}</h1>
+              <p className="mt-1 text-muted-foreground">
+                {data.pageCount > 1
+                  ? t.showingRange.replace("{from}", num(from)).replace("{to}", num(to)).replace("{total}", num(data.total))
+                  : countLabel}
+              </p>
+            </div>
           </div>
         </div>
-      )}
-    </div>
+      </section>
+
+      <div className="mx-auto max-w-[1200px] px-4 py-10 md:px-6 md:py-14">
+        {data.products.length === 0 ? (
+          <p className="rounded-lg border border-dashed border-border bg-card p-6 text-muted-foreground">
+            {dict.products.emptyCategory}
+          </p>
+        ) : (
+          <>
+            <ProductGrid>
+              {data.products.map((p) => (
+                <li key={p.id}>
+                  <ProductCard product={p} locale={locale} dict={dict} />
+                </li>
+              ))}
+            </ProductGrid>
+            <div className="mt-10">
+              <Pagination page={page} pageCount={data.pageCount} href={pageHref} locale={locale} labels={t} />
+            </div>
+          </>
+        )}
+
+        <div className="mt-14">
+          <QuoteBanner href={`/${locale}/quote`} title={t.cantFindTitle} text={t.cantFindText} cta={t.requestQuote} />
+        </div>
+      </div>
+    </>
   );
 }

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { PRODUCT_STATUSES } from "@/models/enums";
-import { MAX_PRODUCT_PHOTOS, PRODUCT_PHOTO_ID } from "@/lib/product-photos";
+import { DEMO_PHOTO_URL, MAX_PRODUCT_PHOTOS, PRODUCT_PHOTO_ID } from "@/lib/product-photos";
 
 // Admin is English-only, so messages are shown as written.
 
@@ -23,7 +23,12 @@ const checkbox = z
   .transform((v) => v === "on");
 
 const photo = z.object({
-  publicId: z.string().regex(PRODUCT_PHOTO_ID, "A photo in the list was not uploaded through this form. Remove it and upload it again."),
+  publicId: z
+    .string()
+    .refine(
+      (v) => PRODUCT_PHOTO_ID.test(v) || DEMO_PHOTO_URL.test(v),
+      "A photo in the list was not uploaded through this form. Remove it and upload it again.",
+    ),
   width: z.number().int().positive(),
   height: z.number().int().positive(),
 });

@@ -16,16 +16,27 @@ export function PriceTag({
   labels: { estimated: string; askForPrice: string; per: string };
   size?: "md" | "lg";
 }) {
+  const large = size === "lg";
+
   if (price === null) {
-    return <p className="text-sm font-medium text-muted-foreground">{labels.askForPrice}</p>;
+    return (
+      <div>
+        <p className={cn("font-semibold text-primary", large ? "text-2xl" : "text-[15px]")}>{labels.askForPrice}</p>
+        <p className="text-sm text-muted-foreground">
+          {labels.per} {unit}
+        </p>
+      </div>
+    );
   }
   return (
     <div>
-      <p className="text-xs uppercase tracking-wide text-muted-foreground">{labels.estimated}</p>
-      <p className={cn("font-semibold", size === "lg" ? "text-3xl" : "text-lg")}>
-        {formatNpr(price, locale)}
-        <span className="ml-1 text-sm font-normal text-muted-foreground">
-          {labels.per} {unit}
+      <p className="text-xs font-medium text-muted-foreground">{labels.estimated}</p>
+      <p className="flex flex-wrap items-baseline gap-x-1.5">
+        <span className={cn("font-bold tabular-nums tracking-tight", large ? "text-4xl" : "text-lg")}>
+          {formatNpr(price, locale)}
+        </span>
+        <span className={cn("text-muted-foreground", large ? "text-base" : "text-sm")}>
+          / {unit}
         </span>
       </p>
     </div>
