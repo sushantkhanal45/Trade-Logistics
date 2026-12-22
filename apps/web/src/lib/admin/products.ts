@@ -4,6 +4,7 @@ import { connectDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/dal";
 import { photoUrl } from "@/lib/cloudinary";
 import type { ProductPhoto } from "@/lib/product-photos";
+import { DEMO_PRODUCT_SLUGS } from "@/lib/demo-products";
 import { AdminUserModel, CategoryModel, InquiryModel, PriceChangeModel, ProductModel, PRODUCT_STATUSES, QuoteRequestModel } from "@/models";
 
 // Admin reads are never cached: staff must see what is in the database right now.
@@ -187,4 +188,22 @@ export async function getDashboardCounts() {
     InquiryModel.countDocuments({ status: "NEW" }),
   ]);
   return { published, drafts, unpriced, outOfStock, newQuotes, newInquiries };
+}
+
+/** Which of these product ids still exist, so order and quote items only link to live products. */
+export async function existingProductIds(ids: (Types.ObjectId | null | undefined)[]): Promise<Set<string>> {
+  const wanted = ids.filter((id): id is Types.ObjectId => Boolean(id));
+  if (wanted.length === 0) return new Set();
+  const rows = await ProductModel.find({ _id: { $in: wanted } }).select("_id").lean();
+  return new Set(rows.map((r) => r._id.toString()));
+}
+
+export type DemoProductsInfo = { count: number; names: string[] };
+
+/** Demo products from the seed that are still in the catalogue. */
+export async function getDemoProducts(): Promise<DemoProductsInfo> {
+  await requireAdmin();
+  await connectDb();
+  const rows = await ProductModel.find({ slug: { $in: DEMO_PRODUCT_SLUGS } }).sort({ nameEn: 1 }).select("nameEn").lean();
+  return { count: rows.length, names: rows.map((r) => r.nameEn) };
 }

@@ -10,6 +10,7 @@ import type { CategoryField } from "@/lib/validation/category";
 import { CATEGORY_ICONS } from "@/models/enums";
 import { CATEGORY_ICON_SET } from "@/components/product/CategoryIcon";
 import { buttonClass, Checkbox, errorProps, Field, inputClass, Section } from "./form";
+import { DeleteSection } from "./DeleteSection";
 import { cn } from "@/lib/utils";
 
 const timeFormat = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
@@ -106,6 +107,8 @@ export function CategoryForm({
             <input
               id={fid("slug")}
               name="slug"
+              autoCapitalize="none"
+              autoCorrect="off"
               value={slug}
               onChange={(e) => {
                 setSlug(e.target.value.toLowerCase());
@@ -208,51 +211,19 @@ export function DeleteCategory({
   action,
   productCount,
 }: {
-  action: (state: DeleteCategoryState) => Promise<DeleteCategoryState>;
+  action: () => Promise<DeleteCategoryState>;
   productCount: number;
 }) {
-  const [state, dispatch, pending] = useActionState(action, { status: "idle" });
-  const [confirming, setConfirming] = useState(false);
-
   return (
-    <section className="rounded-lg border border-border bg-card p-5">
-      <h2 className="font-semibold">Delete category</h2>
-      {productCount > 0 ? (
-        <p className="mt-2 text-sm text-muted-foreground">
-          It has {productCount === 1 ? "1 product" : `${productCount} products`}, so it can&apos;t be deleted. Move them to
-          another category first, or untick “Show on the website” to hide it.
-        </p>
-      ) : (
-        <>
-          <p className="mt-2 text-sm text-muted-foreground">It has no products. Deleting it can&apos;t be undone.</p>
-          {state.status === "error" && (
-            <p role="alert" className="mt-3 text-sm text-destructive">
-              {state.message}
-            </p>
-          )}
-          <div className="mt-4 flex flex-wrap gap-3">
-            {confirming ? (
-              <>
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => startTransition(() => dispatch())}
-                  className={cn(buttonClass.primary, "bg-destructive hover:bg-destructive/90")}
-                >
-                  {pending ? "Deleting…" : "Yes, delete it"}
-                </button>
-                <button type="button" onClick={() => setConfirming(false)} className={buttonClass.outline}>
-                  Keep it
-                </button>
-              </>
-            ) : (
-              <button type="button" onClick={() => setConfirming(true)} className={cn(buttonClass.outline, "text-destructive")}>
-                Delete category
-              </button>
-            )}
-          </div>
-        </>
-      )}
-    </section>
+    <DeleteSection
+      title="Delete category"
+      description="It has no products. Deleting it can't be undone."
+      button="Delete category"
+      action={action}
+      blocked={
+        productCount > 0 &&
+        `It has ${productCount === 1 ? "1 product" : `${productCount} products`}, so it can't be deleted. Move them to another category first, or untick “Show on the website” to hide it.`
+      }
+    />
   );
 }

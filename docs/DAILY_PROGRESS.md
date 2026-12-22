@@ -22,6 +22,28 @@ Work performed each day. Newest day first.
 - Needs in `.env`: `RESEND_API_KEY`, `EMAIL_FROM` (on a domain verified in Resend), `OWNER_EMAIL`, `OUTBOX_SECRET`. Until then, emails wait and go out once the keys are set.
 - Tested against the local test database: checkout with an email and a payment ID, a quote request and an enquiry queued the right five emails; Resend's real API was reached (fake key rejected, emails kept for retry); with sending simulated, all five went out with the right recipient, subject and links, and the buyer's link was removed afterwards.
 
+### Planning: work split
+- Remaining work split between two developers by layer: Sujal refines the UI of every public and admin screen; Sushant handles data, integrations and launch. File ownership and rules for shared files are in `docs/WORK_SPLIT.md`, task lists in `docs/tasks/`.
+
+### Code: Launch preparation
+- `apps/web/vercel.json`: install from the repo root with `npm ci`, run in Mumbai (`bom1`, closest to Nepal), and call `/api/cron/outbox` every 15 minutes to retry emails and sheet rows.
+- `npm run env:check -w @pitl/web`: checks every environment variable is set and well-formed (Mongo URL, https site URL, Resend key, email addresses, WhatsApp digits, secret length, Google key) without printing any value. `--launch` makes launch items required and flags a local database, a test domain and admin passwords left on the host. Tested against the local `.env` and a file of deliberately wrong values.
+- `docs/DEPLOY.md`: step-by-step launch checklist: accounts and plans (Vercel Pro is needed for a business site and for the 15-minute schedule), Atlas in Mumbai, Cloudinary, Google, Resend domain, secrets, Vercel settings, domain, a live test list, and rollback.
+- Admin dashboard now also warns when emails aren't set up or keep failing (it only covered the Google Sheet before); "Try again" retries both.
+
+### Testing on Atlas and Cloudinary
+- Connected to MongoDB Atlas (Mumbai); transactions work. The connection string had no database name and was writing to `test`; set it to `pitl`.
+- Loaded the demo catalogue and tested on the real cluster and Cloudinary: admin login, product photo upload (shown on product, category and share preview, served as resized WebP), payment QR, a Nepal order with payment ID and verification giving invoice `INV-…-00001`, an order from India (a product not open for export correctly refused first), a quote and an enquiry, each queuing its sheet row and owner email.
+- Test records were removed afterwards and the counters reset, so real numbering starts at 00001; the demo catalogue stays for client demos.
+
+### Code: Automated tests
+- Checkout's cart checks and pricing moved into `lib/checkout-lines.ts` (no database needed), used by the checkout action.
+- Unit tests (Vitest, 53 tests, `npm test`): line problems (unavailable, not for export, below minimum), pricing in paisa with rounding, checkout form rules for Nepal and abroad, reference numbers in Nepal time, no duplicate numbers under 25 parallel requests, an aborted invoice giving its number back (on a throwaway MongoDB replica set), CSV parsing and the formula guard, the encrypted order link, NPR/Nepali number formatting, slugs, and the env check never printing values. Checked that the tests fail when the export rule or the transaction is broken on purpose.
+- Browser tests (Playwright, `npm run test:e2e`): a Nepal order in English through payment ID, admin verification and the buyer's invoice; an India order in Nepali refusing a Nepal-only product; and an India order waiting for freight confirmation. They run on a throwaway database with email, Sheets and Cloudinary off, in their own build folder, and read button labels from the dictionaries.
+
+### Code: Admin scrollbar
+- The window scrollbar is hidden in the admin panel (pages still scroll by wheel, touchpad and keyboard); the public site keeps it.
+
 ---
 
 ## 2026-12-21 (Mon)

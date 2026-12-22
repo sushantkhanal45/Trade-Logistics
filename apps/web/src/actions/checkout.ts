@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { connectDb } from "@/lib/db";
 import { deliverOutbox, enqueueBuyerConfirmation, enqueueEmail, enqueueSheetSync } from "@/lib/outbox";
 import { getProductsByIds } from "@/lib/catalog";
+import { findLineProblems, priceLines, type LineProblem } from "@/lib/checkout-lines";
 import { HOME_COUNTRY } from "@/lib/countries";
 import { newAccessToken } from "@/lib/order";
 import { nextReference } from "@/lib/reference-number";
@@ -13,8 +14,7 @@ import { checkoutSchema } from "@/lib/validation/checkout";
 import { site } from "@/config/site";
 import { OrderModel } from "@/models";
 
-/** Why a cart line can't be ordered as it stands. */
-export type LineProblem = "unavailable" | "notForExport" | "belowMinimum";
+export type { LineProblem };
 
 export type CheckoutState =
   | { status: "idle" }
@@ -76,28 +76,10 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
       (await getProductsByIds(data.lines.map((l) => l.productId), "en")).map((p) => [p.id, p]),
     );
 
-    const problems: Record<string, LineProblem> = {};
-    for (const line of data.lines) {
-      const p = products.get(line.productId);
-      if (!p || !p.cartAllowed || p.price === null) problems[line.productId] = "unavailable";
-      else if (!domestic && !p.exportAllowed) problems[line.productId] = "notForExport";
-      else if (p.minQty && line.quantity < p.minQty) problems[line.productId] = "belowMinimum";
-    }
+    const problems = findLineProblems(data.lines, products, domestic);
     if (Object.keys(problems).length) return { status: "cartChanged", problems };
 
-    const items = data.lines.map((line) => {
-      const p = products.get(line.productId)!;
-      const unitPricePaisa = Math.round(p.price! * 100);
-      return {
-        productId: p.id,
-        name: p.name,
-        unit: p.unit,
-        quantity: line.quantity,
-        unitPricePaisa,
-        lineTotalPaisa: Math.round(unitPricePaisa * line.quantity),
-      };
-    });
-    const subtotalPaisa = items.reduce((sum, i) => sum + i.lineTotalPaisa, 0);
+    const { items, subtotalPaisa } = priceLines(data.lines, products);
 
     // The buyer confirmed the total they saw; if a price moved since, show the new one first.
     if (Number(formData.get("seenSubtotalPaisa")) !== subtotalPaisa) return { status: "priceChanged" };

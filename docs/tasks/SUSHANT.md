@@ -4,16 +4,15 @@ Your part is everything behind the screens, and getting the site live. Sujal ref
 
 ## Now
 
-- [ ] Commit and push the bulk product import and export work (in progress in the other session).
-- [ ] Merge `sushant` into `main` so Sujal starts from the current code.
+- [x] Commit and push the bulk product import and export work.
+- [x] Merge `sushant` into `main` so Sujal starts from the current code.
 - [ ] Give Sujal a database to work with (an Atlas database name of his own, or local MongoDB).
 
 ## Data and integrations
 
-- [ ] **MongoDB Atlas:** connect, seed, and re-test admin, checkout and order on the real cluster.
-- [ ] **Cloudinary:** add the account keys and test product photo upload.
+- [x] **MongoDB Atlas:** connect, seed, and re-test admin, checkout and order on the real cluster.
+- [x] **Cloudinary:** add the account keys and test product photo upload.
 - [ ] **Google Sheets:** set up the service account and the record spreadsheet on the client's Google account.
-- [ ] **Google Drive:** a private folder for payment screenshots and invoices, linked from the sheet row.
 - [ ] **Client data:** enter the product list, prices and photos (through the admin or bulk import), and the logo.
 
 ## Business details (when the client sends them)
@@ -24,6 +23,10 @@ Your part is everything behind the screens, and getting the site live. Sujal ref
 - [ ] **Payment:** QR image and bank details (uploaded in Admin > Settings).
 - [ ] **Tax invoice:** the format, after the accountant confirms the PAN and VAT lines. You change what the invoice holds; Sujal styles how it looks.
 - [ ] **Export:** EXIM code, VAT on exports, the INR rate, and which products can be exported.
+
+## Quality
+
+- [x] **Automated tests:** unit tests (`npm test`) and browser tests of checkout, payment and invoice in English and Nepali (`npm run test:e2e`).
 
 ## Launch
 
@@ -38,7 +41,7 @@ Your part is everything behind the screens, and getting the site live. Sujal ref
   - Set `EMAIL_FROM`, `OWNER_EMAIL` and `OUTBOX_SECRET`.
 - [ ] **Atlas network access** for the host.
 - [ ] **First owner account** on the live database.
-- [ ] **`docs/DEPLOY.md`:** a step-by-step launch checklist.
+- [x] **`docs/DEPLOY.md`:** a step-by-step launch checklist, plus `vercel.json` and `npm run env:check`.
 - [ ] **Final test on the live site:**
   - A Nepal order and an international order.
   - A quote and an enquiry.

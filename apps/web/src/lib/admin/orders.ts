@@ -6,6 +6,7 @@ import { countryName, HOME_COUNTRY } from "@/lib/countries";
 import { getInvoiceSummary } from "@/lib/invoice";
 import { AdminUserModel, AuditLogModel, OrderModel } from "@/models";
 import { formatQuantity } from "./format";
+import { existingProductIds } from "./products";
 import { LEADS_PAGE_SIZE, pageInfo } from "./leads";
 import { ORDER_STATUS_LABELS, ORDER_TABS, TAB_STATUSES, type Fulfilment, type OrderStatus, type OrderTab } from "./order-workflow";
 
@@ -223,7 +224,10 @@ export async function getOrder(id: string): Promise<OrderDetail | null> {
     getInvoiceSummary(id),
   ]);
   if (!d) return null;
-  const verifier = d.verifiedById ? await AdminUserModel.findById(d.verifiedById).select("name").lean() : null;
+  const [verifier, liveProducts] = await Promise.all([
+    d.verifiedById ? AdminUserModel.findById(d.verifiedById).select("name").lean() : null,
+    existingProductIds(d.items.map((i) => i.productId)),
+  ]);
 
   return {
     id: d._id.toString(),
@@ -248,7 +252,8 @@ export async function getOrder(id: string): Promise<OrderDetail | null> {
       quantity: i.quantity,
       unitPricePaisa: i.unitPricePaisa,
       lineTotalPaisa: i.lineTotalPaisa,
-      productId: i.productId ? i.productId.toString() : null,
+      // Deleted products keep their line on the order but lose the link.
+      productId: i.productId && liveProducts.has(i.productId.toString()) ? i.productId.toString() : null,
     })),
     subtotalPaisa: d.subtotalPaisa,
     deliveryChargePaisa: d.deliveryChargePaisa ?? 0,

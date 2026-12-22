@@ -1,0 +1,115 @@
+import { expect, test, type Page } from "@playwright/test";
+import en from "../../src/i18n/dictionaries/en.json" with { type: "json" };
+import ne from "../../src/i18n/dictionaries/ne.json" with { type: "json" };
+
+// Labels come from the dictionaries, so rewording a button doesn't break the tests.
+type Dict = typeof en;
+const DICT: Record<"en" | "ne", Dict> = { en, ne: ne as Dict };
+
+const BASMATI = "/products/grocery/basmati-rice-25kg"; // NPR 3,200, open for export in the test database
+const LED_BULB = "/products/electrical/led-bulb-9w"; // NPR 180, Nepal only
+
+async function addToCart(page: Page, lang: "en" | "ne", path: string) {
+  // Wait until the page's scripts have loaded: a click before hydration does nothing.
+  await page.goto(`/${lang}${path}`, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: DICT[lang].products.add }).first().click();
+  await expect(page.getByText(DICT[lang].products.added).first()).toBeVisible();
+}
+
+async function fillCheckout(
+  page: Page,
+  fields: { country?: string; name: string; phone: string; email?: string; address: string; city?: string },
+) {
+  if (fields.country) await page.locator("select[name=country]").selectOption(fields.country);
+  await page.locator("input[name=name]").fill(fields.name);
+  await page.locator("input[name=phone]").fill(fields.phone);
+  if (fields.email) await page.locator("input[name=email]").fill(fields.email);
+  // Abroad, delivery is the only option and the choice is a hidden field.
+  const delivery = page.locator("input[type=radio][name=fulfilment][value=DELIVERY]");
+  if (await delivery.count()) await delivery.check();
+  await page.locator("input[name=address]").fill(fields.address);
+  if (fields.city) await page.locator("input[name=city]").fill(fields.city);
+  await page.locator("input[name=whatsappConsent]").check();
+  await page.locator("input[name=estimateAccepted]").check();
+}
+
+/** Places the order and returns the buyer's private order page URL. */
+async function placeOrder(page: Page, lang: "en" | "ne"): Promise<string> {
+  await page.getByRole("button", { name: DICT[lang].checkout.placeOrder }).click();
+  await page.waitForURL(/\/order\/PITL-\d{4}-\d{2}-\d{5}\?t=/);
+  return page.url();
+}
+
+test("Nepal order in English: pay by QR, admin verifies, buyer gets the invoice", async ({ page, browser }) => {
+  const t = DICT.en;
+  await addToCart(page, "en", BASMATI);
+  await page.goto("/en/checkout");
+  await fillCheckout(page, { name: "E2E Buyer Nepal", phone: "9800000001", email: "buyer@example.com", address: "Ward 5, Kapilvastu" });
+  const orderUrl = await placeOrder(page, "en");
+  const orderNo = orderUrl.match(/PITL-\d{4}-\d{2}-\d{5}/)![0];
+
+  await expect(page.getByText(t.order.status.PENDING_PAYMENT).first()).toBeVisible();
+  await expect(page.getByText(/NPR\s3,200/).first()).toBeVisible();
+
+  // The buyer sends the transaction ID from their payment app.
+  await page.getByLabel(t.order.refLabel).fill("E2E-TXN-0001");
+  await page.getByRole("button", { name: t.order.refSubmit }).click();
+  await expect(page.getByText(t.order.status.PAYMENT_SUBMITTED).first()).toBeVisible();
+
+  // The owner checks the bank app and marks the payment as received.
+  const admin = await browser.newPage();
+  await admin.goto("/admin/login");
+  await admin.locator("input[name=email]").fill(process.env.E2E_ADMIN_EMAIL!);
+  await admin.locator("input[name=password]").fill(process.env.E2E_ADMIN_PASSWORD!);
+  await admin.locator("main button[type=submit]").click();
+  await admin.waitForURL(/\/admin$/);
+  await admin.goto("/admin/orders");
+  await admin.getByRole("link", { name: "E2E Buyer Nepal" }).first().click();
+  await expect(admin.getByText(orderNo).first()).toBeVisible();
+  admin.once("dialog", (d) => d.accept());
+  await admin.getByRole("button", { name: "Payment received" }).click();
+  await expect(admin.getByText(/INV-\d{4}-\d{2}-00001/).first()).toBeVisible();
+  await admin.close();
+
+  // The buyer's page now links to the invoice, numbered from 00001.
+  await page.goto(orderUrl);
+  await expect(page.getByText(t.order.status.PAYMENT_VERIFIED).first()).toBeVisible();
+  await page.getByRole("link", { name: t.order.viewInvoice }).click();
+  await expect(page.getByText(/INV-\d{4}-\d{2}-00001/).first()).toBeVisible();
+  await expect(page.getByText(orderNo).first()).toBeVisible();
+  await expect(page.getByText("3,200.00", { exact: true }).filter({ visible: true }).first()).toBeVisible();
+});
+
+test("Order from India in Nepali: a Nepal-only product is refused", async ({ page }) => {
+  const t = DICT.ne;
+  await addToCart(page, "ne", LED_BULB);
+  await page.goto("/ne/checkout");
+  await page.locator("select[name=country]").selectOption("IN");
+  await expect(page.getByText(t.checkout.notForExport).first()).toBeVisible();
+  await expect(page.getByText(t.checkout.fixCart).first()).toBeVisible();
+
+  // Trying anyway keeps the buyer on checkout.
+  await fillCheckout(page, { name: "E2E Buyer India", phone: "+91 98000 00001", address: "Station Road", city: "Gorakhpur" });
+  await page.getByRole("button", { name: t.checkout.placeOrder }).click();
+  await expect(page).toHaveURL(/\/ne\/checkout/);
+});
+
+test("Order from India in Nepali: waits for the owner to confirm freight before payment", async ({ page }) => {
+  const t = DICT.ne;
+  await addToCart(page, "ne", BASMATI);
+  await page.goto("/ne/checkout");
+  await fillCheckout(page, {
+    country: "IN",
+    name: "E2E Buyer India",
+    phone: "+91 98000 00002",
+    address: "Station Road",
+    city: "Gorakhpur",
+  });
+  await placeOrder(page, "ne");
+
+  await expect(page.getByText(t.order.status.AWAITING_CONFIRMATION).first()).toBeVisible();
+  await expect(page.getByText(t.order.awaitingTitle).first()).toBeVisible();
+  // No QR yet: payment waits until freight and the final total are confirmed.
+  await expect(page.getByLabel(t.order.refLabel)).toHaveCount(0);
+  await expect(page.getByText("रु. ३,२००").first()).toBeVisible();
+});
