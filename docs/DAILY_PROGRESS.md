@@ -41,6 +41,9 @@ Work performed each day. Newest day first.
 - Unit tests (Vitest, 53 tests, `npm test`): line problems (unavailable, not for export, below minimum), pricing in paisa with rounding, checkout form rules for Nepal and abroad, reference numbers in Nepal time, no duplicate numbers under 25 parallel requests, an aborted invoice giving its number back (on a throwaway MongoDB replica set), CSV parsing and the formula guard, the encrypted order link, NPR/Nepali number formatting, slugs, and the env check never printing values. Checked that the tests fail when the export rule or the transaction is broken on purpose.
 - Browser tests (Playwright, `npm run test:e2e`): a Nepal order in English through payment ID, admin verification and the buyer's invoice; an India order in Nepali refusing a Nepal-only product; and an India order waiting for freight confirmation. They run on a throwaway database with email, Sheets and Cloudinary off, in their own build folder, and read button labels from the dictionaries.
 
+### Code: Checks on GitHub
+- GitHub Actions workflow: on every pull request into `main` (and push to `main`), one job runs typecheck, lint and the unit tests, another runs the browser tests in Chromium. No real keys are used; failure screenshots and traces are kept for 7 days.
+
 ### Code: Admin scrollbar
 - The window scrollbar is hidden in the admin panel (pages still scroll by wheel, touchpad and keyboard); the public site keeps it.
 
