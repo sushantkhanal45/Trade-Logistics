@@ -6,6 +6,18 @@ Work performed each day. Newest day first.
 
 ## 2026-12-22 (Tue)
 
+### Code: Correct an order before payment (FR-16, FR-18)
+- On an order that isn't paid yet (including one where the buyer has sent a payment ID), the admin clicks **Correct items** to change a quantity or price per unit, or remove an item, e.g. a discount agreed on WhatsApp or goods out of stock.
+- The new subtotal and total show as you type, with each old value under its field. A reason is required, and an order must keep at least one item (to drop everything, cancel it).
+- If the buyer has already sent a payment ID, the form warns to check that the amount paid matches the new total before confirming.
+- The server recalculates every line (same rounding as checkout), keeps each line's product link, adds the delivery/freight charge, and refuses the change if someone else changed the order meanwhile. The order's history shows what changed (e.g. "quantity 1 → 2, price NPR 3,200 → NPR 3,000; removed LED Bulb") with the reason, and the sheet row is updated.
+- The buyer's order page shows the new total. The invoice is issued from the corrected lines when the payment is confirmed. Confirming a payment now also checks the total hasn't changed since the page was loaded, so an invoice can't carry an old total.
+- Once paid, the order can no longer be corrected.
+- Tests: 16 unit tests (recalculation, rounding, removals, refusals, rupee amounts); one browser test from order to invoice. Breaking the total on purpose makes it fail.
+
+### Code: Checkout uses the server's cart rules
+- The checkout page now uses the same rules and rounding as the server instead of its own copy. It also catches an item below its minimum order quantity straight away, instead of only after the server refuses the order.
+
 ### Code: Phone and WhatsApp numbers in the admin
 - The business numbers are now entered in **Admin → Settings → Phone and WhatsApp numbers** instead of a server variable, so a new number needs no redeploy. Saving updates every page at once.
 - Up to 5 numbers, each with an optional label in English and Nepali (e.g. "India orders"), and ticks for WhatsApp and calls.

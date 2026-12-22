@@ -46,6 +46,11 @@ export const TAB_STATUSES: Record<Exclude<OrderTab, "ALL">, OrderStatus[]> = {
 
 /** Delivery/freight can be set until the buyer has paid. */
 export const CHARGE_EDITABLE: OrderStatus[] = ["AWAITING_CONFIRMATION", "PENDING_PAYMENT", "PLACED"];
+/**
+ * Quantities and prices can be corrected until payment is confirmed (FR-16). That includes a
+ * reported payment, e.g. when the buyer paid a discount agreed on WhatsApp.
+ */
+export const ITEMS_EDITABLE: OrderStatus[] = ["AWAITING_CONFIRMATION", "PENDING_PAYMENT", "PLACED", "PAYMENT_SUBMITTED"];
 /** Payment can be confirmed once a total is fixed (also for payments reported by phone). */
 export const VERIFIABLE: OrderStatus[] = ["PENDING_PAYMENT", "PLACED", "PAYMENT_SUBMITTED"];
 /** Cancelling needs no refund before money has been confirmed. */

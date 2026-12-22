@@ -8,6 +8,8 @@ import { formatNpr } from "@/lib/format";
 import { BackLink } from "@/components/admin/BackLink";
 import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
 import { OrderActions } from "@/components/admin/OrderActions";
+import { OrderItemsEditor } from "@/components/admin/OrderItemsEditor";
+import { ITEMS_EDITABLE } from "@/lib/admin/order-workflow";
 import { OrderStatusBadge } from "@/components/admin/OrderStatusBadge";
 import { ContactActions, Detail, Missing, Section } from "@/components/admin/leads";
 
@@ -116,6 +118,16 @@ async function OrderDetailView({ params }: { params: Promise<{ id: string }> }) 
               <dt className="font-medium">Total</dt>
               <dd className="text-right font-semibold">{npr(order.totalPaisa)}</dd>
             </dl>
+            {ITEMS_EDITABLE.includes(order.status) && (
+              <OrderItemsEditor
+                action={updateOrder.bind(null, order.id)}
+                status={order.status}
+                lines={order.items}
+                deliveryChargePaisa={order.deliveryChargePaisa}
+                totalPaisa={order.totalPaisa}
+                paymentReported={order.status === "PAYMENT_SUBMITTED"}
+              />
+            )}
           </Section>
 
           <Section title="Payment">

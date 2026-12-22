@@ -36,6 +36,15 @@ export function findLineProblems(
 }
 
 /**
+ * One line's price in paisa. The checkout page and the server both use this, so the
+ * total a buyer sees matches the order to the paisa.
+ */
+export function linePaisa(price: number, quantity: number): { unitPricePaisa: number; lineTotalPaisa: number } {
+  const unitPricePaisa = Math.round(price * 100);
+  return { unitPricePaisa, lineTotalPaisa: Math.round(unitPricePaisa * quantity) };
+}
+
+/**
  * Prices the cart from the catalog, in paisa so totals add up exactly. Call it only after
  * findLineProblems returned nothing: every product must be present and priced.
  */
@@ -46,15 +55,7 @@ export function priceLines(
   const items = lines.map((line) => {
     const p = products.get(line.productId);
     if (!p || p.price === null) throw new Error(`No price for product ${line.productId}`);
-    const unitPricePaisa = Math.round(p.price * 100);
-    return {
-      productId: p.id,
-      name: p.name,
-      unit: p.unit,
-      quantity: line.quantity,
-      unitPricePaisa,
-      lineTotalPaisa: Math.round(unitPricePaisa * line.quantity),
-    };
+    return { productId: p.id, name: p.name, unit: p.unit, quantity: line.quantity, ...linePaisa(p.price, line.quantity) };
   });
   return { items, subtotalPaisa: items.reduce((sum, i) => sum + i.lineTotalPaisa, 0) };
 }

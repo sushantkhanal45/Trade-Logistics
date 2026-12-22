@@ -6,6 +6,7 @@ import { countryName, HOME_COUNTRY } from "@/lib/countries";
 import { getInvoiceSummary } from "@/lib/invoice";
 import { AdminUserModel, AuditLogModel, OrderModel } from "@/models";
 import { formatQuantity } from "./format";
+import type { LineChange } from "./order-edit";
 import { existingProductIds } from "./products";
 import { LEADS_PAGE_SIZE, pageInfo } from "./leads";
 import { ORDER_STATUS_LABELS, ORDER_TABS, TAB_STATUSES, type Fulfilment, type OrderStatus, type OrderTab } from "./order-workflow";
@@ -39,6 +40,8 @@ export type OrderList = {
 };
 
 export type OrderLine = {
+  /** The line's own id, so a correction changes exactly this line. */
+  lineId: string;
   name: string;
   unit: string;
   quantity: number;
@@ -171,7 +174,17 @@ type ActivityData = {
   totalPaisa?: number;
   transactionId?: string;
   invoiceNo?: string;
+  changes?: LineChange[];
 };
+
+function describeChange(c: LineChange): string {
+  if ("removed" in c) return `removed ${c.name}`;
+  const parts = [
+    c.quantity && `quantity ${formatQuantity(c.quantity[0], c.unit)} → ${formatQuantity(c.quantity[1], c.unit)}`,
+    c.unitPricePaisa && `price ${npr(c.unitPricePaisa[0])} → ${npr(c.unitPricePaisa[1])}`,
+  ].filter(Boolean);
+  return `${c.name} ${parts.join(", ")}`;
+}
 
 function summarise(action: string, d: ActivityData): string {
   switch (action) {
@@ -187,6 +200,8 @@ function summarise(action: string, d: ActivityData): string {
       return "marked the order refunded and cancelled its invoice";
     case "order.note":
       return "added a note";
+    case "order.edit-items":
+      return `corrected the items: ${(d.changes ?? []).map(describeChange).join("; ")}; total ${npr(d.totalPaisa ?? 0)}`;
     default:
       return d.to ? `moved it to ${ORDER_STATUS_LABELS[d.to]}` : "updated the order";
   }
@@ -247,6 +262,7 @@ export async function getOrder(id: string): Promise<OrderDetail | null> {
     postalCode: d.postalCode ?? null,
     notes: d.notes ?? null,
     items: d.items.map((i) => ({
+      lineId: i._id.toString(),
       name: i.name,
       unit: i.unit,
       quantity: i.quantity,

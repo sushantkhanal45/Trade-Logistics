@@ -11,6 +11,7 @@ import { deliverOutbox, enqueueSheetSync } from "@/lib/outbox";
 import {
   CANCELLABLE,
   CHARGE_EDITABLE,
+  ITEMS_EDITABLE,
   nextStep,
   ORDER_STATUS_LABELS,
   REFUNDABLE,
@@ -18,6 +19,7 @@ import {
   type OrderStatus,
 } from "@/lib/admin/order-workflow";
 import { nextReference } from "@/lib/reference-number";
+import { applyLineEdits, lineEditsSchema, type LineChange } from "@/lib/admin/order-edit";
 import { AuditLogModel, InvoiceModel, ORDER_STATUSES, OrderModel } from "@/models";
 
 export type OrderActionState =
@@ -53,6 +55,14 @@ const intents = z.discriminatedUnion("intent", [
   z.object({ intent: z.literal("cancel"), reason }),
   z.object({ intent: z.literal("refund"), reason }),
   z.object({ intent: z.literal("note"), note: note.min(1, "Write a note.") }),
+  z.object({
+    intent: z.literal("editItems"),
+    /** The lines as the form shows them, as JSON; lines left out are removed. */
+    lines: z.string().max(50_000),
+    /** The total the admin was looking at, so a change made meanwhile isn't overwritten. */
+    seenTotalPaisa: z.coerce.number().int(),
+    reason,
+  }),
 ]);
 
 /**
@@ -74,13 +84,15 @@ export async function updateOrder(id: string, _prev: OrderActionState, formData:
   const status = from.data;
 
   await connectDb();
-  const order = await OrderModel.findById(id).select("status fulfilment subtotalPaisa totalPaisa").lean();
+  const order = await OrderModel.findById(id).select("status fulfilment subtotalPaisa totalPaisa deliveryChargePaisa items").lean();
   if (!order) return { status: "error", message: "This order no longer exists." };
   if (order.status !== status) return conflict(order.status);
 
   // What to change, which statuses allow it, and what the audit log records.
   let set: Record<string, unknown> = {};
   let unset: Record<string, 1> = {};
+  /** Extra conditions the update must still match (besides the status). */
+  let match: Record<string, unknown> = {};
   let allowed: OrderStatus[];
   let to: OrderStatus = status;
   let data: Record<string, unknown> = {};
@@ -103,6 +115,8 @@ export async function updateOrder(id: string, _prev: OrderActionState, formData:
       to = "PAYMENT_VERIFIED";
       set = { transactionId: input.transactionId, verifiedById: admin.id, verifiedAt: new Date(), ...(input.manualBillNo && { manualBillNo: input.manualBillNo }) };
       unset = { rejectionReason: 1, expiresAt: 1 };
+      // The invoice copies this total: refuse if the items were corrected since it was read.
+      match = { totalPaisa: order.totalPaisa };
       data = { transactionId: input.transactionId, ...(input.note && { note: input.note }) };
       done = "Payment confirmed.";
       break;
@@ -141,6 +155,47 @@ export async function updateOrder(id: string, _prev: OrderActionState, formData:
       data = { note: input.note };
       done = "Note added.";
       break;
+    case "editItems": {
+      allowed = ITEMS_EDITABLE;
+      if (input.seenTotalPaisa !== order.totalPaisa) return changedMeanwhile();
+      let edits;
+      try {
+        edits = lineEditsSchema.safeParse(JSON.parse(input.lines));
+      } catch {
+        return { status: "error", message: "Could not read the items. Reload the page and try again." };
+      }
+      if (!edits.success) return { status: "invalid", field: "lines", message: edits.error.issues[0]?.message ?? "Check the items." };
+      const current = order.items.map((i) => ({
+        lineId: i._id.toString(),
+        name: i.name,
+        unit: i.unit,
+        quantity: i.quantity,
+        unitPricePaisa: i.unitPricePaisa,
+      }));
+      const result = applyLineEdits(current, edits.data);
+      if (!result.ok) return { status: "invalid", field: "lines", message: result.message };
+
+      const total = result.subtotalPaisa + (order.deliveryChargePaisa ?? 0);
+      const byId = new Map(order.items.map((i) => [i._id.toString(), i]));
+      set = {
+        // Each line keeps its id and product link; only quantity, price and total change.
+        items: result.lines.map((l) => ({
+          ...byId.get(l.lineId),
+          quantity: l.quantity,
+          unitPricePaisa: l.unitPricePaisa,
+          lineTotalPaisa: l.lineTotalPaisa,
+        })),
+        subtotalPaisa: result.subtotalPaisa,
+        totalPaisa: total,
+      };
+      match = { totalPaisa: order.totalPaisa };
+      data = { changes: result.changes satisfies LineChange[], subtotalPaisa: result.subtotalPaisa, totalPaisa: total, reason: input.reason };
+      done =
+        status === "PAYMENT_SUBMITTED"
+          ? "Items corrected. The buyer already sent a payment: check it matches the new total before you confirm it."
+          : "Items corrected. The buyer sees the new total on their order page.";
+      break;
+    }
   }
 
   if (!allowed.includes(status)) {
@@ -154,7 +209,7 @@ export async function updateOrder(id: string, _prev: OrderActionState, formData:
       invoiceNo = null; // the callback is retried on transient errors
       if (Object.keys(set).length || Object.keys(unset).length) {
         const res = await OrderModel.updateOne(
-          { _id: id, status },
+          { _id: id, status, ...match },
           { ...(Object.keys(set).length && { $set: set }), ...(Object.keys(unset).length && { $unset: unset }) },
           { session },
         );
@@ -190,7 +245,7 @@ export async function updateOrder(id: string, _prev: OrderActionState, formData:
     if (outcome === "conflict") {
       const current = await OrderModel.findById(id).select("status").lean();
       if (!current) return { status: "error", message: "This order no longer exists." };
-      return conflict(current.status);
+      return current.status === status ? changedMeanwhile() : conflict(current.status);
     }
     if (invoiceNo) done = `Payment confirmed. Invoice ${invoiceNo} issued.`;
   } catch (err) {
@@ -205,6 +260,11 @@ export async function updateOrder(id: string, _prev: OrderActionState, formData:
 }
 
 const kebab = (s: string) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+
+function changedMeanwhile(): OrderActionState {
+  revalidatePath("/admin", "layout");
+  return { status: "error", message: "Someone else changed this order meanwhile. The page now shows the latest; check it and try again." };
+}
 
 function conflict(current: OrderStatus): OrderActionState {
   revalidatePath("/admin", "layout");
