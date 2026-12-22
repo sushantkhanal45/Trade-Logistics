@@ -65,22 +65,17 @@ const CHECKS: Check[] = [
     test: (v) => email(v.match(/<([^>]+)>\s*$/)?.[1] ?? v) && 'use "Name <name@your-domain>"',
   },
   { key: "OWNER_EMAIL", need: "launch", test: email },
-  {
-    key: "NEXT_PUBLIC_WHATSAPP_NUMBER",
-    need: "launch",
-    test: (v) => (/^\d{8,15}$/.test(v) ? null : "digits only, with country code (e.g. 977…)"),
-  },
   { key: "NEXT_PUBLIC_CONTACT_EMAIL", need: "optional", test: email },
   { key: "CLOUDINARY_CLOUD_NAME", need: "launch" },
   { key: "CLOUDINARY_API_KEY", need: "launch" },
   { key: "CLOUDINARY_API_SECRET", need: "launch" },
-  { key: "GOOGLE_SERVICE_ACCOUNT_EMAIL", need: "launch", test: email },
   {
-    key: "GOOGLE_PRIVATE_KEY",
+    key: "GOOGLE_SCRIPT_URL",
     need: "launch",
-    test: (v) => (v.includes("BEGIN PRIVATE KEY") ? null : "paste the whole private_key from the JSON key"),
+    test: (v) =>
+      /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(v) ? null : "the web app URL from Deploy, ending in /exec",
   },
-  { key: "GOOGLE_SHEET_ID", need: "launch" },
+  { key: "GOOGLE_SCRIPT_SECRET", need: "launch", test: longSecret },
   // Used only by `npm run admin:create` on a developer's machine.
   { key: "ADMIN_EMAIL", need: "local" },
   { key: "ADMIN_NAME", need: "local" },

@@ -3,6 +3,7 @@ import en from "@/i18n/dictionaries/en.json";
 import { LOGO_SRC } from "@/components/layout/Logo";
 import { site } from "@/config/site";
 import type { InvoiceView } from "@/lib/invoice";
+import { displayNumber } from "@/lib/contact-numbers";
 
 // The invoice as a page that prints on one A4 sheet (FR-18). English only: it is a
 // business record. Tax wording (PAN, VAT) follows site config and stays off until approved.
@@ -16,9 +17,10 @@ const quantity = (q: number, unit: string) => (/^\d/.test(unit) ? `${q} × ${uni
 
 const label = "text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase";
 
-export function InvoiceDocument({ invoice }: { invoice: InvoiceView }) {
+/** `phoneNumber` is the business number for calls from Admin → Settings, or null while none is set. */
+export function InvoiceDocument({ invoice, phoneNumber }: { invoice: InvoiceView; phoneNumber: string | null }) {
   const cancelled = invoice.status === "CANCELLED";
-  const phone = site.whatsappNumber ? `+${site.whatsappNumber.replace(/\D/g, "")}` : "";
+  const phone = phoneNumber ? displayNumber(phoneNumber) : "";
 
   return (
     <article className="relative mx-auto w-full max-w-[820px] overflow-hidden rounded-xl border border-border bg-card text-sm shadow-sm [print-color-adjust:exact] print:max-w-none print:rounded-none print:border-0 print:shadow-none">

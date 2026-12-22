@@ -29,6 +29,8 @@ type QuoteFormProps = {
   preselectedSlug?: string;
   fromCart: boolean;
   labels: Labels;
+  /** Main WhatsApp number from Admin → Settings; null hides the WhatsApp button. */
+  whatsappNumber: string | null;
 };
 
 /** Remounting on "Send another request" clears the action state and every field. */
@@ -49,6 +51,7 @@ function QuoteFormRound({
   preselectedSlug,
   fromCart,
   labels: t,
+  whatsappNumber,
   onReset,
 }: QuoteFormProps & { onReset: () => void }) {
   const [state, formAction, pending] = useActionState(submitQuote, initialState);
@@ -92,7 +95,7 @@ function QuoteFormRound({
   };
 
   if (state.status === "success") {
-    const waHref = whatsappLink(t.whatsappMessage.replace("{ref}", state.refNo));
+    const waHref = whatsappLink(whatsappNumber, t.whatsappMessage.replace("{ref}", state.refNo));
     return (
       <FormSuccess title={t.successTitle} refLabel={t.successText} refNo={state.refNo} next={t.successNext}>
         {waHref && (

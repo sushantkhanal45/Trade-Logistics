@@ -26,6 +26,8 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/seo";
 import { formatNumber } from "@/lib/format";
 import { whatsappLink } from "@/lib/whatsapp";
+import { getContactNumbers } from "@/lib/contact";
+import { mainWhatsApp } from "@/lib/contact-numbers";
 import { cn } from "@/lib/utils";
 
 const trustIcons: LucideIcon[] = [Layers, Truck, Globe2];
@@ -77,8 +79,9 @@ export default async function HomePage() {
   const lgLastSpan = ({ 1: "lg:col-span-4", 2: "lg:col-span-3", 3: "lg:col-span-2" } as const)[
     (lgCells % 4) as 1 | 2 | 3
   ];
-  const whatsapp = whatsappLink(dict.whatsapp.greeting);
-  const whatsappQuote = whatsappLink(t.whatsappQuote);
+  const mainNumber = mainWhatsApp(await getContactNumbers());
+  const whatsapp = whatsappLink(mainNumber, dict.whatsapp.greeting);
+  const whatsappQuote = whatsappLink(mainNumber, t.whatsappQuote);
   const count = (n: number) => (n === 1 ? t.productOne : t.productMany).replace("{n}", formatNumber(n, locale));
   // Latin headings are set tight; Devanagari needs room for vowel signs above and below.
   const headingType = locale === "ne" ? "leading-[1.35]" : "leading-tight tracking-tight";

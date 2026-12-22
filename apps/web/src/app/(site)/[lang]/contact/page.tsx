@@ -3,6 +3,8 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { site } from "@/config/site";
 import { whatsappLink } from "@/lib/whatsapp";
+import { getContactNumbers } from "@/lib/contact";
+import { displayNumber, mainCall, mainWhatsApp } from "@/lib/contact-numbers";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { PageIntro } from "@/components/content/PageIntro";
 import { pageMetadata } from "@/lib/seo";
@@ -17,10 +19,10 @@ export default async function ContactPage() {
   const dict = await getDictionary();
   const t = dict.contact;
 
-  const phone = site.whatsappNumber.replace(/\D/g, "");
-  // 97798XXXXXXXX → "+977 98XXXXXXXX", the way Nepali numbers are usually written.
-  const phoneDisplay = phone.startsWith("977") ? `+977 ${phone.slice(3)}` : `+${phone}`;
-  const whatsapp = whatsappLink(dict.whatsapp.greeting);
+  // Every number from Admin → Settings; the buttons below use the main ones.
+  const numbers = await getContactNumbers();
+  const phone = mainCall(numbers);
+  const whatsapp = whatsappLink(mainWhatsApp(numbers), dict.whatsapp.greeting);
   const mapQuery = encodeURIComponent(site.mapQuery);
 
   return (
@@ -45,11 +47,34 @@ export default async function ContactPage() {
                 <span className="block font-medium">{site.name[locale]}</span>
                 {dict.footer.address}
               </DetailRow>
-              {phone && (
+              {numbers.length > 0 && (
                 <DetailRow icon={<Phone aria-hidden className="size-5" strokeWidth={1.5} />} label={t.phoneLabel}>
-                  <a href={`tel:+${phone}`} className="font-medium hover:text-primary">
-                    {phoneDisplay}
-                  </a>
+                  <ul className="space-y-3">
+                    {numbers.map((n) => {
+                      const label = locale === "ne" ? (n.labelNe ?? n.labelEn) : n.labelEn;
+                      // With one number the big button below is enough.
+                      const chat = numbers.length > 1 && n.whatsapp ? whatsappLink(n.number, dict.whatsapp.greeting) : null;
+                      return (
+                        <li key={n.number}>
+                          {label && <span className="block text-sm text-muted-foreground">{label}</span>}
+                          <span className="flex flex-wrap items-baseline gap-x-4">
+                            {n.call ? (
+                              <a href={`tel:+${n.number}`} className="font-medium hover:text-primary">
+                                {displayNumber(n.number)}
+                              </a>
+                            ) : (
+                              <span className="font-medium">{displayNumber(n.number)}</span>
+                            )}
+                            {chat && (
+                              <a href={chat} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-primary hover:underline">
+                                WhatsApp
+                              </a>
+                            )}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </DetailRow>
               )}
               {site.email && (

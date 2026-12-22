@@ -19,6 +19,8 @@ import { HOME_COUNTRY, countryName } from "@/lib/countries";
 import { formatInrApprox, formatNpr, formatNumber } from "@/lib/format";
 import { getPaymentQr, type BuyerOrder } from "@/lib/order";
 import { whatsappLink } from "@/lib/whatsapp";
+import { getContactNumbers } from "@/lib/contact";
+import { mainWhatsApp } from "@/lib/contact-numbers";
 import { cn } from "@/lib/utils";
 import { PaymentReferenceForm } from "./PaymentReferenceForm";
 import { CopyButton } from "./CopyButton";
@@ -327,7 +329,7 @@ export function InvoiceLink({
 }
 
 /** FR-15: the buyer can send the order to the business on WhatsApp with one tap. */
-export function WhatsAppButton({ order, locale, dict }: { order: BuyerOrder; locale: Locale; dict: Dictionary }) {
+export async function WhatsAppButton({ order, locale, dict }: { order: BuyerOrder; locale: Locale; dict: Dictionary }) {
   const o = dict.order;
   const items = order.items.map((i) => `- ${i.name}: ${formatNumber(i.quantity, locale)} × ${i.unit}`).join("\n");
   const place = [order.address, order.city, order.region, order.postalCode, countryName(order.country, locale)]
@@ -342,7 +344,7 @@ export function WhatsAppButton({ order, locale, dict }: { order: BuyerOrder; loc
   });
   if (order.transactionId) message += `\n${fill(o.whatsappTxn, { transactionId: order.transactionId })}`;
 
-  const href = whatsappLink(message);
+  const href = whatsappLink(mainWhatsApp(await getContactNumbers()), message);
   if (!href) return null;
   return (
     <a

@@ -1,8 +1,7 @@
 /**
  * Business details from the registration certificates (see PRD).
- * Contact number is NOT set: the only number on the certificates belongs to
- * the government office that issued them. Set NEXT_PUBLIC_WHATSAPP_NUMBER
- * (international format, digits only, e.g. 97798XXXXXXXX) once the client gives it.
+ * Phone and WhatsApp numbers are not here: the owner sets them in Admin → Settings
+ * (lib/contact.ts), so a new number needs no redeploy.
  */
 export const site = {
   name: {
@@ -10,8 +9,6 @@ export const site = {
     ne: "पवन इन्टरनेशनल ट्रेड एण्ड लजिस्टिक्स",
   },
   shortName: "Pawan Trade",
-  /** One number for both WhatsApp and tap-to-call (PRD FR-06). */
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "",
   /** Business email; hidden on the site until set (PRD: TBD). */
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "",
   /**
