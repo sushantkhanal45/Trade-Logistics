@@ -1,16 +1,18 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { categorySlugs } from "@/config/site";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
-import { CATEGORY_PAGE_SIZE, getCategoryProducts } from "@/lib/catalog";
+import { CATEGORY_PAGE_SIZE, getCategoryParams, getCategoryProducts } from "@/lib/catalog";
 import { formatNumber } from "@/lib/format";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
 import { Pagination } from "@/components/product/Pagination";
 
 export async function generateStaticParams() {
-  return categorySlugs.map((category) => ({ category }));
+  const params = await getCategoryParams();
+  // Cache Components needs at least one param to build. With an empty database,
+  // a placeholder is used; the category isn't found and the page 404s.
+  return params.length > 0 ? params : [{ category: "__placeholder__" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/products/[category]">) {

@@ -1,12 +1,12 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import type { ProductFormState } from "@/actions/admin/products";
 import type { CategoryOption, ProductEditData } from "@/lib/admin/products";
 import { slugify, type ProductField } from "@/lib/validation/product";
 import { ProductPhotos } from "./ProductPhotos";
-import { buttonClass, errorProps, Field, inputClass, textareaClass } from "./form";
+import { buttonClass, Checkbox, errorProps, Field, inputClass, Section, textareaClass } from "./form";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -125,6 +125,7 @@ export function ProductForm({ action, categories, product, publicHref }: Props) 
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
+                  {c.isPublished ? "" : " (hidden)"}
                   {c.cartBlocked ? " (not sold online)" : ""}
                 </option>
               ))}
@@ -244,27 +245,5 @@ export function ProductForm({ action, categories, product, publicHref }: Props) 
         )}
       </div>
     </form>
-  );
-}
-
-function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
-  return (
-    <section className="rounded-lg border border-border bg-card p-5 md:p-6">
-      <h2 className="text-lg font-semibold">{title}</h2>
-      {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
-      <div className="mt-5">{children}</div>
-    </section>
-  );
-}
-
-function Checkbox({ name, label, hint, defaultChecked }: { name: string; label: string; hint: string; defaultChecked: boolean }) {
-  return (
-    <label className="flex cursor-pointer items-start gap-3">
-      <input type="checkbox" name={name} defaultChecked={defaultChecked} className="mt-1 size-5 shrink-0 accent-primary" />
-      <span>
-        <span className="font-medium">{label}</span>
-        <span className="block text-sm text-muted-foreground">{hint}</span>
-      </span>
-    </label>
   );
 }

@@ -7,7 +7,7 @@ import {
   ShoppingCart,
   type LucideIcon,
 } from "lucide-react";
-import { categorySlugs } from "@/config/site";
+import { getCategories } from "@/lib/catalog";
 import { CategoryIcon } from "@/components/product/CategoryIcon";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 
@@ -17,6 +17,8 @@ export default async function HomePage() {
   const locale = await getLocale();
   const dict = await getDictionary();
   const t = dict.home;
+  // Managed in the admin; cached with the catalogue and refreshed when it changes.
+  const categories = await getCategories(locale);
 
   return (
     <>
@@ -50,17 +52,17 @@ export default async function HomePage() {
       <section className="mx-auto max-w-[1200px] px-4 py-16 md:px-6 md:py-24">
         <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">{t.categoriesTitle}</h2>
         <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 md:gap-4">
-          {categorySlugs.map((slug) => {
+          {categories.map((c) => {
             return (
-              <li key={slug}>
+              <li key={c.slug}>
                 <Link
-                  href={`/${locale}/products/${slug}`}
+                  href={`/${locale}/products/${c.slug}`}
                   className="group flex h-full flex-col gap-4 rounded-lg border border-border bg-card p-5 transition-colors duration-200 hover:border-primary"
                 >
                   <span className="grid size-11 place-items-center rounded-md bg-muted text-primary">
-                    <CategoryIcon slug={slug} className="size-5" />
+                    <CategoryIcon name={c.icon} className="size-5" />
                   </span>
-                  <span className="font-medium leading-snug">{dict.categories[slug]}</span>
+                  <span className="font-medium leading-snug">{c.name}</span>
                   <ArrowRight
                     aria-hidden
                     className="mt-auto size-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-1 group-hover:text-primary"

@@ -9,7 +9,7 @@ import { AdminUserModel, CategoryModel, InquiryModel, PriceChangeModel, ProductM
 // Admin reads are never cached: staff must see what is in the database right now.
 // Each export checks the session itself, so it is safe wherever it is called from.
 
-export type CategoryOption = { id: string; name: string; cartBlocked: boolean };
+export type CategoryOption = { id: string; name: string; cartBlocked: boolean; isPublished: boolean };
 
 export type ProductRow = {
   id: string;
@@ -62,8 +62,8 @@ export type PriceHistoryEntry = {
 export async function getCategoryOptions(): Promise<CategoryOption[]> {
   await requireAdmin();
   await connectDb();
-  const rows = await CategoryModel.find().sort({ sortOrder: 1 }).select("nameEn cartBlocked").lean();
-  return rows.map((c) => ({ id: c._id.toString(), name: c.nameEn, cartBlocked: c.cartBlocked }));
+  const rows = await CategoryModel.find().sort({ sortOrder: 1, nameEn: 1 }).select("nameEn cartBlocked isPublished").lean();
+  return rows.map((c) => ({ id: c._id.toString(), name: c.nameEn, cartBlocked: c.cartBlocked, isPublished: c.isPublished }));
 }
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

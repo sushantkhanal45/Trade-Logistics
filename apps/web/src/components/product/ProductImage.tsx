@@ -2,18 +2,18 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { CategoryIcon } from "./CategoryIcon";
 
-/** Product photo, or a calm category-icon placeholder until photos are supplied. */
+/** Product photo, or the category's icon as a calm placeholder until photos are supplied. */
 export function ProductImage({
   src,
   alt,
-  categorySlug,
+  categoryIcon,
   className,
   sizes = "(min-width: 1024px) 25vw, 50vw",
   priority = false,
 }: {
   src: string | null;
   alt: string;
-  categorySlug: string;
+  categoryIcon: string | null | undefined;
   className?: string;
   sizes?: string;
   priority?: boolean;
@@ -24,7 +24,7 @@ export function ProductImage({
         <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" />
       ) : (
         <div className="grid size-full place-items-center text-primary/60">
-          <CategoryIcon slug={categorySlug} className="size-10" />
+          <CategoryIcon name={categoryIcon} className="size-10" />
         </div>
       )}
     </div>

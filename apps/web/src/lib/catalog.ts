@@ -13,6 +13,8 @@ export type ProductSummary = {
   id: string;
   slug: string;
   categorySlug: string;
+  /** The category's icon, shown when the product has no photo. */
+  categoryIcon: string;
   name: string;
   unit: string;
   /** Estimated price per unit in NPR; null = "Ask for price". */
@@ -37,6 +39,7 @@ export type ProductDetail = ProductSummary & {
 export type CategorySummary = {
   slug: string;
   name: string;
+  icon: string;
   productCount: number;
 };
 
@@ -45,6 +48,7 @@ type CategoryRow = {
   slug: string;
   nameEn: string;
   nameNe?: string | null;
+  icon?: string | null;
   cartBlocked: boolean;
 };
 
@@ -65,7 +69,7 @@ type ProductRow = {
   images: { publicId: string; width: number; height: number }[];
 };
 
-const categoryFields = "slug nameEn nameNe cartBlocked";
+const categoryFields = "slug nameEn nameNe icon cartBlocked";
 const productFields =
   "slug categoryId nameEn nameNe unit estimatedPricePaisa minOrderQty inStock cartBlocked availableForExport images";
 
@@ -77,6 +81,7 @@ function toSummary(p: ProductRow, c: CategoryRow, locale: Locale): ProductSummar
     id: p._id.toString(),
     slug: p.slug,
     categorySlug: c.slug,
+    categoryIcon: c.icon ?? "package",
     name: localName(locale, p.nameEn, p.nameNe),
     unit: p.unit,
     price,
@@ -118,6 +123,7 @@ export async function getCategories(locale: Locale): Promise<CategorySummary[]> 
   return rows.map((c) => ({
     slug: c.slug,
     name: localName(locale, c.nameEn, c.nameNe),
+    icon: c.icon ?? "package",
     productCount: countById.get(c._id.toString()) ?? 0,
   }));
 }
@@ -201,6 +207,17 @@ export async function getProduct(
       return url ? [{ url, width, height }] : [];
     }),
   };
+}
+
+/** Every published category as route params for prerendering. */
+export async function getCategoryParams(): Promise<{ category: string }[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+
+  await connectDb();
+  const rows = await CategoryModel.find({ isPublished: true }).select("slug").lean<Pick<CategoryRow, "slug">[]>();
+  return rows.map((r) => ({ category: r.slug }));
 }
 
 /** Every published product as route params for prerendering. */

@@ -84,7 +84,7 @@ export function CartView({ locale, labels: t }: { locale: Locale; labels: Labels
             <ProductImage
               src={product?.imageUrl ?? null}
               alt={product?.name ?? ""}
-              categorySlug={product?.categorySlug ?? ""}
+              categoryIcon={product?.categoryIcon}
               className="size-20 shrink-0 rounded-md"
               sizes="80px"
             />

@@ -81,7 +81,7 @@ async function ProductContent({ params }: { params: Props["params"] }) {
       />
 
       <div className="mt-6 grid gap-8 md:grid-cols-2 md:gap-12">
-        <ProductGallery photos={product.photos} name={product.name} categorySlug={product.categorySlug} />
+        <ProductGallery photos={product.photos} name={product.name} categoryIcon={product.categoryIcon} />
 
         <div>
           <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{product.name}</h1>

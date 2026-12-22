@@ -31,16 +31,3 @@ export const site = {
   pan: "625403396",
   firmRegistration: "54879/083/084/2083/08/15",
 } as const;
-
-export const categorySlugs = [
-  "grocery",
-  "fruits-vegetables",
-  "construction",
-  "electrical",
-  "textiles",
-  "stationery",
-  "machinery",
-  "fuel-coal",
-] as const;
-
-export type CategorySlug = (typeof categorySlugs)[number];

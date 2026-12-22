@@ -15,11 +15,11 @@ type Photo = { url: string; width: number; height: number };
 export function ProductGallery({
   photos,
   name,
-  categorySlug,
+  categoryIcon,
 }: {
   photos: Photo[];
   name: string;
-  categorySlug: string;
+  categoryIcon: string;
 }) {
   const [current, setCurrent] = useState(0);
   const shown = photos[current] ?? photos[0];
@@ -29,7 +29,7 @@ export function ProductGallery({
       <ProductImage
         src={shown?.url ?? null}
         alt={photos.length > 1 ? `${name} (${current + 1}/${photos.length})` : name}
-        categorySlug={categorySlug}
+        categoryIcon={categoryIcon}
         className="rounded-lg border border-border"
         sizes="(min-width: 768px) 50vw, 100vw"
         priority

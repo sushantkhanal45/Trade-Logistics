@@ -51,16 +51,6 @@
     "label": "Chat with us on WhatsApp",
     "greeting": "Hello, I would like to ask about your products."
   },
-  "categories": {
-    "grocery": "Grocery & Grains",
-    "fruits-vegetables": "Fruits & Vegetables",
-    "construction": "Construction Materials",
-    "electrical": "Electrical & Electronics",
-    "textiles": "Textiles, Garments & Footwear",
-    "stationery": "Stationery & Books",
-    "machinery": "Machinery, Tools & Parts",
-    "fuel-coal": "Coal & Household Fuel"
-  },
   "products": {
     "title": "Products",
     "intro": "Browse what we supply. Prices shown are estimates; final bills follow the actual order.",

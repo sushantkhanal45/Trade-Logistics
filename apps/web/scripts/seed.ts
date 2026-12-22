@@ -12,15 +12,15 @@ import { CategoryModel, ProductModel } from "../src/models";
 config({ path: ".env" });
 
 const categories = [
-  { slug: "grocery", nameEn: "Grocery & Grains", nameNe: "किराना तथा गल्ला" },
-  { slug: "fruits-vegetables", nameEn: "Fruits & Vegetables", nameNe: "फलफूल तथा तरकारी" },
-  { slug: "construction", nameEn: "Construction Materials", nameNe: "निर्माण सामग्री" },
-  { slug: "electrical", nameEn: "Electrical & Electronics", nameNe: "इलेक्ट्रिकल तथा इलेक्ट्रोनिक्स" },
-  { slug: "textiles", nameEn: "Textiles, Garments & Footwear", nameNe: "कपडा, तयारी वस्त्र तथा जुत्ता" },
-  { slug: "stationery", nameEn: "Stationery & Books", nameNe: "स्टेसनरी तथा पुस्तक" },
-  { slug: "machinery", nameEn: "Machinery, Tools & Parts", nameNe: "मेसिनरी, औजार तथा पार्टपुर्जा" },
+  { slug: "grocery", icon: "basket", nameEn: "Grocery & Grains", nameNe: "किराना तथा गल्ला" },
+  { slug: "fruits-vegetables", icon: "sprout", nameEn: "Fruits & Vegetables", nameNe: "फलफूल तथा तरकारी" },
+  { slug: "construction", icon: "hard-hat", nameEn: "Construction Materials", nameNe: "निर्माण सामग्री" },
+  { slug: "electrical", icon: "cable", nameEn: "Electrical & Electronics", nameNe: "इलेक्ट्रिकल तथा इलेक्ट्रोनिक्स" },
+  { slug: "textiles", icon: "shirt", nameEn: "Textiles, Garments & Footwear", nameNe: "कपडा, तयारी वस्त्र तथा जुत्ता" },
+  { slug: "stationery", icon: "notebook", nameEn: "Stationery & Books", nameNe: "स्टेसनरी तथा पुस्तक" },
+  { slug: "machinery", icon: "cog", nameEn: "Machinery, Tools & Parts", nameNe: "मेसिनरी, औजार तथा पार्टपुर्जा" },
   // Regulated goods: kept out of the cart until the client confirms (PRD FR-12).
-  { slug: "fuel-coal", nameEn: "Coal & Household Fuel", nameNe: "कोइला तथा घरायसी इन्धन", cartBlocked: true },
+  { slug: "fuel-coal", icon: "flame", nameEn: "Coal & Household Fuel", nameNe: "कोइला तथा घरायसी इन्धन", cartBlocked: true },
 ];
 
 type Demo = {
