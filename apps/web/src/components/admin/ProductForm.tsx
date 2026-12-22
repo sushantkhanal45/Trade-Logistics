@@ -144,6 +144,8 @@ export function ProductForm({ action, categories, product, publicHref }: Props) 
             <input
               id={fid("slug")}
               name="slug"
+              autoCapitalize="none"
+              autoCorrect="off"
               value={slug}
               onChange={(e) => {
                 setSlug(e.target.value.toLowerCase());
