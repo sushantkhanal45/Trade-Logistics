@@ -20,7 +20,8 @@ import { AdminSessionModel, AdminUserModel } from "../src/models";
 
 config({ path: ".env" });
 
-const MIN_PASSWORD = 10;
+// Sign-in locks for 15 minutes after 5 wrong passwords (actions/admin/auth.ts), so 8 is enough here.
+const MIN_PASSWORD = 8;
 
 function askHidden(question: string): Promise<string> {
   return new Promise((resolve) => {
