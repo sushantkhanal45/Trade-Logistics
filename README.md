@@ -37,6 +37,15 @@ Product photos are stored on Cloudinary. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINAR
 
 Google Sheet record (FR-17): every quote request, enquiry and order is copied to one Google Sheet, one tab per month (e.g. `2026-12 Dec`, from the reference number), and status changes update the same row. Set `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY` and `GOOGLE_SHEET_ID` (see `.env.example`). Writes go through an outbox in MongoDB: the record and its sheet job are saved in one transaction, the row is written after the response, and failures retry with backoff for about a day and a half. Schedule `GET /api/cron/outbox` (every 15 minutes, with `Authorization: Bearer $CRON_SECRET`) so retries happen even when nobody is using the site. The admin dashboard says when the sheet isn't connected or writes keep failing.
 
+Tests (run from the repo root):
+
+```bash
+npm test            # unit tests: prices and totals, checkout rules, order/invoice numbering, CSV import, encryption, env check
+npm run test:e2e    # browser tests: a Nepal order through payment and invoice, and orders from India, in English and Nepali
+```
+
+The browser tests start their own throwaway MongoDB and a dev server on port 3300 with its own build folder (`.next-e2e`), so they never touch Atlas and can run while `npm run dev` is up. Email, Google Sheets and Cloudinary are switched off for them. They use Microsoft Edge; on a machine without it, run `npx playwright install chromium` and set `PW_CHANNEL=chromium`. The first run downloads a MongoDB binary and compiles the site, so it takes a few minutes.
+
 Going live: follow [docs/DEPLOY.md](docs/DEPLOY.md). `npm run env:check -w @pitl/web -- --launch` checks the environment variables without printing them. Who works on what: [docs/WORK_SPLIT.md](docs/WORK_SPLIT.md).
 
 > The npm scripts call Node directly because the folder name contains `&`, which breaks Windows command shims.

@@ -10,8 +10,8 @@ Your part is everything behind the screens, and getting the site live. Sujal ref
 
 ## Data and integrations
 
-- [ ] **MongoDB Atlas:** connect, seed, and re-test admin, checkout and order on the real cluster.
-- [ ] **Cloudinary:** add the account keys and test product photo upload.
+- [x] **MongoDB Atlas:** connect, seed, and re-test admin, checkout and order on the real cluster.
+- [x] **Cloudinary:** add the account keys and test product photo upload.
 - [ ] **Google Sheets:** set up the service account and the record spreadsheet on the client's Google account.
 - [ ] **Client data:** enter the product list, prices and photos (through the admin or bulk import), and the logo.
 
@@ -23,6 +23,10 @@ Your part is everything behind the screens, and getting the site live. Sujal ref
 - [ ] **Payment:** QR image and bank details (uploaded in Admin > Settings).
 - [ ] **Tax invoice:** the format, after the accountant confirms the PAN and VAT lines. You change what the invoice holds; Sujal styles how it looks.
 - [ ] **Export:** EXIM code, VAT on exports, the INR rate, and which products can be exported.
+
+## Quality
+
+- [x] **Automated tests:** unit tests (`npm test`) and browser tests of checkout, payment and invoice in English and Nepali (`npm run test:e2e`).
 
 ## Launch
 

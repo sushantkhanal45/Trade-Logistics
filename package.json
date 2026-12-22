@@ -11,7 +11,9 @@
     "build": "npm run build -w @pitl/web",
     "start": "npm run start -w @pitl/web",
     "lint": "npm run lint -w @pitl/web",
-    "typecheck": "npm run typecheck -w @pitl/web"
+    "typecheck": "npm run typecheck -w @pitl/web",
+    "test": "npm run test -w @pitl/web",
+    "test:e2e": "npm run test:e2e -w @pitl/web"
   },
   "allowScripts": {
     "esbuild@0.28.2": true

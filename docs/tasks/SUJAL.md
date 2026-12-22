@@ -53,6 +53,7 @@ Refine every page in English and Nepali:
 - [ ] Animations are short and respect "reduce motion".
 - [ ] Lighthouse: Accessibility and Best Practices at 90 or above on home, product, checkout and order.
 - [ ] Add before and after screenshots to each pull request.
+- [ ] Before each pull request, run `npm test` and `npm run test:e2e` from the repo root. The browser tests find buttons by their text from the dictionaries and form fields by their `name`, so you can restyle and reword freely; if you rename a field or remove a button, tell Sushant so the test is updated with it.
 
 ## How to work without blocking Sushant
 

@@ -38,3 +38,8 @@ pan.jpg
 
 # browser test artifacts
 .playwright-mcp/
+
+# test output
+/apps/web/.next-e2e/
+/apps/web/test-results/
+/apps/web/playwright-report/
