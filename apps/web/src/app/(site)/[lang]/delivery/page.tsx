@@ -15,7 +15,7 @@ export default async function DeliveryPage() {
   const t = dict.delivery;
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16">
+    <div className="shell py-6 md:py-12">
       <PageIntro title={t.title} intro={t.intro} />
       <div className="mt-12">
         <TextSections sections={t.sections} />
@@ -24,13 +24,13 @@ export default async function DeliveryPage() {
       <div className="mt-8 flex flex-wrap gap-3">
         <Link
           href={`/${locale}/contact`}
-          className="inline-flex h-11 items-center rounded-md bg-primary px-5 font-semibold text-on-primary hover:bg-primary-hover"
+          className="btn btn-primary"
         >
           {t.contactCta}
         </Link>
         <Link
           href={`/${locale}/contact?topic=buying`}
-          className="inline-flex h-11 items-center rounded-md border border-border px-5 font-semibold hover:bg-muted"
+          className="btn btn-outline"
         >
           {t.quoteCta}
         </Link>

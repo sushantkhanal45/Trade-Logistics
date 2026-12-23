@@ -34,7 +34,7 @@ export function ProductImage({
         />
       ) : (
         <div className="grid size-full place-items-center">
-          <span className="grid size-[38%] max-h-24 max-w-24 min-h-10 min-w-10 place-items-center rounded-full bg-card text-primary/70 shadow-sm">
+          <span className="grid size-[42%] max-h-28 max-w-28 min-h-10 min-w-10 place-items-center rounded-full bg-card text-primary/75 shadow-[0_10px_24px_-12px_rgb(17_26_20/0.25)]">
             <CategoryIcon name={categoryIcon} className="size-1/2" />
           </span>
         </div>

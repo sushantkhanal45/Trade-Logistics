@@ -85,7 +85,7 @@ export function CartView({
 
   if (items.length === 0) {
     return (
-      <div className="mt-8 flex flex-col items-center rounded-xl border border-border bg-card px-6 py-14 text-center">
+      <div className="mt-8 flex flex-col items-center rounded-2xl border border-border bg-card px-6 py-14 text-center">
         <span className="grid size-16 place-items-center rounded-full bg-primary/10 text-primary">
           <ShoppingCart aria-hidden className="size-7" strokeWidth={1.5} />
         </span>
@@ -93,14 +93,14 @@ export function CartView({
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
             href={`/${locale}/products`}
-            className="inline-flex h-12 items-center gap-2 rounded-md bg-primary px-6 font-semibold text-on-primary transition-colors duration-200 hover:bg-primary-hover"
+            className="btn btn-primary btn-lg"
           >
             {t.browse}
             <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
           </Link>
           <Link
             href={`/${locale}/contact?topic=buying`}
-            className="inline-flex h-12 items-center rounded-md border border-border px-6 font-semibold transition-colors duration-200 hover:border-primary hover:text-primary"
+            className="btn btn-outline btn-lg"
           >
             {t.quoteInstead}
           </Link>
@@ -137,7 +137,7 @@ export function CartView({
   return (
     <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_420px] lg:items-start">
       <div>
-        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
           {lines.map(({ item, product, sellable, total }) => (
             <li key={item.productId} className="flex gap-4 p-4 sm:gap-5 sm:p-5">
               <ProductImage
@@ -195,7 +195,7 @@ export function CartView({
           ))}
         </ul>
 
-        <div className="mt-5 rounded-xl border border-border bg-card p-5 md:p-6">
+        <div className="surface mt-5 p-5 md:p-6">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <div>
               <h2 className="text-lg font-semibold">{t.summaryTitle}</h2>
@@ -212,17 +212,14 @@ export function CartView({
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <Link
               href={`/${locale}/products`}
-              className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary hover:underline"
+              className="link-more"
             >
               <ArrowLeft aria-hidden className="size-4" strokeWidth={2} />
               {t.continueShopping}
             </Link>
             {subtotal > 0 && (
               <div className="flex flex-col items-stretch gap-1.5 sm:items-end">
-                <Link
-                  href={`/${locale}/checkout`}
-                  className="flex h-12 items-center justify-center gap-2 rounded-md bg-accent px-6 font-semibold text-on-accent transition-colors duration-200 hover:bg-accent-hover"
-                >
+                <Link href={`/${locale}/checkout`} className="btn btn-accent btn-lg">
                   {t.checkout}
                   <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
                 </Link>
@@ -250,7 +247,7 @@ function CartSkeleton({ label }: { label: string }) {
   return (
     <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_420px]" aria-busy="true">
       <p className="sr-only">{label}</p>
-      <div className="divide-y divide-border rounded-xl border border-border bg-card">
+      <div className="divide-y divide-border rounded-2xl border border-border bg-card">
         {[0, 1].map((i) => (
           <div key={i} className="flex gap-5 p-5">
             <div className="size-24 shrink-0 animate-pulse rounded-lg bg-muted" />
@@ -262,7 +259,7 @@ function CartSkeleton({ label }: { label: string }) {
           </div>
         ))}
       </div>
-      <div className="h-96 animate-pulse rounded-xl border border-border bg-card" />
+      <div className="h-96 animate-pulse rounded-2xl border border-border bg-card" />
     </div>
   );
 }

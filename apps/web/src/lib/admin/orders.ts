@@ -102,12 +102,12 @@ export type OrderDetail = {
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Order number, customer name, or phone however it was typed ("+977 981-…", "+91 98…"). */
-function orderSearch(q: string | undefined): Record<string, unknown> {
+/** Order number, customer name, an item's name, or phone however it was typed ("+977 981-…", "+91 98…"). */
+export function orderSearch(q: string | undefined): Record<string, unknown> {
   const text = q?.trim().slice(0, 80);
   if (!text) return {};
   const re = new RegExp(escapeRegex(text), "i");
-  const or: Record<string, unknown>[] = [{ orderNo: re }, { customerName: re }];
+  const or: Record<string, unknown>[] = [{ orderNo: re }, { customerName: re }, { "items.name": re }];
   const digits = text.replace(/\D/g, "").replace(/^977(?=9)/, "");
   if (digits.length >= 4) or.push({ mobile: new RegExp(escapeRegex(digits)) });
   return { $or: or };

@@ -59,7 +59,7 @@ export function EstimateCard({
 
   return (
     <section aria-labelledby="estimate-title" className="space-y-4">
-      <div className="relative overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+      <div className="surface relative overflow-hidden shadow-sm">
         <div aria-hidden className="h-1.5 bg-primary" />
         {/* Watermark, so the estimate is never mistaken for a bill. */}
         <span
@@ -122,7 +122,7 @@ export function EstimateCard({
             </tbody>
           </table>
 
-          <div className="mt-4 flex items-baseline justify-between gap-3 rounded-md bg-muted px-4 py-3">
+          <div className="mt-4 flex items-baseline justify-between gap-3 rounded-xl bg-muted px-4 py-3">
             <p className="font-semibold">{t.estimatedTotal}</p>
             <p className="text-xl font-bold tabular-nums">{formatNpr(estimate.total, locale)}</p>
           </div>
@@ -134,7 +134,7 @@ export function EstimateCard({
         </div>
       </div>
 
-      <div className="rounded-xl border border-border bg-card p-5">
+      <div className="surface p-5">
         <p className="font-semibold">{l.shareTitle}</p>
         <p className="mt-1 text-sm text-muted-foreground">{l.shareText}</p>
         <div className="mt-4 grid gap-3">
@@ -142,7 +142,7 @@ export function EstimateCard({
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex h-12 items-center justify-center gap-2 rounded-md bg-whatsapp px-4 font-semibold text-foreground transition duration-200 hover:brightness-95"
+            className="btn btn-lg bg-whatsapp text-foreground hover:brightness-95"
           >
             <WhatsAppIcon />
             {l.shareWhatsApp}
@@ -151,14 +151,14 @@ export function EstimateCard({
             type="button"
             onClick={download}
             disabled={busy}
-            className="flex h-12 items-center justify-center gap-2 rounded-md border border-border bg-card px-4 font-semibold transition-colors duration-200 hover:border-primary hover:text-primary disabled:opacity-60"
+            className="btn btn-outline btn-lg"
           >
             <Download aria-hidden className="size-4" strokeWidth={2} />
             {busy ? l.downloading : l.download}
           </button>
           <Link
             href={formHref}
-            className="flex h-12 items-center justify-center gap-2 rounded-md bg-primary px-4 font-semibold text-on-primary transition-colors duration-200 hover:bg-primary-hover"
+            className="btn btn-primary btn-lg"
           >
             <FileText aria-hidden className="size-4" strokeWidth={2} />
             {l.sendForm}

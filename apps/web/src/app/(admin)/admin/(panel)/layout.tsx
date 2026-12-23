@@ -2,11 +2,12 @@ import Image from "next/image";
 import { LOGO_SRC } from "@/components/layout/Logo";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ExternalLink, LogOut, Settings } from "lucide-react";
+import { ExternalLink, LogOut, Search, Settings } from "lucide-react";
 import { site } from "@/config/site";
 import { logout } from "@/actions/admin/auth";
 import { requireAdmin } from "@/lib/auth/dal";
 import { AdminNav, AdminNavLinks } from "@/components/admin/AdminNav";
+import { AdminSearchBox, AdminSearchShortcut } from "@/components/admin/AdminSearch";
 import { buttonClass } from "@/components/admin/form";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +29,9 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
           </div>
           {/* Phones: settings and sign out sit in the top bar; the full account block is desktop-only. */}
           <div className="flex md:hidden">
+            <Link href="/admin/search" aria-label="Search" className={cn(buttonClass.ghost, "w-11 px-0")}>
+              <Search aria-hidden className="size-5" strokeWidth={1.5} />
+            </Link>
             <Link href="/admin/settings" aria-label="Settings" className={cn(buttonClass.ghost, "w-11 px-0")}>
               <Settings aria-hidden className="size-5" strokeWidth={1.5} />
             </Link>
@@ -38,6 +42,8 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
             </form>
           </div>
         </div>
+        <AdminSearchBox variant="sidebar" className="hidden px-1 md:block" />
+        <AdminSearchShortcut />
         <Suspense fallback={<AdminNavLinks pathname={null} />}>
           <AdminNav />
         </Suspense>

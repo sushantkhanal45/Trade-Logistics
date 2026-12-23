@@ -37,7 +37,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const dict = await getDictionary();
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-10 md:px-6 md:py-14">
+    <div className="shell py-6 md:py-10">
       <Suspense fallback={<OrderSkeleton label={dict.checkout.loading} />}>
         <OrderView params={params} searchParams={searchParams} locale={locale} dict={dict} />
       </Suspense>
@@ -52,8 +52,8 @@ function OrderSkeleton({ label }: { label: string }) {
       <div className="h-4 w-40 rounded bg-muted" />
       <div className="mt-3 h-10 w-80 max-w-full rounded bg-muted" />
       <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_380px]">
-        <div className="h-96 animate-pulse rounded-xl border border-border bg-card" />
-        <div className="h-72 animate-pulse rounded-xl border border-border bg-card" />
+        <div className="h-96 animate-pulse rounded-2xl border border-border bg-card" />
+        <div className="h-72 animate-pulse rounded-2xl border border-border bg-card" />
       </div>
     </div>
   );

@@ -29,7 +29,7 @@ export function FormSuccess({
       ref={ref}
       tabIndex={-1}
       role="status"
-      className="scroll-mt-24 overflow-hidden rounded-xl border border-border bg-card outline-none"
+      className="scroll-mt-24 overflow-hidden rounded-2xl border border-border bg-card outline-none"
     >
       <div className="border-b border-border bg-primary/5 p-6 md:p-8">
         <span className="grid size-12 place-items-center rounded-full bg-primary text-on-primary">
@@ -54,7 +54,7 @@ export function SecondaryButton({ onClick, children }: { onClick: () => void; ch
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-12 items-center rounded-md border border-border bg-card px-5 font-semibold transition-colors duration-200 hover:border-primary hover:text-primary"
+      className="btn btn-outline btn-lg bg-card"
     >
       {children}
     </button>

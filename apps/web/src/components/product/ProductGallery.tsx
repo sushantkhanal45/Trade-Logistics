@@ -39,7 +39,7 @@ export function ProductGallery({
           src={shown?.url ?? null}
           alt={many ? `${name} (${current + 1}/${photos.length})` : name}
           categoryIcon={categoryIcon}
-          className="rounded-xl border border-border"
+          className="rounded-2xl border border-border"
           sizes="(min-width: 1024px) 58vw, 100vw"
           priority
         />
@@ -70,7 +70,7 @@ export function ProductGallery({
                 aria-label={`${name} ${i + 1}/${photos.length}`}
                 aria-pressed={i === current}
                 className={cn(
-                  "relative block aspect-square w-full overflow-hidden rounded-md border-2 transition-colors",
+                  "relative block aspect-square w-full overflow-hidden rounded-xl border-2 transition-colors",
                   i === current ? "border-primary" : "border-transparent opacity-75 hover:opacity-100",
                 )}
               >

@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { isValidObjectId, type Types } from "mongoose";
 import { connectDb } from "./db";
 import { photoUrl } from "./cloudinary";
+import { rankMatches, searchTerms, termRegex, wordStartRegex } from "./search";
 import { CategoryModel, ProductModel } from "@/models";
 import type { Locale } from "@/i18n/config";
 
@@ -235,30 +236,129 @@ export async function getProductParams(): Promise<{ category: string; slug: stri
   return rows.map((r) => ({ category: slugById.get(r.categoryId.toString())!, slug: r.slug }));
 }
 
-const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** Products read per search before ranking; well above what one page shows. */
+const SEARCH_POOL = 400;
+const SEARCH_RESULTS = 48;
 
+/**
+ * Catalogue search, word by word: "rice basmati", "steel bar" and "onions" all find what
+ * they mean. Each word may be in the name, the category or the description, in English or
+ * Nepali; products with every word come first, then the closest matches (see rankMatches).
+ */
 export async function searchProducts(query: string, locale: Locale): Promise<ProductSummary[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag(CATALOG_TAG);
 
-  const q = query.trim();
-  if (!q) return [];
+  const terms = searchTerms(query);
+  if (terms.length === 0) return [];
   await connectDb();
-  const re = new RegExp(escapeRegex(q), "i");
-  const matchingCategories = await CategoryModel.find({
-    isPublished: true,
-    $or: [{ nameEn: re }, { nameNe: re }],
-  }).distinct("_id");
+
+  const categories = await CategoryModel.find({ isPublished: true }).select(categoryFields).lean<CategoryRow[]>();
+  const categoryById = new Map(categories.map((c) => [c._id.toString(), c]));
+  const regexes = terms.map(termRegex);
+  const categoryHits = categories
+    .filter((c) => regexes.some((re) => re.test(c.nameEn) || (c.nameNe != null && re.test(c.nameNe))))
+    .map((c) => c._id);
+
   const rows = await ProductModel.find({
     status: "PUBLISHED",
-    $or: [{ nameEn: re }, { nameNe: re }, { categoryId: { $in: matchingCategories } }],
+    categoryId: { $in: [...categoryById.values()].map((c) => c._id) },
+    $or: [
+      ...regexes.flatMap((re) => [
+        { nameEn: re },
+        { nameNe: re },
+        { descriptionEn: re },
+        { descriptionNe: re },
+      ]),
+      { categoryId: { $in: categoryHits } },
+    ],
   })
-    .sort({ sortOrder: 1 })
-    .limit(48)
-    .select(productFields)
+    .sort({ sortOrder: 1, _id: 1 })
+    .limit(SEARCH_POOL)
+    .select(`${productFields} descriptionEn descriptionNe`)
     .lean<ProductRow[]>();
-  return summarize(rows, locale);
+
+  const ranked = rankMatches(rows, terms, (p) => {
+    const c = categoryById.get(p.categoryId.toString());
+    return {
+      name: [p.nameEn, p.nameNe].filter(Boolean).join(" "),
+      category: c ? [c.nameEn, c.nameNe].filter(Boolean).join(" ") : "",
+      description: [p.descriptionEn, p.descriptionNe].filter(Boolean).join(" "),
+    };
+  });
+  return ranked.slice(0, SEARCH_RESULTS).flatMap(({ item }) => {
+    const c = categoryById.get(item.categoryId.toString());
+    return c ? [toSummary(item, c, locale)] : [];
+  });
+}
+
+export type SearchSuggestions = {
+  /** Fuller searches to try, built from words in matching product and category names. */
+  searches: string[];
+  categories: { slug: string; name: string }[];
+  products: ProductSummary[];
+};
+
+const SUGGEST_LIMIT = { searches: 4, categories: 3, products: 5 } as const;
+
+/** Splits a name into lower-case words, keeping decimals and sizes ("2.5", "600×600"). */
+const nameWords = (name: string) =>
+  name
+    .toLowerCase()
+    .split(/[\s,;:/\\|()[\]{}"'+&!?-]+/)
+    .filter(Boolean);
+
+/**
+ * What to show under the search box while someone types. The last word is treated as
+ * unfinished: "bas" offers "basmati" and "basmati rice"; earlier words are kept as typed.
+ */
+export async function suggestSearch(query: string, locale: Locale): Promise<SearchSuggestions> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+
+  const typed = query.trim().toLowerCase().replace(/\s+/g, " ");
+  if (typed.length < 2) return { searches: [], categories: [], products: [] };
+
+  const [products, categories] = await Promise.all([searchProducts(typed, locale), getCategories(locale)]);
+
+  const words = typed.split(" ");
+  const partial = words[words.length - 1];
+  const lead = words.slice(0, -1).join(" ");
+  const searches = new Set<string>();
+  // Complete only from names that already contain the earlier words: "led b" → "led bulb".
+  const leadRegexes = searchTerms(lead).map(wordStartRegex);
+  const names = [...products.map((p) => p.name), ...categories.map((c) => c.name)].filter((n) =>
+    leadRegexes.every((re) => re.test(n)),
+  );
+  for (const name of names) {
+    const w = nameWords(name);
+    w.forEach((word, i) => {
+      if (!word.startsWith(partial)) return;
+      for (const phrase of [word, w[i + 1] ? `${word} ${w[i + 1]}` : null]) {
+        const full = phrase && (lead ? `${lead} ${phrase}` : phrase);
+        if (full && full !== typed) searches.add(full);
+      }
+    });
+    if (searches.size >= SUGGEST_LIMIT.searches) break;
+  }
+
+  // Categories named like the search first, then those of the best products.
+  const regexes = searchTerms(typed).map(wordStartRegex);
+  const productCategories = new Set(products.map((p) => p.categorySlug));
+  const ranked = [
+    ...categories.filter((c) => regexes.some((re) => re.test(c.name))),
+    ...categories.filter((c) => productCategories.has(c.slug)),
+  ];
+  const seen = new Set<string>();
+  const categoryHits = ranked.filter((c) => !seen.has(c.slug) && seen.add(c.slug) && c.productCount > 0);
+
+  return {
+    searches: [...searches].slice(0, SUGGEST_LIMIT.searches),
+    categories: categoryHits.slice(0, SUGGEST_LIMIT.categories).map(({ slug, name }) => ({ slug, name })),
+    products: products.slice(0, SUGGEST_LIMIT.products),
+  };
 }
 
 /** Live (uncached) prices for the cart and checkout: never trust stale data there. */

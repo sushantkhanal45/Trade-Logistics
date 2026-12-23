@@ -53,7 +53,7 @@ export function Field({
         "aria-describedby": describedBy,
         "aria-required": optional ? undefined : true,
         className: cn(
-          "h-12 w-full rounded-md border bg-card px-3.5 text-base outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground/80 focus:border-primary focus:ring-3 focus:ring-primary/15",
+          "field h-12",
           error ? "border-destructive focus:border-destructive focus:ring-destructive/15" : "border-border hover:border-foreground/25",
         ),
       })}
@@ -114,8 +114,8 @@ export function SubmitButton({
       disabled={pending}
       aria-busy={pending}
       className={cn(
-        "inline-flex h-12 w-full items-center justify-center gap-2 rounded-md px-8 font-semibold transition-colors duration-200 disabled:cursor-wait disabled:opacity-70 sm:w-auto",
-        tone === "accent" ? "bg-accent text-on-accent hover:bg-accent-hover" : "bg-primary text-on-primary hover:bg-primary-hover",
+        "btn btn-lg w-full px-8 disabled:cursor-wait sm:w-auto",
+        tone === "accent" ? "btn-accent" : "btn-primary",
       )}
     >
       {pending && (

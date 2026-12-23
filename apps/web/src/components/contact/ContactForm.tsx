@@ -97,7 +97,7 @@ function ContactFormRound({
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-12 items-center rounded-md bg-primary px-5 font-semibold text-on-primary hover:bg-primary-hover"
+            className="btn btn-primary btn-lg"
           >
             {t.successWhatsApp}
           </a>
@@ -140,7 +140,7 @@ function ContactFormRound({
       <RequiredNote>{t.requiredNote}</RequiredNote>
 
       {/* One card, in this order: what it is about, who is writing, then the message. */}
-      <div className="grid min-w-0 gap-5 rounded-xl border border-border bg-card p-5 sm:grid-cols-2 md:p-7">
+      <div className="surface grid min-w-0 gap-5 p-5 sm:grid-cols-2 md:p-7">
         <Field
           label={t.topicLabel}
           name="topic"
@@ -175,7 +175,7 @@ function ContactFormRound({
         </Field>
 
         {cartWritten && (
-          <p className="rounded-md border border-primary/20 bg-primary/5 px-4 py-3 text-sm sm:col-span-2">{t.fromCart}</p>
+          <p className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm sm:col-span-2">{t.fromCart}</p>
         )}
         <Field label={t.message} name="message" error={errorText("message")} className="sm:col-span-2">
           {(props) => (

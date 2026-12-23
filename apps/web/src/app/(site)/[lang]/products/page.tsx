@@ -10,6 +10,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CategoryIcon } from "@/components/product/CategoryIcon";
 import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
 import { QuoteBanner } from "@/components/product/QuoteBanner";
+import { SearchSuggest, type SearchSuggestLabels } from "@/components/search/SearchSuggest";
 import { pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +19,7 @@ export async function generateMetadata() {
   return pageMetadata({ path: "/products", title: dict.products.title, description: dict.products.intro });
 }
 
-const container = "mx-auto max-w-[1200px] px-4 md:px-6";
+const container = "shell";
 
 export default async function ProductsPage({ searchParams }: PageProps<"/[lang]/products">) {
   const locale = await getLocale();
@@ -65,14 +66,14 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[lang]/
               <form
                 role="search"
                 action={`/${locale}/products`}
-                className="mt-8 flex max-w-2xl items-center gap-2 rounded-xl border border-border bg-background p-1.5 transition-[border-color,box-shadow] duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15"
+                className="relative mt-8 flex max-w-2xl items-center gap-2 rounded-xl border border-border bg-background p-1.5 transition-[border-color,box-shadow] duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15"
               >
                 <label htmlFor="q" className="sr-only">
                   {t.searchLabel}
                 </label>
                 <Search aria-hidden className="ml-3 size-5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-                <Suspense fallback={<SearchInput placeholder={t.searchPlaceholder} />}>
-                  <SearchInputWithValue searchParams={searchParams} placeholder={t.searchPlaceholder} />
+                <Suspense fallback={<SearchInput locale={locale} labels={t.suggest} placeholder={t.searchPlaceholder} />}>
+                  <SearchInputWithValue searchParams={searchParams} locale={locale} labels={t.suggest} placeholder={t.searchPlaceholder} />
                 </Suspense>
                 <button
                   type="submit"
@@ -180,15 +181,18 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[lang]/
   );
 }
 
-function SearchInput({ placeholder, defaultValue }: { placeholder: string; defaultValue?: string }) {
+type SearchInputProps = { locale: Locale; labels: SearchSuggestLabels; placeholder: string; defaultValue?: string };
+
+/** The search box with suggestions as you type (the form must stay `relative` for the list). */
+function SearchInput({ locale, labels, placeholder, defaultValue }: SearchInputProps) {
   return (
-    <input
+    <SearchSuggest
       id="q"
-      name="q"
-      type="search"
+      locale={locale}
+      action={`/${locale}/products`}
+      labels={labels}
       defaultValue={defaultValue}
       placeholder={placeholder}
-      autoComplete="off"
       className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
     />
   );
@@ -196,13 +200,10 @@ function SearchInput({ placeholder, defaultValue }: { placeholder: string; defau
 
 async function SearchInputWithValue({
   searchParams,
-  placeholder,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-  placeholder: string;
-}) {
+  ...props
+}: Omit<SearchInputProps, "defaultValue"> & { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const q = (await searchParams).q;
-  return <SearchInput placeholder={placeholder} defaultValue={typeof q === "string" ? q : ""} />;
+  return <SearchInput {...props} defaultValue={typeof q === "string" ? q : ""} />;
 }
 
 async function SearchResults({

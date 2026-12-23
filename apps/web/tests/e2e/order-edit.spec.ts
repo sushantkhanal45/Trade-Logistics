@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { clickUntilAdded } from "./helpers";
 import en from "../../src/i18n/dictionaries/en.json" with { type: "json" };
 
 /*
@@ -11,8 +12,7 @@ const LED_BULB = "/en/products/electrical/led-bulb-9w"; // NPR 180
 
 async function addToCart(page: Page, path: string) {
   await page.goto(path, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: en.products.add }).first().click();
-  await expect(page.getByText(en.products.added).first()).toBeVisible();
+  await clickUntilAdded(page, en.products.add, en.products.added);
 }
 
 const shown = (page: Page, text: string | RegExp) => page.getByText(text).filter({ visible: true }).first();
@@ -91,6 +91,7 @@ test("correct an order before payment: buyer page and invoice use the new figure
 
   await page.goto(orderUrl);
   await page.getByRole("link", { name: en.order.viewInvoice }).click();
+  await page.waitForURL(/\/invoice(\?|$)/, { timeout: 60_000 });
   await expect(shown(page, "6,000.00")).toBeVisible();
   await expect(page.getByText(/LED/i)).toHaveCount(0);
   await expect(page.getByText(/3,380/)).toHaveCount(0); // neither the total nor the amount paid

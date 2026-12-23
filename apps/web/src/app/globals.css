@@ -2,15 +2,16 @@
 
 /* Design tokens: see docs/design-system/MASTER.md */
 @theme {
-  /* Evergreen ink, olive highlights, alabaster surfaces (brand brief, Dec 2026). */
+  /* Evergreen brand on a cool, light storefront (Framo Megastore layout, Dec 2026). */
   --color-primary: #144224;
   --color-primary-hover: #0c2d17;
   --color-on-primary: #ffffff;
-  /* Olive: icons, rules and large type only (3.8:1 on white). Use olive-light on dark. */
+  /* Soft brand tint for icon wells, selected rows and badges. */
+  --color-primary-soft: #e8f0ea;
+  /* Olive: icons and large type only (3.8:1 on white). Use olive-light on dark. */
   --color-olive: #6b8e4e;
   --color-olive-light: #b9cf9f;
-  /* Brass: the warm metallic partner to evergreen. brass = rules, icons, large numerals
-     (3.5:1, decoration only); brass-deep = text on light (5.4:1); brass-light = on dark (5.7:1). */
+  /* Brass: kept for the admin and invoice; brass-deep is text-safe on light (5.4:1). */
   --color-brass: #b08a3e;
   --color-brass-deep: #8a6420;
   --color-brass-light: #d9be7c;
@@ -18,27 +19,30 @@
   --color-accent: #b45309;
   --color-accent-hover: #92400e;
   --color-on-accent: #ffffff;
-  --color-background: #f8f6f1;
-  /* Sand: background for alternate sections. */
-  --color-sand: #efe7d6;
+  --color-background: #f4f5f3;
+  /* Tinted promo tiles. */
+  --color-sand: #f3ecdf;
+  --color-mist: #e7eef3;
   --color-card: #ffffff;
-  --color-foreground: #121c16;
-  --color-muted: #f0ede5;
-  --color-muted-foreground: #4a5a50;
-  --color-border: #e3dfd4;
+  --color-foreground: #111a14;
+  --color-muted: #f1f2ef;
+  --color-muted-foreground: #4d5a52;
+  --color-border: #e3e6e1;
   --color-ring: #144224;
   --color-destructive: #dc2626;
   --color-whatsapp: #25d366;
 
-  --font-sans: var(--font-mukta), system-ui, sans-serif;
-  /* Headings: Fraunces for Latin, Noto Serif Devanagari for Nepali (loaded on /ne only).
-     Each falls back to Mukta where it isn't loaded, so the admin keeps the sans. */
-  --font-serif:
-    var(--font-fraunces, var(--font-mukta)), var(--font-noto-serif-deva, var(--font-mukta)), Georgia, serif;
+  --font-sans: var(--font-jakarta, var(--font-mukta)), var(--font-mukta), system-ui, sans-serif;
+  /* Headings use the same sans; the alias stays so older markup keeps working. */
+  --font-serif: var(--font-sans);
 
   --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Soft lift for hover states and floating panels. */
+  --shadow-lift: 0 18px 40px -24px rgb(17 26 20 / 0.35);
+  --shadow-float: 0 24px 48px -20px rgb(17 26 20 / 0.3);
 }
 
 @layer base {
@@ -55,9 +59,16 @@
   }
 
   h1,
-  h2 {
-    font-family: var(--font-serif, inherit);
-    font-weight: 600;
+  h2,
+  h3 {
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  /* Devanagari needs room for vowel signs above and below, and no negative tracking. */
+  :lang(ne) :is(h1, h2, h3) {
+    letter-spacing: 0;
+    line-height: 1.4;
   }
 
   :focus-visible {
@@ -71,26 +82,7 @@
   }
 }
 
-/* Subtle entrance motion; disabled for reduced-motion users. */
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-rise {
-  animation: rise-in 350ms ease-out both;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .animate-rise {
-    animation: none;
-  }
   * {
     transition-duration: 0ms !important;
   }
@@ -107,62 +99,102 @@
   }
 }
 
-/* Home hero: the slideshow progress bar fills over one slide (duration set inline). */
-@keyframes hero-progress {
-  from {
-    width: 0%;
+/* ────────────────────────────────────────────────────────────────────────────
+   Building blocks. Pages compose these instead of repeating long class lists,
+   so the look is changed here, in one place. They live in the components layer,
+   so a plain utility on an element (for example `w-full`) still wins.
+   ──────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  /* Page width: full width on phones with a 16px gutter, wider gutters on larger
+     screens, capped at 1440px so very wide monitors don't stretch lines. */
+  .shell {
+    @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8;
   }
-  to {
-    width: 100%;
-  }
-}
 
-.hero-progress {
-  animation-name: hero-progress;
-  animation-timing-function: linear;
-  animation-fill-mode: both;
-}
-
-/* Home hero: text and controls arrive one after another (delay set per element). */
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
+  /* Vertical rhythm between the sections of a page. */
+  .page-stack {
+    @apply space-y-8 pt-4 md:space-y-12 md:pt-6;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
-.hero-rise {
-  animation: hero-rise 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* Sections fade up as they scroll into view. Pure CSS: where scroll-driven animations
-   aren't supported, content simply shows. */
-@keyframes reveal-up {
-  from {
-    opacity: 0;
-    transform: translateY(28px);
+  /* White rounded panel: cards, forms, summaries. */
+  .surface {
+    @apply rounded-2xl border border-border bg-card;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
-@supports (animation-timeline: view()) {
-  .reveal {
-    animation: reveal-up linear both;
-    animation-timeline: view();
-    animation-range: entry 5% entry 45%;
+  /* Hover lift for clickable surfaces. */
+  .lift {
+    @apply transition-[border-color,box-shadow] duration-200 hover:border-primary/40 hover:shadow-(--shadow-lift);
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .hero-rise,
-  .reveal {
-    animation: none;
+  /* Heading sizes: one scale for every page. */
+  .heading-hero {
+    @apply text-[1.875rem] leading-[1.12] text-balance sm:text-[2.5rem] xl:text-[3.25rem];
+  }
+  .heading-page {
+    @apply text-[1.75rem] leading-tight text-balance md:text-4xl;
+  }
+  .heading-section {
+    @apply text-xl leading-snug text-balance md:text-[1.75rem];
+  }
+
+  /* Small icon label above a heading. */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-sm font-semibold text-primary;
+  }
+
+  /* Round tinted well behind an icon. */
+  .icon-well {
+    @apply grid shrink-0 place-items-center rounded-full bg-primary-soft text-primary;
+  }
+
+  /* Buttons: `btn` plus one colour, optionally `btn-lg` or `btn-sm`. */
+  .btn {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold whitespace-nowrap transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-lg {
+    @apply h-12 px-6 text-base;
+  }
+  .btn-sm {
+    @apply h-10 px-4 text-sm;
+  }
+  .btn-primary {
+    @apply bg-primary text-on-primary hover:bg-primary-hover;
+  }
+  /* Add to cart and Place order only. */
+  .btn-accent {
+    @apply bg-accent text-on-accent hover:bg-accent-hover;
+  }
+  .btn-outline {
+    @apply border border-border bg-card text-foreground hover:border-primary hover:text-primary;
+  }
+  /* On dark or photo backgrounds. */
+  .btn-light {
+    @apply bg-card text-primary hover:bg-muted;
+  }
+  .btn-glass {
+    @apply bg-white/10 text-white ring-1 ring-white/40 ring-inset backdrop-blur-sm hover:bg-white/20 hover:ring-white;
+  }
+
+  /* Arrow text link, e.g. "View all products". */
+  .link-more {
+    @apply inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-primary hover:underline;
+  }
+
+  /* Pill filters and category shortcuts. */
+  .chip {
+    @apply inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-border bg-card px-3.5 text-sm whitespace-nowrap transition-colors duration-200 hover:border-primary hover:text-primary;
+  }
+  .chip-active {
+    @apply border-primary bg-primary text-on-primary hover:text-on-primary;
+  }
+
+  /* Text inputs, selects and text areas. */
+  .field {
+    @apply w-full rounded-xl border border-border bg-card px-3.5 text-base outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground/80 focus:border-primary focus:ring-4 focus:ring-primary/10;
+  }
+
+  /* A row that scrolls sideways on small screens without a visible scrollbar. */
+  .scroll-row {
+    @apply flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
   }
 }
