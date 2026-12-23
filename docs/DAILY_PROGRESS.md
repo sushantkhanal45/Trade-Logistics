@@ -6,6 +6,13 @@ Work performed each day. Newest day first.
 
 ## 2026-12-23 (Wed)
 
+### Code: Admin list filters apply as soon as an option is picked
+- On **Products** (category, status), **Orders** (country, payment method) and **Enquiries** (type), picking an option now updates the list straight away; before, nothing happened until **Filter** or **Apply** was pressed. The other filters and the search text are kept, and the list goes back to page 1.
+- The page updates in place without a full reload. With JavaScript off, the button still submits the form as before.
+- **Clear filters** and the tabs now always show the current values in the dropdowns.
+- The order dates still apply with **Apply**, since a date changes on every keystroke while it's being typed.
+- Browser tests: picking a category narrows 15 demo products to 4, then a status narrows further while keeping the category, and Clear filters brings back all 15 with empty dropdowns. Picking a payment method on Orders keeps the current tab.
+
 ### Design: Responsive layout, new hero, globals.css as the source of truth
 - **Width:** pages now use the screen. Full width with 16px sides on phones, 24px on tablets, 32px from laptop, up to 1440px (was a fixed 1280px with wide empty sides).
 - **Header at laptop width (1024px):** the category button, page links and "pay by QR" note no longer wrap onto two lines. The note shows from 1280px, "Request a Quote" from 1280px, and the cart label from 1024px, so the search box isn't squeezed on tablets.

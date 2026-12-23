@@ -9,6 +9,7 @@ import { DEFAULT_LEAD_TAB, LeadSearch, LeadTabs, RowLink } from "@/components/ad
 import { Pager } from "@/components/admin/Pager";
 import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
 import { cn } from "@/lib/utils";
+import { FilterSelect } from "@/components/admin/FilterSelect";
 
 export const metadata = { title: "Enquiries | Admin" };
 
@@ -65,6 +66,7 @@ async function EnquiryInbox({ searchParams }: Pick<PageProps<"/admin/enquiries">
 
       <LeadTabs current={tab} counts={counts} href={(t) => href({ tab: t, page: 1 })} />
       <LeadSearch
+        key={JSON.stringify({ q, tab, type })}
         q={q}
         total={total}
         keep={{ status: tab !== DEFAULT_LEAD_TAB ? tab : undefined }}
@@ -73,11 +75,11 @@ async function EnquiryInbox({ searchParams }: Pick<PageProps<"/admin/enquiries">
       >
         <label className="min-w-0 flex-1 sm:flex-none">
           <span className="sr-only">Type</span>
-          <select name="type" defaultValue={type ?? ""} className={cn(inputClass, "sm:w-48")}>
+          <FilterSelect name="type" defaultValue={type ?? ""} className={cn(inputClass, "sm:w-48")}>
             <option value="">All types</option>
             <option value="TRADE">Import & export</option>
             <option value="CONTACT">Contact form</option>
-          </select>
+          </FilterSelect>
         </label>
       </LeadSearch>
 

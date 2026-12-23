@@ -10,6 +10,7 @@ import { OrderStatusBadge } from "@/components/admin/OrderStatusBadge";
 import { LeadSearch, RowLink } from "@/components/admin/leads";
 import { Pager } from "@/components/admin/Pager";
 import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
+import { FilterSelect } from "@/components/admin/FilterSelect";
 import { cn } from "@/lib/utils";
 import { X } from "lucide-react";
 
@@ -97,6 +98,7 @@ async function OrderInbox({ searchParams }: { searchParams: Promise<Record<strin
       </nav>
 
       <LeadSearch
+        key={JSON.stringify({ q, tab, filters })}
         q={q}
         total={total}
         keep={{ view: tab !== DEFAULT_ORDER_TAB ? tab : undefined }}
@@ -225,7 +227,7 @@ function OrderFilterFields({ filters, countries }: { filters: OrderFilters; coun
     <>
       <label className="min-w-0 flex-1 basis-[calc(50%-0.375rem)] sm:flex-none sm:basis-auto">
         <span className="sr-only">Country</span>
-        <select name="country" defaultValue={filters.country ?? ""} className={cn(inputClass, "sm:w-44")}>
+        <FilterSelect name="country" defaultValue={filters.country ?? ""} className={cn(inputClass, "sm:w-44")}>
           <option value="">All countries</option>
           <option value={HOME_COUNTRY}>Nepal</option>
           <option value={ABROAD}>Outside Nepal</option>
@@ -239,15 +241,15 @@ function OrderFilterFields({ filters, countries }: { filters: OrderFilters; coun
             </optgroup>
           )}
           {!known && <option value={filters.country}>{filters.country}</option>}
-        </select>
+        </FilterSelect>
       </label>
       <label className="min-w-0 flex-1 basis-[calc(50%-0.375rem)] sm:flex-none sm:basis-auto">
         <span className="sr-only">Payment method</span>
-        <select name="method" defaultValue={filters.method ?? ""} className={cn(inputClass, "sm:w-40")}>
+        <FilterSelect name="method" defaultValue={filters.method ?? ""} className={cn(inputClass, "sm:w-40")}>
           <option value="">Any payment</option>
           <option value="QR">QR</option>
           <option value="CASH">Cash</option>
-        </select>
+        </FilterSelect>
       </label>
       <fieldset className="flex min-w-0 basis-full gap-3 sm:basis-auto sm:items-center sm:gap-2">
         <legend className="sr-only">Date placed (Nepal time)</legend>
