@@ -77,8 +77,16 @@ export function Honeypot() {
   return (
     <div aria-hidden className="absolute -left-[9999px] h-0 overflow-hidden">
       <label>
-        Website
-        <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" />
+        Leave this empty
+        <input
+          type="text"
+          name={HONEYPOT_FIELD}
+          tabIndex={-1}
+          autoComplete="off"
+          data-1p-ignore
+          data-lpignore="true"
+          data-form-type="other"
+        />
       </label>
     </div>
   );
