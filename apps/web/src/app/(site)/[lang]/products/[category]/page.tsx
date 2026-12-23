@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { Suspense } from "react";
+import { LayoutGrid } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { CATEGORY_PAGE_SIZE, getCategories, getCategoryParams, getCategoryProducts } from "@/lib/catalog";
@@ -8,8 +10,8 @@ import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
 import { Pagination } from "@/components/product/Pagination";
 import { QuoteBanner } from "@/components/product/QuoteBanner";
 import { CategoryIcon } from "@/components/product/CategoryIcon";
-import { CategoryChips, CategorySidebar } from "@/components/product/CategorySidebar";
 import { pageMetadata } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 
 export async function generateStaticParams() {
   const params = await getCategoryParams();
@@ -42,24 +44,29 @@ function parsePage(value: string | string[] | undefined): number {
 
 function CategorySkeleton() {
   return (
-    <div aria-busy="true" className="shell pt-4 md:pt-6">
-      <div className="h-4 w-48 rounded bg-muted" />
-      <div className="mt-3 grid gap-4 md:mt-4 lg:gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)]">
-        <div className="hidden h-96 surface lg:block" />
-        <div className="space-y-6">
-          <div className="h-28 surface" />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 xl:grid-cols-4">
-            {Array.from({ length: 8 }, (_, i) => (
-              <div key={i} className="surface p-3">
-                <div className="aspect-square animate-pulse rounded-xl bg-muted" />
-                <div className="space-y-2 pt-3">
-                  <div className="h-4 w-3/4 rounded bg-muted" />
-                  <div className="h-5 w-1/2 rounded bg-muted" />
-                </div>
-              </div>
+    <div aria-busy="true">
+      <div className="border-b border-border bg-card">
+        <div className="shell py-10 md:py-12">
+          <div className="h-4 w-48 rounded bg-muted" />
+          <div className="mt-6 h-10 w-72 rounded bg-muted" />
+          <div className="mt-3 h-4 w-32 rounded bg-muted" />
+          <div className="mt-8 flex gap-2">
+            {Array.from({ length: 5 }, (_, i) => (
+              <div key={i} className="h-10 w-32 shrink-0 rounded-full bg-muted" />
             ))}
           </div>
         </div>
+      </div>
+      <div className="shell mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-4">
+        {Array.from({ length: 8 }, (_, i) => (
+          <div key={i} className="overflow-hidden rounded-lg border border-border bg-card">
+            <div className="aspect-square animate-pulse bg-muted" />
+            <div className="space-y-2 p-4">
+              <div className="h-4 w-3/4 rounded bg-muted" />
+              <div className="h-5 w-1/2 rounded bg-muted" />
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -81,74 +88,102 @@ async function CategoryContent({ params, searchParams }: Pick<Props, "params" | 
   const to = from + data.products.length - 1;
   const num = (v: number) => formatNumber(v, locale);
 
-  const icon = data.products[0]?.categoryIcon;
+  const icon = categories.find((c) => c.slug === category)?.icon ?? data.products[0]?.categoryIcon;
+  // Latin headings are set tight; Devanagari needs room for vowel signs above and below.
+  const headingType = locale === "ne" ? "leading-[1.35]" : "leading-tight tracking-tight";
+  const chip =
+    "inline-flex min-h-10 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors duration-200";
   const countLabel = (data.total === 1 ? t.productOne : t.productMany).replace("{n}", num(data.total));
 
-  const count = (n: number) => (n === 1 ? t.productOne : t.productMany).replace("{n}", num(n));
-
   return (
-    <div className="shell pt-4 md:pt-6">
-      <Breadcrumbs
-        items={[
-          { label: dict.products.home, href: `/${locale}` },
-          { label: dict.products.title, href: `/${locale}/products` },
-          { label: data.name },
-        ]}
-      />
-      <div className="mt-3 grid gap-4 md:mt-4 lg:gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)]">
-        <CategorySidebar
-          locale={locale}
-          categories={categories}
-          current={category}
-          count={count}
-          num={num}
-          labels={{ all: t.allCategories, quoteTitle: t.cantFindTitle, quoteText: t.cantFindText, quoteCta: t.requestQuote }}
-        />
-
-        <div className="min-w-0 space-y-6">
-          <section className="surface p-4 sm:p-6 xl:p-7">
-            <div className="flex items-center gap-4">
-              {icon && (
-                <span className="icon-well hidden size-14 sm:grid">
-                  <CategoryIcon name={icon} className="size-7" />
-                </span>
-              )}
-              <div>
-                <h1 className="heading-page">{data.name}</h1>
-                <p className="mt-1 text-muted-foreground">
-                  {data.pageCount > 1
-                    ? t.showingRange.replace("{from}", num(from)).replace("{to}", num(to)).replace("{total}", num(data.total))
-                    : countLabel}
-                </p>
-              </div>
+    <>
+      <section className="border-b border-border bg-card">
+        <div className="shell pt-10 md:pt-12">
+          <Breadcrumbs
+            items={[
+              { label: dict.products.home, href: `/${locale}` },
+              { label: dict.products.title, href: `/${locale}/products` },
+              { label: data.name },
+            ]}
+          />
+          <div className="mt-6 flex items-center gap-4 md:gap-5">
+            <span className="hidden size-16 shrink-0 place-items-center rounded-xl bg-primary text-on-primary shadow-[0_14px_30px_-16px_rgb(4_120_87/0.7)] sm:grid">
+              <CategoryIcon name={icon} className="size-8" />
+            </span>
+            <div className="min-w-0">
+              <h1 className={cn("text-3xl font-bold text-balance md:text-4xl", headingType)}>{data.name}</h1>
+              <p className="mt-1 text-muted-foreground">
+                {data.pageCount > 1
+                  ? t.showingRange.replace("{from}", num(from)).replace("{to}", num(to)).replace("{total}", num(data.total))
+                  : countLabel}
+              </p>
             </div>
-            <div className="mt-5 lg:hidden">
-              <CategoryChips locale={locale} categories={categories} current={category} allLabel={t.allCategories} />
-            </div>
-          </section>
-
-          {data.products.length === 0 ? (
-            <p className="surface border-dashed p-6 text-muted-foreground">
-              {dict.products.emptyCategory}
-            </p>
-          ) : (
-            <>
-              <ProductGrid>
-                {data.products.map((p) => (
-                  <li key={p.id}>
-                    <ProductCard product={p} locale={locale} dict={dict} />
-                  </li>
-                ))}
-              </ProductGrid>
-              <Pagination page={page} pageCount={data.pageCount} href={pageHref} locale={locale} labels={t} />
-            </>
-          )}
-
-          <div className="lg:hidden">
-            <QuoteBanner href={`/${locale}/quote`} title={t.cantFindTitle} text={t.cantFindText} cta={t.requestQuote} />
           </div>
+
+          {/* Jump between categories without going back. Scrolls sideways on phones. */}
+          {categories.length > 1 && (
+            <nav aria-label={t.allCategories} className="mt-8">
+              <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-5 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 md:pb-6 [&::-webkit-scrollbar]:hidden">
+                <li className="shrink-0">
+                  <Link
+                    href={`/${locale}/products`}
+                    className={cn(chip, "border-border bg-background hover:border-primary hover:text-primary")}
+                  >
+                    <LayoutGrid aria-hidden className="size-4 text-primary" strokeWidth={1.75} />
+                    {t.allCategories}
+                  </Link>
+                </li>
+                {categories.map((c) => {
+                  const current = c.slug === category;
+                  return (
+                    <li key={c.slug} className="shrink-0">
+                      <Link
+                        href={`/${locale}/products/${c.slug}`}
+                        aria-current={current ? "page" : undefined}
+                        className={cn(
+                          chip,
+                          current
+                            ? "border-primary bg-primary text-on-primary"
+                            : "border-border bg-background hover:border-primary hover:text-primary",
+                        )}
+                      >
+                        <CategoryIcon name={c.icon} className={cn("size-4", current ? "text-on-primary" : "text-primary")} />
+                        {c.name}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          )}
+          {categories.length <= 1 && <div className="pb-10 md:pb-12" />}
+        </div>
+      </section>
+
+      <div className="shell py-10 md:py-14">
+        {data.products.length === 0 ? (
+          <p className="rounded-lg border border-dashed border-border bg-card p-6 text-muted-foreground">
+            {dict.products.emptyCategory}
+          </p>
+        ) : (
+          <>
+            <ProductGrid>
+              {data.products.map((p) => (
+                <li key={p.id}>
+                  <ProductCard product={p} locale={locale} dict={dict} />
+                </li>
+              ))}
+            </ProductGrid>
+            <div className="mt-10">
+              <Pagination page={page} pageCount={data.pageCount} href={pageHref} locale={locale} labels={t} />
+            </div>
+          </>
+        )}
+
+        <div className="mt-14">
+          <QuoteBanner href={`/${locale}/quote`} title={t.cantFindTitle} text={t.cantFindText} cta={t.requestQuote} />
         </div>
       </div>
-    </div>
+    </>
   );
 }
