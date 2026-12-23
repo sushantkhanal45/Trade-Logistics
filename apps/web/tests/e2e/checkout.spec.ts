@@ -81,12 +81,13 @@ test("Nepal order in English: pay by QR, admin verifies, buyer gets the invoice"
   const invoiceNo = (await invoiceLink.textContent())!.trim();
   await admin.close();
 
-  // The buyer gave an email, so confirming the payment queued their invoice email (FR-10).
+  // The buyer gave an email, but email is not set up in these tests, so no invoice email is
+  // queued: it could never be sent (FR-10; queuing once it is set up is in tests/unit/outbox-email.test.ts).
   await mongoose.connect(process.env.MONGODB_URI!);
   const order = await mongoose.connection.collection("orders").findOne({ orderNo });
   const jobs = await mongoose.connection.collection("outboxjobs").find({ key: { $regex: `^buyer\\.invoice:${order!._id}:` } }).toArray();
   await mongoose.disconnect();
-  expect(jobs).toHaveLength(1);
+  expect(jobs).toHaveLength(0);
 
   // The buyer's page now links to the same invoice.
   await page.goto(orderUrl);
