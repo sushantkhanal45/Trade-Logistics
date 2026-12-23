@@ -13,6 +13,7 @@ import { existingProductIds } from "./products";
 import { LEADS_PAGE_SIZE, pageInfo } from "./leads";
 import { ORDER_STATUS_LABELS, ORDER_TABS, TAB_STATUSES, type Fulfilment, type OrderStatus, type OrderTab } from "./order-workflow";
 import { formatDay } from "@/lib/calendar-day";
+import { isPaymentOverdue } from "@/lib/payment-window";
 
 // Orders (FR-16, FR-19) as staff see them. Never cached; every export checks the session.
 
@@ -144,8 +145,7 @@ export async function countOrdersNeedingAction(): Promise<number> {
   return OrderModel.countDocuments(tabFilter("ACTION"));
 }
 
-const isOverdue = (status: OrderStatus, expiresAt: Date | null | undefined) =>
-  status === "PENDING_PAYMENT" && !!expiresAt && expiresAt.getTime() < Date.now();
+const isOverdue = (status: OrderStatus, expiresAt: Date | null | undefined) => isPaymentOverdue(status, expiresAt);
 
 export async function listOrders(
   tab: OrderTab,
@@ -204,6 +204,8 @@ type ActivityData = {
   transactionId?: string;
   invoiceNo?: string;
   changes?: LineChange[];
+  /** Hours given to pay when the payment window was reopened. */
+  hours?: number;
 };
 
 function describeChange(c: LineChange): string {
@@ -229,6 +231,8 @@ function summarise(action: string, d: ActivityData): string {
       return "marked the order refunded and cancelled its invoice";
     case "order.note":
       return "added a note";
+    case "order.reopen-payment":
+      return `gave the buyer ${d.hours ? `${d.hours} more hours` : "more time"} to pay`;
     case "order.edit-items":
       return `corrected the items: ${(d.changes ?? []).map(describeChange).join("; ")}; total ${npr(d.totalPaisa ?? 0)}`;
     default:

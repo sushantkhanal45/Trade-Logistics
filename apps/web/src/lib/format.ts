@@ -49,3 +49,12 @@ export function formatInrApprox(nprAmount: number, inrRate: number, locale: Loca
   }).format(inr);
   return localise(formatted, locale);
 }
+
+/** A moment in Nepal time, e.g. "24 Dec 2026, 14:58". Server-rendered: Intl's ne-NP differs between Node and browsers. */
+export function formatNepalDateTime(date: Date, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale === "ne" ? "ne-NP" : "en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Kathmandu",
+  }).format(date);
+}

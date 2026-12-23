@@ -16,7 +16,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
 import { site } from "@/config/site";
 import { HOME_COUNTRY, countryName } from "@/lib/countries";
-import { formatInrApprox, formatNpr, formatNumber, formatQuantity } from "@/lib/format";
+import { formatInrApprox, formatNepalDateTime, formatNpr, formatNumber, formatQuantity } from "@/lib/format";
 import { getPaymentQr, type BuyerOrder } from "@/lib/order";
 import { whatsappLink } from "@/lib/whatsapp";
 import { getContactNumbers } from "@/lib/contact";
@@ -89,11 +89,14 @@ export async function NextStep({
   token,
   locale,
   dict,
+  overdue,
 }: {
   order: BuyerOrder;
   token: string;
   locale: Locale;
   dict: Dictionary;
+  /** Waiting for payment past its deadline. */
+  overdue: boolean;
 }) {
   const o = dict.order;
 
@@ -114,6 +117,40 @@ export async function NextStep({
   }
 
   if (order.status !== "PENDING_PAYMENT") return null;
+
+  const refPanel = (
+    <Panel title={o.refTitle} icon={ReceiptText}>
+      {order.rejectionReason && (
+        <p role="status" className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-destructive">
+          {o.payRejected} {order.rejectionReason}
+        </p>
+      )}
+      <p className="text-muted-foreground">{o.refText}</p>
+      <PaymentReferenceForm orderNo={order.orderNo} token={token} labels={o} />
+    </Panel>
+  );
+
+  if (overdue) {
+    // No QR: the total may no longer hold. A buyer who paid in time can still send the ID.
+    return (
+      <>
+        <Panel title={o.expiredTitle} icon={Clock}>
+          <p className="text-base leading-relaxed">
+            {fill(o.expiredText, { deadline: formatNepalDateTime(order.expiresAt!, locale) })}
+          </p>
+          <div className="mt-5 max-w-sm">
+            {/* Without a WhatsApp number set, the contact page still offers the other ways in. */}
+            {(await WhatsAppButton({ order, locale, dict, overdue: true })) ?? (
+              <Link href={`/${locale}/contact`} className="btn btn-outline w-full">
+                {o.expiredContactCta}
+              </Link>
+            )}
+          </div>
+        </Panel>
+        {refPanel}
+      </>
+    );
+  }
 
   const qr = await getPaymentQr();
   const firm = site.name[locale];
@@ -190,7 +227,9 @@ export async function NextStep({
             </ol>
             <p className="mt-5 flex items-start gap-2 text-sm text-muted-foreground">
               <Clock aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={2} />
-              {fill(o.payWindow, { hours: formatNumber(site.paymentWindowHours, locale) })}
+              {order.expiresAt
+                ? fill(o.payBy, { deadline: formatNepalDateTime(order.expiresAt, locale) })
+                : null}
             </p>
             {order.country !== HOME_COUNTRY && (
               <p className="mt-3 flex items-start gap-2.5 rounded-lg bg-primary/5 px-4 py-3 text-sm">
@@ -202,15 +241,7 @@ export async function NextStep({
         </div>
       </section>
 
-      <Panel title={o.refTitle} icon={ReceiptText}>
-        {order.rejectionReason && (
-          <p role="status" className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-destructive">
-            {o.payRejected} {order.rejectionReason}
-          </p>
-        )}
-        <p className="text-muted-foreground">{o.refText}</p>
-        <PaymentReferenceForm orderNo={order.orderNo} token={token} labels={o} />
-      </Panel>
+      {refPanel}
     </>
   );
 }
@@ -346,7 +377,18 @@ export function InvoiceLink({
 }
 
 /** FR-15: the buyer can send the order to the business on WhatsApp with one tap. */
-export async function WhatsAppButton({ order, locale, dict }: { order: BuyerOrder; locale: Locale; dict: Dictionary }) {
+export async function WhatsAppButton({
+  order,
+  locale,
+  dict,
+  overdue = false,
+}: {
+  order: BuyerOrder;
+  locale: Locale;
+  dict: Dictionary;
+  /** Asks whether the buyer can still pay, instead of sending the order. */
+  overdue?: boolean;
+}) {
   const o = dict.order;
   const items = order.items.map((i) => `- ${i.name}: ${formatQuantity(i.quantity, i.unit, locale)}`).join("\n");
   const place = [order.address, order.city, order.region, order.postalCode, countryName(order.country, locale)]
@@ -360,6 +402,7 @@ export async function WhatsAppButton({ order, locale, dict }: { order: BuyerOrde
     name: order.customerName,
   });
   if (order.transactionId) message += `\n${fill(o.whatsappTxn, { transactionId: order.transactionId })}`;
+  if (overdue) message += `\n${o.whatsappExpired}`;
 
   const href = whatsappLink(mainWhatsApp(await getContactNumbers()), message);
   if (!href) return null;
@@ -371,7 +414,7 @@ export async function WhatsAppButton({ order, locale, dict }: { order: BuyerOrde
       className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-whatsapp font-semibold text-foreground transition-opacity duration-200 hover:opacity-90"
     >
       <MessageCircle aria-hidden className="size-5" strokeWidth={1.75} />
-      {o.whatsappCta}
+      {overdue ? o.expiredCta : o.whatsappCta}
     </a>
   );
 }
