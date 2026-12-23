@@ -4,7 +4,9 @@ import type { Fulfilment, OrderStatus } from "./order-workflow";
 // FR-15: one-tap WhatsApp updates to the buyer, in the language they ordered in.
 // Staff press the button, WhatsApp opens with the text filled in, and they send it
 // from the business phone. Nothing is sent automatically (no paid WhatsApp API).
-// The buyer's private order link can't be included: only its hash is stored.
+// The buyer's private order link is only known when it is made (only its hash is stored),
+// so it goes out in its own message: orderLinkMessage, when staff enter a WhatsApp order
+// or issue a new link.
 
 export type BuyerMessageKind =
   | "paymentRequest"
@@ -119,6 +121,42 @@ export function buyerMessage(kind: BuyerMessageKind, o: MessageOrder): string {
     case "refunded":
       return `${hello} We've refunded ${total} for order ${n}.${reasonLine("en", o.closingReason)} If it hasn't reached you, please tell us here.`;
   }
+}
+
+/** The private order page link, for a WhatsApp order just entered or a new link. */
+export type LinkMessageOrder = Pick<MessageOrder, "orderNo" | "locale" | "customerName" | "totalPaisa"> & {
+  status: OrderStatus;
+  /** True when the link replaces one sent before. */
+  replaced: boolean;
+};
+
+export function orderLinkMessage(o: LinkMessageOrder, link: string): string {
+  const total = formatNpr(o.totalPaisa / 100, o.locale);
+  const n = o.orderNo;
+  const awaiting = o.status === "AWAITING_CONFIRMATION";
+  const payable = o.status === "PENDING_PAYMENT" || o.status === "PLACED";
+
+  if (o.locale === "ne") {
+    const hello = `नमस्ते ${o.customerName}, ${BUSINESS.ne}बाट।`;
+    const intro = o.replaced
+      ? `तपाईंको अर्डर ${n} को नयाँ लिङ्क तल छ; पहिलेको लिङ्क अब चल्दैन।`
+      : `तपाईंको अर्डर ${n} दर्ता भयो।`;
+    const next = awaiting
+      ? "ढुवानी र कुल रकम पुष्टि गरेपछि हामी खबर गर्नेछौं, अनि यही लिङ्कबाट भुक्तानी गर्न सक्नुहुन्छ।"
+      : payable
+        ? `तिर्नुपर्ने कुल रकम: ${total}। लिङ्क खोलेर QR बाट भुक्तानी गर्नुहोस्, भुक्तानी टिप्पणीमा ${n} लेख्नुहोस् र ट्रान्ज्याक्सन आईडी त्यहीँ पठाउनुहोस्।`
+        : "अर्डरको अवस्था र बिल यही लिङ्कमा हेर्न सक्नुहुन्छ।";
+    return `${hello} ${intro} ${next}\n${link}\nयो लिङ्क राख्नुहोस्: भुक्तानी प्राप्त भएपछि तपाईंको बिल यहीँ हुनेछ।`;
+  }
+
+  const hello = `Namaste ${o.customerName}, this is ${BUSINESS.en}.`;
+  const intro = o.replaced ? `Here is a new link to your order ${n}; the old link no longer works.` : `Your order ${n} is saved.`;
+  const next = awaiting
+    ? "We will confirm the freight and the total, then you can pay from this link."
+    : payable
+      ? `Total to pay: ${total}. Open the link to pay by QR, write ${n} in the payment remarks, and send us the transaction ID there.`
+      : "You can see the order's status and your invoice on this page.";
+  return `${hello} ${intro} ${next}\n${link}\nPlease keep this link: your invoice will be there once we receive the payment.`;
 }
 
 /** wa.me link with the message filled in; `digits` is the buyer's number in international form. */

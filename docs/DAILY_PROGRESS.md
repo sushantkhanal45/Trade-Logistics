@@ -6,6 +6,25 @@ Work performed each day. Newest day first.
 
 ## 2026-12-23 (Wed)
 
+### Code: WhatsApp orders entered by staff (FR-04)
+- Admin → Orders → "Add WhatsApp order": buyer (name, mobile, country,
+  email, language), items from the catalogue or typed in by hand, agreed
+  prices, delivery or pickup, delivery/freight charge, preferred date, notes
+- Checked with the same buyer rules as website checkout (shared code), on
+  the page and again on the server
+- The order gets an order number, a sheet row and the buyer's order page;
+  in Nepal it waits for payment by QR, abroad it waits for freight unless a
+  charge was already agreed
+- After saving, the buyer's link is shown once, with Copy and "Send to buyer
+  on WhatsApp" (a message in the buyer's language with the total and link)
+- Order page shows "WhatsApp order, entered" and who entered it; the sheet's
+  Notes column says so too
+- "New link for the buyer" on any open order: makes a fresh link when the
+  buyer lost theirs (only a hash is stored); the old link stops working
+- Tests: unit tests for the order rules and link message; browser tests for
+  a Nepal order through payment and invoice, a replaced link, and an order
+  from India waiting for freight
+
 ### Code: Expired payment notice (FR-14)
 - Past the payment deadline the buyer's order page withdraws the QR and says
   the time to pay has passed, with the deadline and a WhatsApp button whose

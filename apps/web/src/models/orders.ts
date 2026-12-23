@@ -19,6 +19,8 @@ export const ORDER_STATUSES = [
 ] as const;
 export const FULFILMENTS = ["DELIVERY", "PICKUP"] as const;
 export const PAYMENT_METHODS = ["QR", "CASH"] as const;
+/** Where the order came from: the website cart, or entered by staff from a WhatsApp chat (FR-04). */
+export const ORDER_SOURCES = ["WEBSITE", "WHATSAPP"] as const;
 
 /** Prices are snapshotted at order time; invoices use these, not current prices. */
 const orderItemSchema = new Schema({
@@ -34,6 +36,9 @@ const orderSchema = new Schema(
   {
     /** e.g. PITL-2083-09-00001 (year-month lets us find the Google Sheet tab) */
     orderNo: { type: String, required: true, unique: true },
+    source: { type: String, enum: ORDER_SOURCES, default: "WEBSITE" },
+    /** Staff member who entered a WhatsApp order. */
+    createdById: { type: ObjectId, ref: "AdminUser", default: null },
     status: { type: String, enum: ORDER_STATUSES, required: true },
     locale: { type: String, default: "en" },
     customerName: { type: String, required: true },

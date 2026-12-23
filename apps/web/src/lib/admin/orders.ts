@@ -87,6 +87,10 @@ export type OrderDetail = {
   /** Calendar day the buyer asked for, e.g. "5 Jan 2027". */
   preferredDate: string | null;
   notes: string | null;
+  /** Website cart, or entered by staff from WhatsApp (FR-04). */
+  source: "WEBSITE" | "WHATSAPP";
+  /** Who entered a WhatsApp order. */
+  createdBy: string | null;
   /** Ticked at checkout (FR-13); orders entered by staff have neither. */
   termsAccepted: boolean;
   whatsappConsent: boolean;
@@ -231,6 +235,10 @@ function summarise(action: string, d: ActivityData): string {
       return "marked the order refunded and cancelled its invoice";
     case "order.note":
       return "added a note";
+    case "order.create":
+      return "entered the order from WhatsApp";
+    case "order.new-link":
+      return "made a new link for the buyer (the old one stopped working)";
     case "order.reopen-payment":
       return `gave the buyer ${d.hours ? `${d.hours} more hours` : "more time"} to pay`;
     case "order.edit-items":
@@ -273,8 +281,9 @@ export async function getOrder(id: string): Promise<OrderDetail | null> {
     getInvoiceSummary(id),
   ]);
   if (!d) return null;
-  const [verifier, liveProducts] = await Promise.all([
+  const [verifier, creator, liveProducts] = await Promise.all([
     d.verifiedById ? AdminUserModel.findById(d.verifiedById).select("name").lean() : null,
+    d.createdById ? AdminUserModel.findById(d.createdById).select("name").lean() : null,
     existingProductIds(d.items.map((i) => i.productId)),
   ]);
 
@@ -296,6 +305,8 @@ export async function getOrder(id: string): Promise<OrderDetail | null> {
     postalCode: d.postalCode ?? null,
     preferredDate: d.preferredDate ? formatDay(d.preferredDate) : null,
     notes: d.notes ?? null,
+    source: d.source === "WHATSAPP" ? "WHATSAPP" : "WEBSITE",
+    createdBy: d.createdById ? (creator?.name ?? "Unknown") : null,
     termsAccepted: Boolean(d.termsAccepted),
     whatsappConsent: Boolean(d.whatsappConsent),
     items: d.items.map((i) => ({

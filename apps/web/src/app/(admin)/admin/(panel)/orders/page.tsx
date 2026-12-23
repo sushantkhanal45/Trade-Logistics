@@ -4,7 +4,7 @@ import { listOrders, ORDERS_PAGE_SIZE, type OrderRow } from "@/lib/admin/orders"
 import { DEFAULT_ORDER_TAB, isOrderTab, ORDER_TAB_LABELS, ORDER_TABS, type OrderTab } from "@/lib/admin/order-workflow";
 import { formatDateTime } from "@/lib/admin/format";
 import { ABROAD, filterParams, hasFilters, parseOrderFilters, type OrderFilters } from "@/lib/admin/order-filters";
-import { inputClass } from "@/components/admin/form";
+import { buttonClass, inputClass } from "@/components/admin/form";
 import { HOME_COUNTRY } from "@/lib/countries";
 import { OrderStatusBadge } from "@/components/admin/OrderStatusBadge";
 import { LeadSearch, RowLink } from "@/components/admin/leads";
@@ -12,7 +12,7 @@ import { Pager } from "@/components/admin/Pager";
 import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
 import { FilterSelect } from "@/components/admin/FilterSelect";
 import { cn } from "@/lib/utils";
-import { X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 
 export const metadata = { title: "Orders | Admin" };
 
@@ -29,7 +29,15 @@ const npr = (paisa: number) => `NPR ${(paisa / 100).toLocaleString("en-IN", { ma
 export default function OrdersPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   return (
     <div className="max-w-[1100px]">
-      <h1 className="text-3xl font-semibold tracking-tight">Orders</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-3xl font-semibold tracking-tight">Orders</h1>
+        <Link href="/admin/orders/new" className={cn(buttonClass.primary, "shrink-0 px-4 sm:px-5")}>
+          <Plus aria-hidden className="size-5" strokeWidth={1.5} />
+          <span>
+            Add <span className="hidden sm:inline">WhatsApp </span>order
+          </span>
+        </Link>
+      </div>
       <Suspense fallback={<ContentSkeleton className="mt-2" />}>
         <OrderInbox searchParams={searchParams} />
       </Suspense>

@@ -7,6 +7,8 @@ import { formatDateTime, formatQuantity, phoneDigits } from "@/lib/admin/format"
 import { BackLink } from "@/components/admin/BackLink";
 import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
 import { OrderActions } from "@/components/admin/OrderActions";
+import { BuyerLinkButton } from "@/components/admin/BuyerLinkButton";
+import { issueBuyerLink } from "@/actions/admin/new-order";
 import { OrderItemsEditor } from "@/components/admin/OrderItemsEditor";
 import { ITEMS_EDITABLE } from "@/lib/admin/order-workflow";
 import { buyerMessage, buyerMessageHref, MESSAGE_BUTTON_LABELS, messageKindFor } from "@/lib/admin/buyer-messages";
@@ -44,7 +46,8 @@ async function OrderDetailView({ params }: { params: Promise<{ id: string }> }) 
         <OrderStatusBadge status={order.status} overdue={overdue} />
       </div>
       <p className="mt-1 text-muted-foreground">
-        <span className="font-mono text-sm">{order.orderNo}</span> · placed {formatDateTime(order.createdAt)}
+        <span className="font-mono text-sm">{order.orderNo}</span> · {order.source === "WHATSAPP" ? "WhatsApp order, entered" : "placed"}{" "}
+        {formatDateTime(order.createdAt)}
         {order.abroad && <> · <span className="font-medium text-foreground">{order.countryLabel}</span></>}
       </p>
 
@@ -66,8 +69,10 @@ async function OrderDetailView({ params }: { params: Promise<{ id: string }> }) 
                   {order.preferredDate}
                 </Detail>
               )}
-              <Detail label="Agreed at checkout">
-                {order.termsAccepted || order.whatsappConsent ? (
+              <Detail label={order.source === "WHATSAPP" ? "Ordered" : "Agreed at checkout"}>
+                {order.source === "WHATSAPP" ? (
+                  "On WhatsApp"
+                ) : order.termsAccepted || order.whatsappConsent ? (
                   [order.termsAccepted && "Terms and refund policy", order.whatsappConsent && "WhatsApp contact"].filter(Boolean).join(", ")
                 ) : (
                   <Missing />
@@ -194,6 +199,12 @@ async function OrderDetailView({ params }: { params: Promise<{ id: string }> }) 
               buyerMessage={buyerUpdate(order)}
             />
           </Section>
+          {!["CANCELLED", "REFUNDED"].includes(order.status) && (
+            <Section title="Buyer's order page">
+              <p className="mb-4 text-sm text-muted-foreground">Where the buyer pays, sends the transaction ID and finds the invoice.</p>
+              <BuyerLinkButton action={issueBuyerLink.bind(null, order.id)} />
+            </Section>
+          )}
           <Section title="Activity">
             <ol className="flex flex-col gap-4 text-sm">
               {order.activity.map((a) => (
@@ -206,7 +217,7 @@ async function OrderDetailView({ params }: { params: Promise<{ id: string }> }) 
                 </li>
               ))}
               <li>
-                <p>Placed on the website</p>
+                <p>{order.source === "WHATSAPP" ? "Ordered on WhatsApp" : "Placed on the website"}</p>
                 <p className="text-muted-foreground tabular-nums">{formatDateTime(order.createdAt)}</p>
               </li>
             </ol>
