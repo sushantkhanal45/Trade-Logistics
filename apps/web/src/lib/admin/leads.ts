@@ -1,4 +1,5 @@
 import "server-only";
+import { latinDigits } from "@/lib/validation/common";
 import type { Model, Types } from "mongoose";
 import { AdminUserModel, AuditLogModel, LEAD_STATUSES } from "@/models";
 import type { LeadStatus } from "@/models/enums";
@@ -37,7 +38,7 @@ export function leadSearch(q: string | undefined): Record<string, unknown> {
   if (!text) return {};
   const re = new RegExp(escapeRegex(text), "i");
   const or: Record<string, unknown>[] = [{ refNo: re }, { name: re }, { businessName: re }];
-  const digits = text.replace(/\D/g, "").replace(/^977(?=9)/, "");
+  const digits = latinDigits(text).replace(/\D/g, "").replace(/^977(?=9)/, "");
   if (digits.length >= 4) or.push({ mobile: new RegExp(escapeRegex(digits)) });
   return { $or: or };
 }
