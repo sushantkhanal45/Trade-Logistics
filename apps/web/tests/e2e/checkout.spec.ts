@@ -68,14 +68,17 @@ test("Nepal order in English: pay by QR, admin verifies, buyer gets the invoice"
   await expect(admin.getByText(orderNo).first()).toBeVisible();
   admin.once("dialog", (d) => d.accept());
   await admin.getByRole("button", { name: "Payment received" }).click();
-  await expect(admin.getByText(/INV-\d{4}-\d{2}-00001/).first()).toBeVisible();
+  // Other tests may have issued invoices first, so read the number rather than assume 00001.
+  const invoiceLink = admin.locator('main a[href$="/invoice"]').first();
+  await expect(invoiceLink).toHaveText(/^INV-\d{4}-\d{2}-\d{5}$/);
+  const invoiceNo = (await invoiceLink.textContent())!.trim();
   await admin.close();
 
-  // The buyer's page now links to the invoice, numbered from 00001.
+  // The buyer's page now links to the same invoice.
   await page.goto(orderUrl);
   await expect(page.getByText(t.order.status.PAYMENT_VERIFIED).first()).toBeVisible();
   await page.getByRole("link", { name: t.order.viewInvoice }).click();
-  await expect(page.getByText(/INV-\d{4}-\d{2}-00001/).first()).toBeVisible();
+  await expect(page.getByText(invoiceNo).first()).toBeVisible();
   await expect(page.getByText(orderNo).first()).toBeVisible();
   await expect(page.getByText("3,200.00", { exact: true }).filter({ visible: true }).first()).toBeVisible();
 });

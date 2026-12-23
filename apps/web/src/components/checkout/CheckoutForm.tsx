@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AlertCircle, Info, Trash2 } from "lucide-react";
 import { getCartProducts } from "@/actions/cart";
-import { placeOrder, type CheckoutState, type LineProblem } from "@/actions/checkout";
+import { placeOrder, type CheckoutState } from "@/actions/checkout";
+import { findLineProblems, linePaisa, type LineProblem } from "@/lib/checkout-lines";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { ProductSummary } from "@/lib/catalog";
@@ -113,20 +114,22 @@ export function CheckoutForm({
     );
   }
 
+  // The same rules the server applies (lib/checkout-lines), checked here as the buyer
+  // changes country. The server's answer still counts: its catalogue may be newer than
+  // the one loaded on this page. Only "not for export" is re-decided here, because it
+  // depends on the country the buyer can change back.
   const serverProblems = state.status === "cartChanged" ? state.problems : {};
+  const localProblems = findLineProblems(items, products ?? new Map(), domestic);
   const lines = items.map((item) => {
     const p = products?.get(item.productId);
-    let problem: LineProblem | undefined = serverProblems[item.productId];
-    if (!p || !p.cartAllowed || p.price === null) problem = "unavailable";
-    else if (!domestic && !p.exportAllowed) problem = "notForExport";
-    else if (problem === "notForExport") problem = undefined; // country changed back to Nepal
-    // Same rounding as the server, so the totals match to the paisa.
-    const unitPaisa = p?.price != null ? Math.round(p.price * 100) : 0;
-    const linePaisa = problem ? 0 : Math.round(unitPaisa * item.quantity);
-    return { item, product: p, problem, linePaisa };
+    const fromServer = serverProblems[item.productId];
+    const problem: LineProblem | undefined =
+      localProblems[item.productId] ?? (fromServer === "notForExport" ? undefined : fromServer);
+    const total = problem || p?.price == null ? 0 : linePaisa(p.price, item.quantity).lineTotalPaisa;
+    return { item, product: p, problem, totalPaisa: total };
   });
   const blocked = lines.some((l) => l.problem);
-  const subtotalPaisa = lines.reduce((sum, l) => sum + l.linePaisa, 0);
+  const subtotalPaisa = lines.reduce((sum, l) => sum + l.totalPaisa, 0);
   const subtotal = subtotalPaisa / 100;
   const payload = lines.map((l) => ({ productId: l.item.productId, quantity: l.item.quantity }));
 
@@ -317,7 +320,7 @@ export function CheckoutForm({
           </Link>
         </div>
         <ul className="mt-4 divide-y divide-border">
-          {lines.map(({ item, product, problem, linePaisa }) => (
+          {lines.map(({ item, product, problem, totalPaisa }) => (
             <li key={item.productId} className="flex items-start gap-3 py-3">
               <ProductImage
                 src={product?.imageUrl ?? null}
@@ -345,7 +348,7 @@ export function CheckoutForm({
                   <Trash2 aria-hidden className="size-4" strokeWidth={1.5} />
                 </button>
               ) : (
-                <p className="shrink-0 font-medium tabular-nums">{formatNpr(linePaisa / 100, locale)}</p>
+                <p className="shrink-0 font-medium tabular-nums">{formatNpr(totalPaisa / 100, locale)}</p>
               )}
             </li>
           ))}

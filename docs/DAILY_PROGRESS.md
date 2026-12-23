@@ -4,7 +4,38 @@ Work performed each day. Newest day first.
 
 ---
 
+## 2026-12-23 (Wed)
+
+### Code: Order list filters (FR-16, FR-19)
+- **Admin → Orders** can now be filtered by **country** (Nepal, outside Nepal, or one country that has orders), **date placed** (from / to) and **payment method** (QR or cash).
+- Dates are whole days in Nepal time: "to 31 Mar" includes an order placed at 23:45 on 31 March and leaves out one at 00:05 on 1 April. Dates entered the wrong way round are swapped; anything invalid in the address is ignored.
+- The tab counts follow the filters, and the filters stay on when changing tab, paging or searching. A line above the list says what is filtered, e.g. "1 order: Nepal · placed 1 Mar 2025 to 31 Mar 2025 · paid in cash", with **Clear filters**.
+- On phones the two dropdowns share a row and the dates sit under their labels.
+- Unit tests for the filter rules (11) and a browser test with orders on both sides of the Nepal midnight boundary. Breaking the Nepal time offset, or dropping the filters from the tab links, makes the tests fail as they should.
+
+### Code: WhatsApp updates to buyers (FR-15)
+- The order page in the admin now has one WhatsApp button that fits where the order is: **payment request**, **payment not found** (with the reason given), **payment confirmed** (with the invoice number, and whether delivery or pickup comes next), **dispatched**, **ready for pickup**, **cancelled** and **refunded** (with the reason, if one was given).
+- The message is written in the language the buyer ordered in (English or Nepali). Pressing the button opens WhatsApp with the text filled in, to send from the business phone; nothing is sent automatically.
+- No button while the total is still being confirmed, while a payment ID is being checked, or once the order is completed.
+- The pickup message doesn't name a place, since the pickup location isn't confirmed yet; it asks the buyer to reply to arrange the place and time.
+- Unit tests for which message fits each status and for the wording in both languages; browser tests that take an order from payment to pickup, and cancel a Nepali order. Making the page always send the payment request makes both browser tests fail, as it should.
+- The checkout browser test no longer assumes it issues the very first invoice; it checks that the buyer sees the same invoice number as the admin.
+
+---
+
 ## 2026-12-22 (Tue)
+
+### Code: Correct an order before payment (FR-16, FR-18)
+- On an order that isn't paid yet (including one where the buyer has sent a payment ID), the admin clicks **Correct items** to change a quantity or price per unit, or remove an item, e.g. a discount agreed on WhatsApp or goods out of stock.
+- The new subtotal and total show as you type, with each old value under its field. A reason is required, and an order must keep at least one item (to drop everything, cancel it).
+- If the buyer has already sent a payment ID, the form warns to check that the amount paid matches the new total before confirming.
+- The server recalculates every line (same rounding as checkout), keeps each line's product link, adds the delivery/freight charge, and refuses the change if someone else changed the order meanwhile. The order's history shows what changed (e.g. "quantity 1 → 2, price NPR 3,200 → NPR 3,000; removed LED Bulb") with the reason, and the sheet row is updated.
+- The buyer's order page shows the new total. The invoice is issued from the corrected lines when the payment is confirmed. Confirming a payment now also checks the total hasn't changed since the page was loaded, so an invoice can't carry an old total.
+- Once paid, the order can no longer be corrected.
+- Tests: 16 unit tests (recalculation, rounding, removals, refusals, rupee amounts); one browser test from order to invoice. Breaking the total on purpose makes it fail.
+
+### Code: Checkout uses the server's cart rules
+- The checkout page now uses the same rules and rounding as the server instead of its own copy. It also catches an item below its minimum order quantity straight away, instead of only after the server refuses the order.
 
 ### Code: Phone and WhatsApp numbers in the admin
 - The business numbers are now entered in **Admin → Settings → Phone and WhatsApp numbers** instead of a server variable, so a new number needs no redeploy. Saving updates every page at once.

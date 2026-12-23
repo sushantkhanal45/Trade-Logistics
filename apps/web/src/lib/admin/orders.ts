@@ -6,6 +6,8 @@ import { countryName, HOME_COUNTRY } from "@/lib/countries";
 import { getInvoiceSummary } from "@/lib/invoice";
 import { AdminUserModel, AuditLogModel, OrderModel } from "@/models";
 import { formatQuantity } from "./format";
+import type { LineChange } from "./order-edit";
+import { orderFilterQuery, type OrderFilters } from "./order-filters";
 import { existingProductIds } from "./products";
 import { LEADS_PAGE_SIZE, pageInfo } from "./leads";
 import { ORDER_STATUS_LABELS, ORDER_TABS, TAB_STATUSES, type Fulfilment, type OrderStatus, type OrderTab } from "./order-workflow";
@@ -35,10 +37,15 @@ export type OrderList = {
   total: number;
   page: number;
   pageCount: number;
+  /** Per tab, within the active filters (not the search). */
   counts: Record<OrderTab, number>;
+  /** Countries that have orders, for the country filter. */
+  countries: { code: string; name: string }[];
 };
 
 export type OrderLine = {
+  /** The line's own id, so a correction changes exactly this line. */
+  lineId: string;
   name: string;
   unit: string;
   quantity: number;
@@ -49,6 +56,8 @@ export type OrderLine = {
 
 export type OrderActivity = {
   id: string;
+  /** Audit action, e.g. "order.cancel". */
+  action: string;
   actor: string;
   /** Plain-English summary, e.g. "confirmed the total: NPR 12,800". */
   summary: string;
@@ -106,8 +115,11 @@ function orderSearch(q: string | undefined): Record<string, unknown> {
 
 const tabFilter = (tab: OrderTab) => (tab === "ALL" ? {} : { status: { $in: TAB_STATUSES[tab] } });
 
-async function tabCounts(): Promise<Record<OrderTab, number>> {
-  const grouped = await OrderModel.aggregate<{ _id: OrderStatus; n: number }>([{ $group: { _id: "$status", n: { $sum: 1 } } }]);
+async function tabCounts(match: Record<string, unknown>): Promise<Record<OrderTab, number>> {
+  const grouped = await OrderModel.aggregate<{ _id: OrderStatus; n: number }>([
+    { $match: match },
+    { $group: { _id: "$status", n: { $sum: 1 } } },
+  ]);
   const counts = Object.fromEntries(ORDER_TABS.map((t) => [t, 0])) as Record<OrderTab, number>;
   for (const g of grouped) {
     counts.ALL += g.n;
@@ -128,12 +140,22 @@ export async function countOrdersNeedingAction(): Promise<number> {
 const isOverdue = (status: OrderStatus, expiresAt: Date | null | undefined) =>
   status === "PENDING_PAYMENT" && !!expiresAt && expiresAt.getTime() < Date.now();
 
-export async function listOrders(tab: OrderTab, q: string | undefined, requestedPage = 1): Promise<OrderList> {
+export async function listOrders(
+  tab: OrderTab,
+  q: string | undefined,
+  filters: OrderFilters = {},
+  requestedPage = 1,
+): Promise<OrderList> {
   await requireAdmin();
   await connectDb();
 
-  const query = { ...tabFilter(tab), ...orderSearch(q) };
-  const [total, counts] = await Promise.all([OrderModel.countDocuments(query), tabCounts()]);
+  const filtered = orderFilterQuery(filters);
+  const query = { ...filtered, ...tabFilter(tab), ...orderSearch(q) };
+  const [total, counts, codes] = await Promise.all([
+    OrderModel.countDocuments(query),
+    tabCounts(filtered),
+    OrderModel.distinct("country") as Promise<string[]>,
+  ]);
   const { page, pageCount, skip } = pageInfo(total, requestedPage);
 
   const docs = await OrderModel.find(query)
@@ -157,7 +179,10 @@ export async function listOrders(tab: OrderTab, q: string | undefined, requested
     overdue: isOverdue(d.status, d.expiresAt),
     createdAt: d.createdAt.toISOString(),
   }));
-  return { rows, total, page, pageCount, counts };
+  const countries = codes
+    .map((code) => ({ code, name: countryName(code, "en") }))
+    .sort((a, b) => (a.code === HOME_COUNTRY ? -1 : b.code === HOME_COUNTRY ? 1 : a.name.localeCompare(b.name)));
+  return { rows, total, page, pageCount, counts, countries };
 }
 
 const npr = (paisa: number) => `NPR ${(paisa / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
@@ -171,7 +196,17 @@ type ActivityData = {
   totalPaisa?: number;
   transactionId?: string;
   invoiceNo?: string;
+  changes?: LineChange[];
 };
+
+function describeChange(c: LineChange): string {
+  if ("removed" in c) return `removed ${c.name}`;
+  const parts = [
+    c.quantity && `quantity ${formatQuantity(c.quantity[0], c.unit)} → ${formatQuantity(c.quantity[1], c.unit)}`,
+    c.unitPricePaisa && `price ${npr(c.unitPricePaisa[0])} → ${npr(c.unitPricePaisa[1])}`,
+  ].filter(Boolean);
+  return `${c.name} ${parts.join(", ")}`;
+}
 
 function summarise(action: string, d: ActivityData): string {
   switch (action) {
@@ -187,6 +222,8 @@ function summarise(action: string, d: ActivityData): string {
       return "marked the order refunded and cancelled its invoice";
     case "order.note":
       return "added a note";
+    case "order.edit-items":
+      return `corrected the items: ${(d.changes ?? []).map(describeChange).join("; ")}; total ${npr(d.totalPaisa ?? 0)}`;
     default:
       return d.to ? `moved it to ${ORDER_STATUS_LABELS[d.to]}` : "updated the order";
   }
@@ -205,6 +242,7 @@ async function orderActivity(id: string): Promise<OrderActivity[]> {
     const data = (l.data ?? {}) as ActivityData;
     return {
       id: l._id.toString(),
+      action: l.action,
       actor: (l.actorId && names.get(l.actorId.toString())) ?? "Unknown",
       summary: summarise(l.action, data),
       note: data.reason ?? data.note ?? null,
@@ -247,6 +285,7 @@ export async function getOrder(id: string): Promise<OrderDetail | null> {
     postalCode: d.postalCode ?? null,
     notes: d.notes ?? null,
     items: d.items.map((i) => ({
+      lineId: i._id.toString(),
       name: i.name,
       unit: i.unit,
       quantity: i.quantity,

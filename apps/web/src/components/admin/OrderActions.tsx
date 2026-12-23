@@ -31,7 +31,7 @@ export function OrderActions({
   deliveryChargePaisa,
   deliveryConfirmed,
   transactionId,
-  paymentRequestHref,
+  buyerMessage,
 }: {
   action: (prev: OrderActionState, formData: FormData) => Promise<OrderActionState>;
   status: OrderStatus;
@@ -41,8 +41,8 @@ export function OrderActions({
   deliveryChargePaisa: number;
   deliveryConfirmed: boolean;
   transactionId: string | null;
-  /** WhatsApp link asking the buyer to pay; shown once a total is fixed. */
-  paymentRequestHref: string | null;
+  /** WhatsApp update that fits the order's status (FR-15); null when there is nothing to tell. */
+  buyerMessage: { label: string; href: string } | null;
 }) {
   const [state, dispatch, pending] = useActionState(action, { status: "idle" });
   const messageRef = useRef<HTMLParagraphElement>(null);
@@ -86,9 +86,9 @@ export function OrderActions({
         />
       )}
 
-      {paymentRequestHref && (status === "PENDING_PAYMENT" || status === "PLACED") && (
-        <a href={paymentRequestHref} target="_blank" rel="noopener noreferrer" className={buttonClass.outline}>
-          Send payment request on WhatsApp
+      {buyerMessage && (
+        <a href={buyerMessage.href} target="_blank" rel="noopener noreferrer" className={buttonClass.outline}>
+          {buyerMessage.label}
         </a>
       )}
 

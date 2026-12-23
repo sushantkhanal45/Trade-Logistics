@@ -46,5 +46,5 @@ Pull before you edit these, keep the change small, and push soon after.
 
 ## Running the app
 
-- Each person uses their own database name, so test data doesn't mix.
+- Everyone uses the same database, `pitl`, which is also the live site's. Delete your test orders, quotes and enquiries after testing.
 - On the same computer, use different ports (e.g. 3000 and 3001), and don't run `npm run build` while the other dev server is running, because they share `apps/web/.next`.

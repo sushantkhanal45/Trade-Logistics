@@ -73,6 +73,7 @@ export function LeadSearch({
   label,
   clearHref,
   placeholder = "Reference, name, business or phone",
+  submitLabel = "Search",
   children,
 }: {
   q: string | undefined;
@@ -81,6 +82,8 @@ export function LeadSearch({
   label: string;
   clearHref: string;
   placeholder?: string;
+  /** "Apply" when the form also carries filters. */
+  submitLabel?: string;
   /** Extra filter controls shown before the button. */
   children?: ReactNode;
 }) {
@@ -101,7 +104,7 @@ export function LeadSearch({
         </label>
         {children}
         <button type="submit" className={buttonClass.outline}>
-          Search
+          {submitLabel}
         </button>
       </form>
       {q && (
