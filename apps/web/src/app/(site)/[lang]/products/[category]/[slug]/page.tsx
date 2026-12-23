@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, FileText, Globe2, MessageCircle, QrCode, Truck, UserRound, type LucideIcon } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getCategoryProducts, getProduct, getProductParams } from "@/lib/catalog";
-import { formatNumber } from "@/lib/format";
+import { formatQuantity } from "@/lib/format";
 import { whatsappLink } from "@/lib/whatsapp";
 import { getContactNumbers } from "@/lib/contact";
 import { mainWhatsApp } from "@/lib/contact-numbers";
@@ -97,7 +97,7 @@ async function ProductContent({ params }: { params: Props["params"] }) {
   );
   const quoteHref = `/${locale}/contact?topic=buying&product=${encodeURIComponent(product.slug)}`;
   const categoryHref = `/${locale}/products/${category}`;
-  const minOrder = product.minQty ? `${formatNumber(product.minQty, locale)} × ${product.unit}` : null;
+  const minOrder = product.minQty ? formatQuantity(product.minQty, product.unit, locale) : null;
   // Latin headings are set tight; Devanagari needs room for vowel signs above and below.
   const headingType = locale === "ne" ? "leading-[1.35]" : "leading-tight tracking-tight";
 
@@ -195,7 +195,7 @@ async function ProductContent({ params }: { params: Props["params"] }) {
                     </div>
                     <div className="rounded-lg bg-muted px-3.5 py-3">
                       <dt className="text-muted-foreground">{t.minOrder}</dt>
-                      <dd className="mt-0.5 font-semibold">{minOrder ?? `1 × ${product.unit}`}</dd>
+                      <dd className="mt-0.5 font-semibold">{minOrder ?? formatQuantity(1, product.unit, locale)}</dd>
                     </div>
                   </dl>
 

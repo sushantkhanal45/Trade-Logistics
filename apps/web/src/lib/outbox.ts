@@ -35,6 +35,8 @@ export async function enqueueSheetSync(entity: SheetEntity, id: string, session?
  * Queues one email (FR-10). Call it once per message, inside the transaction that saves the
  * record. The key gets a unique suffix, so two emails about the same record (two payment
  * submissions, say) are never merged into one; it is also Resend's idempotency key.
+ * Buyer updates (invoice, payment not found, total confirmed) read the buyer's link from the
+ * order when sent, so they need no payload.
  */
 export async function enqueueEmail(template: Exclude<EmailTemplate, "buyer.order">, id: string, session?: ClientSession): Promise<void> {
   await enqueue("email.send", `${template}:${id}:${new Types.ObjectId()}`, session);

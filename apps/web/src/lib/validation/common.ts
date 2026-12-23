@@ -23,14 +23,17 @@ export function fieldErrors(issues: readonly z.core.$ZodIssue[]): FieldErrors {
   return errors;
 }
 
+/** Nepali keyboards type Devanagari digits ("९८…"); numbers are stored with Latin ones. */
+export const latinDigits = (v: string) => v.replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966));
+
 /**
- * Nepal mobile numbers: 10 digits starting 96/97/98, optionally prefixed with +977 or 977.
- * Normalised to the bare 10-digit form so lookups (e.g. order status) match.
+ * Nepal mobile numbers: 10 digits starting 96/97/98, optionally prefixed with +977 or 977,
+ * in Latin or Nepali digits. Normalised to the bare 10-digit Latin form so lookups match.
  */
 export const nepalMobile = z
   .string()
   .trim()
-  .transform((v) => v.replace(/[\s-]/g, "").replace(/^(\+?977)/, ""))
+  .transform((v) => latinDigits(v).replace(/[\s-]/g, "").replace(/^(\+?977)/, ""))
   .pipe(z.string().regex(/^9[678]\d{8}$/, "mobile"));
 
 /**
@@ -40,7 +43,7 @@ export const nepalMobile = z
 export const internationalPhone = z
   .string()
   .trim()
-  .transform((v) => v.replace(/[\s().-]/g, ""))
+  .transform((v) => latinDigits(v).replace(/[\s().-]/g, ""))
   .pipe(
     z.union([
       nepalMobile,

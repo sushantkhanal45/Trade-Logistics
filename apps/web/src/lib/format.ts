@@ -28,6 +28,15 @@ export function formatNumber(value: number, locale: Locale): string {
 }
 
 /**
+ * A quantity with its unit: "5 kg", "3 metre", but "2 × 25 kg bag" when the unit is itself a
+ * pack size (starts with a number), where "2 25 kg bag" would be unreadable.
+ */
+export function formatQuantity(quantity: number, unit: string, locale: Locale): string {
+  const q = formatNumber(quantity, locale);
+  return /^\d/.test(unit) ? `${q} × ${unit}` : `${q} ${unit}`;
+}
+
+/**
  * Approximate Indian rupees for Indian buyers (FR-19). The NPR–INR rate is pegged;
  * the rate lives in site config so the client can confirm or change it.
  */

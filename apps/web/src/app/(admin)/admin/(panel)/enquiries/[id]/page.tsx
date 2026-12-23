@@ -54,7 +54,7 @@ async function EnquiryDetailView({ params }: Pick<PageProps<"/admin/enquiries/[i
               </Detail>
               <Detail label="Email">{inquiry.email ?? <Missing />}</Detail>
             </dl>
-            <ContactActions mobile={inquiry.mobile} email={inquiry.email} name={inquiry.name} refNo={inquiry.refNo} />
+            <ContactActions mobile={inquiry.mobile} email={inquiry.email} name={inquiry.name} refNo={inquiry.refNo} subject="enquiry" />
           </Section>
 
           {trade && (

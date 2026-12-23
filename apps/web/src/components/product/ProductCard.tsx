@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { ProductSummary } from "@/lib/catalog";
-import { formatNumber } from "@/lib/format";
+import { formatQuantity } from "@/lib/format";
 import { ProductImage } from "./ProductImage";
 import { PriceTag } from "./PriceTag";
 
@@ -42,7 +42,7 @@ export function ProductCard({
         {/* Wholesale buyers check the minimum before opening the page. */}
         {product.minQty && product.minQty > 1 && (
           <p className="mt-1 text-sm text-muted-foreground">
-            {t.minOrder}: {formatNumber(product.minQty, locale)} × {product.unit}
+            {t.minOrder}: {formatQuantity(product.minQty, product.unit, locale)}
           </p>
         )}
         <div className="mt-auto flex items-end justify-between gap-2 pt-4">

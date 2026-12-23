@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatInrApprox, formatNpr, formatNumber } from "@/lib/format";
+import { formatInrApprox, formatNpr, formatNumber, formatQuantity } from "@/lib/format";
 import { slugify } from "@/lib/validation/product";
 
 // Intl may put a no-break space after the currency code.
@@ -45,5 +45,20 @@ describe("slugify", () => {
     const slug = slugify("word ".repeat(40));
     expect(slug.length).toBeLessThanOrEqual(80);
     expect(slug.endsWith("-")).toBe(false);
+  });
+});
+
+describe("formatQuantity", () => {
+  it("writes plain units after the number", () => {
+    expect(formatQuantity(5, "kg", "en")).toBe("5 kg");
+    expect(formatQuantity(2.5, "metre", "en")).toBe("2.5 metre");
+  });
+  it("keeps × for pack units that start with a number", () => {
+    expect(formatQuantity(2, "25 kg bag", "en")).toBe("2 × 25 kg bag");
+    expect(formatQuantity(1, "15 L tin", "en")).toBe("1 × 15 L tin");
+  });
+  it("uses Nepali digits for the quantity in Nepali", () => {
+    expect(formatQuantity(5, "kg", "ne")).toBe("५ kg");
+    expect(formatQuantity(12, "25 kg bag", "ne")).toBe("१२ × 25 kg bag");
   });
 });

@@ -1,10 +1,11 @@
 import { Suspense } from "react";
-import { saveContactNumbers, savePaymentQr } from "@/actions/admin/settings";
+import { saveContactNumbers, savePaymentQr, saveSocialLinks } from "@/actions/admin/settings";
 import { requireAdmin } from "@/lib/auth/dal";
 import { getPaymentQrSetting } from "@/lib/order";
-import { getContactNumbers } from "@/lib/contact";
+import { getContactNumbers, getSocialLinks } from "@/lib/contact";
 import { ContactNumbersForm } from "@/components/admin/ContactNumbersForm";
 import { PaymentQrForm } from "@/components/admin/PaymentQrForm";
+import { SocialLinksForm } from "@/components/admin/SocialLinksForm";
 import { Section } from "@/components/admin/leads";
 import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
 
@@ -14,9 +15,12 @@ export default function SettingsPage() {
   return (
     <div className="max-w-[860px]">
       <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
-      <p className="mt-1 text-muted-foreground">Your contact numbers, and the details buyers see when they pay.</p>
+      <p className="mt-1 text-muted-foreground">Your contact numbers, social media pages, and the details buyers see when they pay.</p>
       <Suspense fallback={<ContentSkeleton />}>
         <ContactSettings />
+      </Suspense>
+      <Suspense fallback={<ContentSkeleton />}>
+        <SocialSettings />
       </Suspense>
       <Suspense fallback={<ContentSkeleton />}>
         <PaymentSettings />
@@ -38,6 +42,23 @@ async function ContactSettings() {
           orders and payment messages arrive in one place.
         </p>
         <ContactNumbersForm action={saveContactNumbers} current={numbers} />
+      </Section>
+    </div>
+  );
+}
+
+async function SocialSettings() {
+  await requireAdmin();
+  const links = await getSocialLinks();
+
+  return (
+    <div className="mt-8">
+      <Section title="Social media">
+        <p className="mb-5 text-sm text-muted-foreground">
+          Icons for these pages appear in the footer of every page and on the contact page. Paste the link to the page, or
+          type the @username. Leave a field empty to hide that icon.
+        </p>
+        <SocialLinksForm action={saveSocialLinks} current={links} />
       </Section>
     </div>
   );

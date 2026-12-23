@@ -1,4 +1,5 @@
 import "server-only";
+import { latinDigits } from "@/lib/validation/common";
 import { isValidObjectId, type Types } from "mongoose";
 import { connectDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/dal";
@@ -108,7 +109,7 @@ export function orderSearch(q: string | undefined): Record<string, unknown> {
   if (!text) return {};
   const re = new RegExp(escapeRegex(text), "i");
   const or: Record<string, unknown>[] = [{ orderNo: re }, { customerName: re }, { "items.name": re }];
-  const digits = text.replace(/\D/g, "").replace(/^977(?=9)/, "");
+  const digits = latinDigits(text).replace(/\D/g, "").replace(/^977(?=9)/, "");
   if (digits.length >= 4) or.push({ mobile: new RegExp(escapeRegex(digits)) });
   return { $or: or };
 }

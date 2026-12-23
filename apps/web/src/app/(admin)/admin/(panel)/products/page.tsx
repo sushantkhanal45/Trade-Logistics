@@ -9,6 +9,7 @@ import { buttonClass, inputClass } from "@/components/admin/form";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { Pager } from "@/components/admin/Pager";
 import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
+import { FilterSelect } from "@/components/admin/FilterSelect";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Products | Admin" };
@@ -85,6 +86,7 @@ async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, 
       {/* Phones: search, then the two selects, then the button. Tablets: search on its own row.
           Wide screens (the sidebar takes 240px from md up): one row. */}
       <form
+        key={JSON.stringify(filters)}
         method="get"
         className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_200px_160px_auto]"
         role="search"
@@ -96,22 +98,22 @@ async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, 
         </label>
         <label className="min-w-0">
           <span className="sr-only">Category</span>
-          <select name="category" defaultValue={filters.category ?? ""} className={inputClass}>
+          <FilterSelect name="category" defaultValue={filters.category ?? ""} className={inputClass}>
             <option value="">All categories</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
             ))}
-          </select>
+          </FilterSelect>
         </label>
         <label className="min-w-0">
           <span className="sr-only">Status</span>
-          <select name="status" defaultValue={filters.status ?? ""} className={inputClass}>
+          <FilterSelect name="status" defaultValue={filters.status ?? ""} className={inputClass}>
             <option value="">Any status</option>
             <option value="PUBLISHED">Published</option>
             <option value="DRAFT">Draft</option>
-          </select>
+          </FilterSelect>
         </label>
         {/* Keep the dashboard's shortcut filters when the form is resubmitted. */}
         {filters.price && <input type="hidden" name="price" value={filters.price} />}

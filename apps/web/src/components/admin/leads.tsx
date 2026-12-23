@@ -136,9 +136,22 @@ export function RowLink({ href, children }: { href: string; children: ReactNode 
 }
 
 /** Call / WhatsApp / Email, with the reference already in the greeting or subject. */
-export function ContactActions({ mobile, email, name, refNo }: { mobile: string; email: string | null; name: string; refNo: string }) {
+export function ContactActions({
+  mobile,
+  email,
+  name,
+  refNo,
+  subject = "request",
+}: {
+  mobile: string;
+  email: string | null;
+  name: string;
+  refNo: string;
+  /** What the reference is, in the greeting: "about your order PITL-…". */
+  subject?: "request" | "enquiry" | "order";
+}) {
   const digits = phoneDigits(mobile);
-  const greeting = `Namaste ${name}, this is Pawan International Trade and Logistics about your request ${refNo}.`;
+  const greeting = `Namaste ${name}, this is Pawan International Trade and Logistics about your ${subject} ${refNo}.`;
   return (
     <div className="mt-5 flex flex-wrap gap-2">
       <a href={`tel:+${digits}`} className={buttonClass.outline}>

@@ -16,7 +16,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
 import { site } from "@/config/site";
 import { HOME_COUNTRY, countryName } from "@/lib/countries";
-import { formatInrApprox, formatNpr, formatNumber } from "@/lib/format";
+import { formatInrApprox, formatNpr, formatNumber, formatQuantity } from "@/lib/format";
 import { getPaymentQr, type BuyerOrder } from "@/lib/order";
 import { whatsappLink } from "@/lib/whatsapp";
 import { getContactNumbers } from "@/lib/contact";
@@ -251,7 +251,22 @@ export function Details({ order, locale, dict }: { order: BuyerOrder; locale: Lo
   );
 }
 
-export function Summary({ order, locale, dict }: { order: BuyerOrder; locale: Locale; dict: Dictionary }) {
+/**
+ * Items and totals. Once an invoice exists the amounts are final, so delivery shows the figure the
+ * invoice uses (the confirmed charge, or nothing charged) instead of "to be confirmed".
+ */
+export function Summary({
+  order,
+  locale,
+  dict,
+  invoiced = false,
+}: {
+  order: BuyerOrder;
+  locale: Locale;
+  dict: Dictionary;
+  invoiced?: boolean;
+}) {
+  const final = order.deliveryConfirmed || invoiced;
   const o = dict.order;
   return (
     <section className="rounded-2xl border border-border bg-card p-5 md:p-6">
@@ -262,7 +277,7 @@ export function Summary({ order, locale, dict }: { order: BuyerOrder; locale: Lo
             <span className="min-w-0">
               <span className="font-medium">{item.name}</span>
               <span className="block text-muted-foreground">
-                {formatNumber(item.quantity, locale)} × {item.unit}
+                {formatQuantity(item.quantity, item.unit, locale)}
               </span>
             </span>
             <span className="shrink-0 font-medium tabular-nums">{npr(item.lineTotalPaisa, locale)}</span>
@@ -277,12 +292,12 @@ export function Summary({ order, locale, dict }: { order: BuyerOrder; locale: Lo
         <div className="flex justify-between gap-4">
           <dt>{o.delivery_charge}</dt>
           <dd className="text-muted-foreground">
-            {order.deliveryConfirmed ? npr(order.deliveryChargePaisa, locale) : o.toConfirm}
+            {final ? npr(order.deliveryChargePaisa ?? 0, locale) : o.toConfirm}
           </dd>
         </div>
       </dl>
       <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-border pt-4">
-        <p className="font-semibold">{order.deliveryConfirmed ? o.totalConfirmed : o.total}</p>
+        <p className="font-semibold">{final ? o.totalConfirmed : o.total}</p>
         <p className="text-2xl font-bold tabular-nums">{npr(order.totalPaisa, locale)}</p>
       </div>
       {order.country === "IN" && (
@@ -331,7 +346,7 @@ export function InvoiceLink({
 /** FR-15: the buyer can send the order to the business on WhatsApp with one tap. */
 export async function WhatsAppButton({ order, locale, dict }: { order: BuyerOrder; locale: Locale; dict: Dictionary }) {
   const o = dict.order;
-  const items = order.items.map((i) => `- ${i.name}: ${formatNumber(i.quantity, locale)} × ${i.unit}`).join("\n");
+  const items = order.items.map((i) => `- ${i.name}: ${formatQuantity(i.quantity, i.unit, locale)}`).join("\n");
   const place = [order.address, order.city, order.region, order.postalCode, countryName(order.country, locale)]
     .filter(Boolean)
     .join(", ");

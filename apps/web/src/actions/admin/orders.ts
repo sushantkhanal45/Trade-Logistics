@@ -7,7 +7,8 @@ import { z } from "zod";
 import { site } from "@/config/site";
 import { connectDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/dal";
-import { deliverOutbox, enqueueSheetSync } from "@/lib/outbox";
+import { deliverOutbox, enqueueEmail, enqueueSheetSync } from "@/lib/outbox";
+import type { EmailTemplate } from "@/lib/email/messages";
 import {
   CANCELLABLE,
   CHARGE_EDITABLE,
@@ -84,7 +85,7 @@ export async function updateOrder(id: string, _prev: OrderActionState, formData:
   const status = from.data;
 
   await connectDb();
-  const order = await OrderModel.findById(id).select("status fulfilment subtotalPaisa totalPaisa deliveryChargePaisa items").lean();
+  const order = await OrderModel.findById(id).select("status fulfilment subtotalPaisa totalPaisa deliveryChargePaisa items email").lean();
   if (!order) return { status: "error", message: "This order no longer exists." };
   if (order.status !== status) return conflict(order.status);
 
@@ -203,6 +204,16 @@ export async function updateOrder(id: string, _prev: OrderActionState, formData:
   }
   if (to !== status) set.status = to;
 
+  /** The buyer email this change sends, if any. */
+  const buyerEmail: EmailTemplate | null =
+    input.intent === "verifyPayment"
+      ? "buyer.invoice"
+      : input.intent === "rejectPayment"
+        ? "buyer.paymentRejected"
+        : input.intent === "confirmTotal" && to !== status
+          ? "buyer.totalConfirmed"
+          : null;
+
   try {
     let invoiceNo: string | null = null;
     const outcome = await mongoose.connection.transaction(async (session) => {
@@ -239,6 +250,8 @@ export async function updateOrder(id: string, _prev: OrderActionState, formData:
       );
       // FR-17: status, verifier, invoice and bill numbers are written back to the order's row.
       await enqueueSheetSync("Order", id, session);
+      // FR-10: a buyer who gave an email hears of the steps that need them, in the same transaction.
+      if (buyerEmail && order.email) await enqueueEmail(buyerEmail, id, session);
       return "saved" as const;
     });
 
