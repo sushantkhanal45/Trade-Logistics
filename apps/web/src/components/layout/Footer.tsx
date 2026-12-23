@@ -5,7 +5,9 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { site } from "@/config/site";
 import { whatsappLink } from "@/lib/whatsapp";
 import { displayNumber, mainCall, mainWhatsApp, type ContactNumber } from "@/lib/contact-numbers";
+import type { SocialLinks as Links } from "@/lib/social";
 import { Logo } from "./Logo";
+import { SocialLinks } from "./SocialLinks";
 
 /** One icon per "why buy from us" point, in dictionary order. */
 const whyIcons: LucideIcon[] = [Layers, FileText, UserRound, MapPin];
@@ -13,8 +15,18 @@ const whyIcons: LucideIcon[] = [Layers, FileText, UserRound, MapPin];
 const linkClass =
   "inline-flex min-h-11 items-center text-muted-foreground transition-colors duration-200 hover:text-foreground md:min-h-9";
 
-/** `numbers` come from Admin → Settings (loaded once in the site layout). */
-export function Footer({ locale, dict, numbers }: { locale: Locale; dict: Dictionary; numbers: ContactNumber[] }) {
+/** `numbers` and `social` come from Admin → Settings (loaded once in the site layout). */
+export function Footer({
+  locale,
+  dict,
+  numbers,
+  social,
+}: {
+  locale: Locale;
+  dict: Dictionary;
+  numbers: ContactNumber[];
+  social: Links;
+}) {
   const columns = [
     {
       title: dict.footer.shop,
@@ -72,6 +84,7 @@ export function Footer({ locale, dict, numbers }: { locale: Locale; dict: Dictio
               </>
             )}
           </p>
+          <SocialLinks links={social} label={dict.footer.followUs} className="mt-5" />
         </div>
 
         {columns.map((col) => (

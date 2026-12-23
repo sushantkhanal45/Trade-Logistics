@@ -6,7 +6,8 @@ import { z } from "zod";
 import { connectDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/dal";
 import { getPaymentQrSetting, PAYMENT_QR_KEY, type PaymentQrSetting } from "@/lib/order";
-import { CONTACT_NUMBERS_KEY, CONTACT_TAG } from "@/lib/contact";
+import { CONTACT_NUMBERS_KEY, CONTACT_TAG, SOCIAL_LINKS_KEY } from "@/lib/contact";
+import { parseSocialLinks, SOCIAL_PLATFORMS, type SocialKey, type SocialLinks } from "@/lib/social";
 import { contactNumbersSchema } from "@/lib/contact-numbers";
 import { QR_MAX_BYTES } from "@/lib/validation/payment-qr";
 import { AuditLogModel, SettingModel } from "@/models";
@@ -139,4 +140,40 @@ export async function saveContactNumbers(_prev: ContactNumbersState, formData: F
   updateTag(CONTACT_TAG);
   revalidatePath("/admin/settings");
   return { status: "saved", at: Date.now() };
+}
+
+export type SocialLinksState =
+  | { status: "idle" }
+  /** `links` are the cleaned-up links as stored, so the form can show them. */
+  | { status: "saved"; at: number; links: SocialLinks }
+  | { status: "invalid"; field: SocialKey; message: string }
+  | { status: "error"; message: string };
+
+/** Facebook, Instagram and other pages, shown in the footer and on the contact page. */
+export async function saveSocialLinks(_prev: SocialLinksState, formData: FormData): Promise<SocialLinksState> {
+  const admin = await requireAdmin();
+
+  const raw = Object.fromEntries(SOCIAL_PLATFORMS.map(({ key }) => [key, String(formData.get(key) ?? "")]));
+  const parsed = parseSocialLinks(raw);
+  if (!parsed.ok) return { status: "invalid", field: parsed.field, message: parsed.message };
+  const links = parsed.links;
+
+  try {
+    await connectDb();
+    await mongoose.connection.transaction(async (session) => {
+      await SettingModel.updateOne({ _id: SOCIAL_LINKS_KEY }, { $set: { value: links } }, { upsert: true, session });
+      await AuditLogModel.create(
+        [{ actorId: admin.id, action: "settings.social-links", entity: "Setting", entityId: SOCIAL_LINKS_KEY, data: { links } }],
+        { session },
+      );
+    });
+  } catch (err) {
+    console.error("saveSocialLinks failed", err);
+    return { status: "error", message: "Could not save. Please try again." };
+  }
+
+  // The footer is on every page.
+  updateTag(CONTACT_TAG);
+  revalidatePath("/admin/settings");
+  return { status: "saved", at: Date.now(), links };
 }

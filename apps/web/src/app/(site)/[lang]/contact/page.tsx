@@ -3,7 +3,9 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { site } from "@/config/site";
 import { whatsappLink } from "@/lib/whatsapp";
-import { getContactNumbers } from "@/lib/contact";
+import { getContactNumbers, getSocialLinks } from "@/lib/contact";
+import { socialList } from "@/lib/social";
+import { SocialLinks } from "@/components/layout/SocialLinks";
 import { displayNumber, mainCall, mainWhatsApp } from "@/lib/contact-numbers";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { PageIntro } from "@/components/content/PageIntro";
@@ -20,7 +22,7 @@ export default async function ContactPage() {
   const t = dict.contact;
 
   // Every number from Admin → Settings; the buttons below use the main ones.
-  const numbers = await getContactNumbers();
+  const [numbers, social] = await Promise.all([getContactNumbers(), getSocialLinks()]);
   const phone = mainCall(numbers);
   const whatsapp = whatsappLink(mainWhatsApp(numbers), dict.whatsapp.greeting);
   const mapQuery = encodeURIComponent(site.mapQuery);
@@ -105,6 +107,14 @@ export default async function ContactPage() {
                     {t.callCta}
                   </a>
                 )}
+              </div>
+            )}
+            {socialList(social).length > 0 && (
+              <div className="mt-6 border-t border-border pt-5">
+                <h3 className="text-sm font-semibold">
+                  {dict.footer.followUs}
+                </h3>
+                <SocialLinks links={social} label={dict.footer.followUs} className="mt-3" />
               </div>
             )}
           </section>
