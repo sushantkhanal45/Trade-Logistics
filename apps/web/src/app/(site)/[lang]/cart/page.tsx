@@ -18,9 +18,9 @@ export default async function CartPage() {
   const whatsappNumber = mainWhatsApp(await getContactNumbers());
 
   return (
-    <div className="shell py-6 md:py-10">
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{dict.cart.title}</h1>
+    <div className="shell py-5 md:py-8">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{dict.cart.title}</h1>
         <CheckoutSteps steps={dict.cart.steps} current={0} label={dict.cart.stepsLabel} />
       </div>
       <CartView
