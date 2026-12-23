@@ -14,7 +14,7 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const delivery = { href: `/${locale}/delivery`, label: dict.nav.delivery };
   const about = { href: `/${locale}/about`, label: dict.nav.about };
   const contact = { href: `/${locale}/contact`, label: dict.nav.contact };
-  const quote = { href: `/${locale}/quote`, label: dict.nav.quote };
+  const quote = { href: `/${locale}/contact?topic=buying`, label: dict.nav.quote };
 
   // Desktop keeps the bar short; Delivery & Pickup stays in the phone menu and the footer.
   const desktopLinks = [products, importExport, about, contact];

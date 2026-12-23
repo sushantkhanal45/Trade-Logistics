@@ -147,7 +147,7 @@ export default async function HomePage() {
             </ul>
             <div style={rise(440)} className="hero-rise mt-9 flex flex-wrap gap-3">
               <Link
-                href={`/${locale}/quote`}
+                href={`/${locale}/contact?topic=buying`}
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-card px-6 font-semibold text-primary transition-colors duration-200 hover:bg-muted"
               >
                 {t.requestQuote}
@@ -211,7 +211,7 @@ export default async function HomePage() {
                       title={t.quoteTitle}
                       text={t.quoteText}
                       points={t.quotePoints}
-                      href={`/${locale}/quote`}
+                      href={`/${locale}/contact?topic=buying`}
                       cta={t.requestQuote}
                     />
                   ),
@@ -223,7 +223,7 @@ export default async function HomePage() {
                       title={t.ways[2].title}
                       text={t.ways[2].text}
                       points={t.tradePoints}
-                      href={`/${locale}/import-export`}
+                      href={`/${locale}/contact?topic=trade`}
                       cta={t.tradeInquiry}
                     />
                   ),
@@ -309,7 +309,7 @@ export default async function HomePage() {
           // Shown until the admin adds categories.
           <div className="mt-8 flex flex-col items-start gap-5 rounded-lg border border-dashed border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between md:p-8">
             <p className="max-w-xl text-muted-foreground">{t.categoriesEmpty}</p>
-            <Link href={`/${locale}/quote`} className={cn(primaryButton, "shrink-0")}>
+            <Link href={`/${locale}/contact?topic=buying`} className={cn(primaryButton, "shrink-0")}>
               {t.requestQuote}
             </Link>
           </div>
@@ -366,7 +366,7 @@ export default async function HomePage() {
                 {t.tradeCta}
                 <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
               </Link>
-              <Link href={`/${locale}/quote`} className={glassButton}>
+              <Link href={`/${locale}/contact?topic=buying`} className={glassButton}>
                 {t.requestQuote}
               </Link>
             </div>
@@ -427,11 +427,11 @@ export default async function HomePage() {
             ))}
           </ol>
           <div className="reveal mt-12 flex flex-wrap gap-3 border-t border-brass/30 pt-8">
-            <Link href={`/${locale}/quote`} className={primaryButton}>
+            <Link href={`/${locale}/contact?topic=buying`} className={primaryButton}>
               {t.requestQuote}
               <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
             </Link>
-            <Link href={`/${locale}/import-export`} className={outlineButton}>
+            <Link href={`/${locale}/contact?topic=trade`} className={outlineButton}>
               {t.tradeInquiry}
             </Link>
           </div>
@@ -483,7 +483,7 @@ export default async function HomePage() {
             <p className="mt-4 max-w-xl text-lg text-white/85">{t.quoteText}</p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link
-                href={`/${locale}/quote`}
+                href={`/${locale}/contact?topic=buying`}
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-card px-6 font-semibold text-primary transition-colors duration-200 hover:bg-muted"
               >
                 {t.requestQuote}

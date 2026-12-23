@@ -29,7 +29,7 @@ export default async function DeliveryPage() {
           {t.contactCta}
         </Link>
         <Link
-          href={`/${locale}/quote`}
+          href={`/${locale}/contact?topic=buying`}
           className="inline-flex h-11 items-center rounded-md border border-border px-5 font-semibold hover:bg-muted"
         >
           {t.quoteCta}

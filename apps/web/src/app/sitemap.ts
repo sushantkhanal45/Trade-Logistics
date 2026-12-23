@@ -3,7 +3,7 @@ import { locales } from "@/i18n/config";
 import { getSitemapCatalog, siteUrl } from "@/lib/seo";
 
 /** Public pages without data behind them. Cart, checkout, order and admin pages stay out. */
-const STATIC_PATHS = ["", "/products", "/import-export", "/quote", "/about", "/contact", "/delivery", "/legal/privacy", "/legal/terms"];
+const STATIC_PATHS = ["", "/products", "/import-export", "/about", "/contact", "/delivery", "/legal/privacy", "/legal/terms"];
 
 /** One entry per page, listing both language versions so search engines pair them. */
 function entry(path: string, lastModified?: Date): MetadataRoute.Sitemap {

@@ -181,7 +181,7 @@ async function CategoryContent({ params, searchParams }: Pick<Props, "params" | 
         )}
 
         <div className="mt-14">
-          <QuoteBanner href={`/${locale}/quote`} title={t.cantFindTitle} text={t.cantFindText} cta={t.requestQuote} />
+          <QuoteBanner href={`/${locale}/contact?topic=buying`} title={t.cantFindTitle} text={t.cantFindText} cta={t.requestQuote} />
         </div>
       </div>
     </>

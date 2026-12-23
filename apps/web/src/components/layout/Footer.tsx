@@ -17,7 +17,7 @@ export function Footer({ locale, dict, numbers }: { locale: Locale; dict: Dictio
       title: dict.footer.shop,
       links: [
         { href: "/products", label: dict.nav.products },
-        { href: "/quote", label: dict.nav.quote },
+        { href: "/contact?topic=buying", label: dict.nav.quote },
         { href: "/cart", label: dict.nav.cart },
         { href: "/delivery", label: dict.nav.delivery },
       ],
