@@ -7,6 +7,7 @@ import { getInvoiceSummary } from "@/lib/invoice";
 import { AdminUserModel, AuditLogModel, OrderModel } from "@/models";
 import { formatQuantity } from "./format";
 import type { LineChange } from "./order-edit";
+import { orderFilterQuery, type OrderFilters } from "./order-filters";
 import { existingProductIds } from "./products";
 import { LEADS_PAGE_SIZE, pageInfo } from "./leads";
 import { ORDER_STATUS_LABELS, ORDER_TABS, TAB_STATUSES, type Fulfilment, type OrderStatus, type OrderTab } from "./order-workflow";
@@ -36,7 +37,10 @@ export type OrderList = {
   total: number;
   page: number;
   pageCount: number;
+  /** Per tab, within the active filters (not the search). */
   counts: Record<OrderTab, number>;
+  /** Countries that have orders, for the country filter. */
+  countries: { code: string; name: string }[];
 };
 
 export type OrderLine = {
@@ -109,8 +113,11 @@ function orderSearch(q: string | undefined): Record<string, unknown> {
 
 const tabFilter = (tab: OrderTab) => (tab === "ALL" ? {} : { status: { $in: TAB_STATUSES[tab] } });
 
-async function tabCounts(): Promise<Record<OrderTab, number>> {
-  const grouped = await OrderModel.aggregate<{ _id: OrderStatus; n: number }>([{ $group: { _id: "$status", n: { $sum: 1 } } }]);
+async function tabCounts(match: Record<string, unknown>): Promise<Record<OrderTab, number>> {
+  const grouped = await OrderModel.aggregate<{ _id: OrderStatus; n: number }>([
+    { $match: match },
+    { $group: { _id: "$status", n: { $sum: 1 } } },
+  ]);
   const counts = Object.fromEntries(ORDER_TABS.map((t) => [t, 0])) as Record<OrderTab, number>;
   for (const g of grouped) {
     counts.ALL += g.n;
@@ -131,12 +138,22 @@ export async function countOrdersNeedingAction(): Promise<number> {
 const isOverdue = (status: OrderStatus, expiresAt: Date | null | undefined) =>
   status === "PENDING_PAYMENT" && !!expiresAt && expiresAt.getTime() < Date.now();
 
-export async function listOrders(tab: OrderTab, q: string | undefined, requestedPage = 1): Promise<OrderList> {
+export async function listOrders(
+  tab: OrderTab,
+  q: string | undefined,
+  filters: OrderFilters = {},
+  requestedPage = 1,
+): Promise<OrderList> {
   await requireAdmin();
   await connectDb();
 
-  const query = { ...tabFilter(tab), ...orderSearch(q) };
-  const [total, counts] = await Promise.all([OrderModel.countDocuments(query), tabCounts()]);
+  const filtered = orderFilterQuery(filters);
+  const query = { ...filtered, ...tabFilter(tab), ...orderSearch(q) };
+  const [total, counts, codes] = await Promise.all([
+    OrderModel.countDocuments(query),
+    tabCounts(filtered),
+    OrderModel.distinct("country") as Promise<string[]>,
+  ]);
   const { page, pageCount, skip } = pageInfo(total, requestedPage);
 
   const docs = await OrderModel.find(query)
@@ -160,7 +177,10 @@ export async function listOrders(tab: OrderTab, q: string | undefined, requested
     overdue: isOverdue(d.status, d.expiresAt),
     createdAt: d.createdAt.toISOString(),
   }));
-  return { rows, total, page, pageCount, counts };
+  const countries = codes
+    .map((code) => ({ code, name: countryName(code, "en") }))
+    .sort((a, b) => (a.code === HOME_COUNTRY ? -1 : b.code === HOME_COUNTRY ? 1 : a.name.localeCompare(b.name)));
+  return { rows, total, page, pageCount, counts, countries };
 }
 
 const npr = (paisa: number) => `NPR ${(paisa / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;

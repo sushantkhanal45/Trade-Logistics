@@ -4,6 +4,17 @@ Work performed each day. Newest day first.
 
 ---
 
+## 2026-12-23 (Wed)
+
+### Code: Order list filters (FR-16, FR-19)
+- **Admin → Orders** can now be filtered by **country** (Nepal, outside Nepal, or one country that has orders), **date placed** (from / to) and **payment method** (QR or cash).
+- Dates are whole days in Nepal time: "to 31 Mar" includes an order placed at 23:45 on 31 March and leaves out one at 00:05 on 1 April. Dates entered the wrong way round are swapped; anything invalid in the address is ignored.
+- The tab counts follow the filters, and the filters stay on when changing tab, paging or searching. A line above the list says what is filtered, e.g. "1 order: Nepal · placed 1 Mar 2025 to 31 Mar 2025 · paid in cash", with **Clear filters**.
+- On phones the two dropdowns share a row and the dates sit under their labels.
+- Unit tests for the filter rules (11) and a browser test with orders on both sides of the Nepal midnight boundary. Breaking the Nepal time offset, or dropping the filters from the tab links, makes the tests fail as they should.
+
+---
+
 ## 2026-12-22 (Tue)
 
 ### Code: Correct an order before payment (FR-16, FR-18)
