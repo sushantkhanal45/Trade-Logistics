@@ -8,12 +8,12 @@ import { getProductsByIds } from "@/lib/catalog";
 import { findLineProblems, priceLines, type LineProblem } from "@/lib/checkout-lines";
 import { HOME_COUNTRY } from "@/lib/countries";
 import { parseDay } from "@/lib/calendar-day";
+import { paymentDeadline } from "@/lib/payment-window";
 import { newAccessToken } from "@/lib/order";
 import { seal, secretBoxConfigured } from "@/lib/secret-box";
 import { nextReference } from "@/lib/reference-number";
 import { fieldErrors, HONEYPOT_FIELD, type FieldErrors } from "@/lib/validation/common";
 import { checkoutSchema } from "@/lib/validation/checkout";
-import { site } from "@/config/site";
 import { OrderModel } from "@/models";
 
 export type { LineProblem };
@@ -120,7 +120,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
             totalPaisa: subtotalPaisa,
             whatsappConsent: data.whatsappConsent,
             termsAccepted: data.termsAccepted,
-            expiresAt: domestic ? new Date(Date.now() + site.paymentWindowHours * 3600_000) : undefined,
+            expiresAt: domestic ? paymentDeadline() : undefined,
           },
         ],
         { session },

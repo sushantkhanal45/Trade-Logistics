@@ -31,6 +31,8 @@ export function OrderActions({
   deliveryChargePaisa,
   deliveryConfirmed,
   transactionId,
+  overdue,
+  paymentWindowHours,
   buyerMessage,
 }: {
   action: (prev: OrderActionState, formData: FormData) => Promise<OrderActionState>;
@@ -41,6 +43,9 @@ export function OrderActions({
   deliveryChargePaisa: number;
   deliveryConfirmed: boolean;
   transactionId: string | null;
+  /** Waiting for payment past its deadline: the buyer no longer sees the QR. */
+  overdue: boolean;
+  paymentWindowHours: number;
   /** WhatsApp update that fits the order's status (FR-15); null when there is nothing to tell. */
   buyerMessage: { label: string; href: string } | null;
 }) {
@@ -90,6 +95,17 @@ export function OrderActions({
         <a href={buyerMessage.href} target="_blank" rel="noopener noreferrer" className={buttonClass.outline}>
           {buyerMessage.label}
         </a>
+      )}
+
+      {overdue && (
+        <IntentForm key={`reopen-${formKey}`} {...shared} intent="reopenPayment" title="Payment time passed">
+          <p className="text-sm text-muted-foreground">
+            The buyer no longer sees the QR. If they still want the order at this price, give them more time and they see it again.
+          </p>
+          <Submit pending={pending} tone="outline">
+            Give {paymentWindowHours} more hours to pay
+          </Submit>
+        </IntentForm>
       )}
 
       {VERIFIABLE.includes(status) && (

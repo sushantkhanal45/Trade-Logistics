@@ -7,6 +7,8 @@ import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
 import { getBuyerOrder } from "@/lib/order";
 import { getInvoiceSummary } from "@/lib/invoice";
+import { formatNepalDateTime } from "@/lib/format";
+import { isPaymentOverdue } from "@/lib/payment-window";
 import { privatePage } from "@/lib/seo";
 import { CheckoutSteps } from "@/components/cart/CheckoutSteps";
 import {
@@ -72,11 +74,9 @@ async function OrderView({ params, searchParams, locale, dict }: Props & { local
   const invoice = await getInvoiceSummary(order._id);
 
   const o = dict.order;
-  const placedOn = new Intl.DateTimeFormat(locale === "ne" ? "ne-NP" : "en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Kathmandu",
-  }).format(order.createdAt);
+  const placedOn = formatNepalDateTime(order.createdAt, locale);
+  // Past the deadline the QR is withdrawn; the buyer asks on WhatsApp instead (PRD FR-14).
+  const overdue = isPaymentOverdue(order.status, order.expiresAt);
   const step = stepForStatus(order.status);
 
   return (
@@ -88,7 +88,7 @@ async function OrderView({ params, searchParams, locale, dict }: Props & { local
           </p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight md:text-4xl">{fill(o.title, { orderNo: order.orderNo })}</h1>
           <p className="mt-3">
-            <OrderStatusPill status={order.status} label={o.status[order.status]} />
+            <OrderStatusPill status={order.status} label={overdue ? o.statusOverdue : o.status[order.status]} />
           </p>
         </div>
         {step !== null && <CheckoutSteps steps={dict.cart.steps} current={step} label={dict.cart.stepsLabel} />}
@@ -100,7 +100,7 @@ async function OrderView({ params, searchParams, locale, dict }: Props & { local
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px] lg:items-start lg:gap-8">
         <div className="space-y-6">
-          <NextStep order={order} token={t} locale={locale} dict={dict} />
+          <NextStep order={order} token={t} locale={locale} dict={dict} overdue={overdue} />
           <Details order={order} locale={locale} dict={dict} />
         </div>
         <aside className="space-y-4 lg:sticky lg:top-24">
@@ -108,7 +108,7 @@ async function OrderView({ params, searchParams, locale, dict }: Props & { local
           {invoice && (
             <InvoiceLink invoice={invoice} href={`/${locale}/order/${order.orderNo}/invoice?t=${encodeURIComponent(t)}`} dict={dict} />
           )}
-          <WhatsAppButton order={order} locale={locale} dict={dict} />
+          {!overdue && <WhatsAppButton order={order} locale={locale} dict={dict} />}
           <Link
             href={`/${locale}/products`}
             className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary hover:underline"

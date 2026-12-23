@@ -6,6 +6,20 @@ Work performed each day. Newest day first.
 
 ## 2026-12-23 (Wed)
 
+### Code: Expired payment notice (FR-14)
+- Past the payment deadline the buyer's order page withdraws the QR and says
+  the time to pay has passed, with the deadline and a WhatsApp button whose
+  message asks whether they can still pay; status reads "Payment time passed"
+- A buyer who paid just in time can still send the transaction ID
+- Before the deadline the page shows the exact time ("Please pay by 24 Dec
+  2026, 14:58") instead of "within 24 hours"
+- Admin: an overdue order gets "Give 24 more hours to pay", which brings the
+  QR back and is logged in the order's activity
+- One payment-window helper now sets and checks the deadline for checkout,
+  the admin and both order pages
+- Unit tests for the deadline rules; browser test for the notice in English
+  and Nepali and for the admin giving more time
+
 ### Code: Preferred date and terms at checkout (FR-13)
 - Optional preferred delivery or pickup date: today in Nepal up to a year
   ahead, checked in the form and again on the server; stored as a calendar

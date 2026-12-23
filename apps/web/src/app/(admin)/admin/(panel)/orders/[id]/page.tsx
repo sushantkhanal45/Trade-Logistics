@@ -12,6 +12,7 @@ import { ITEMS_EDITABLE } from "@/lib/admin/order-workflow";
 import { buyerMessage, buyerMessageHref, MESSAGE_BUTTON_LABELS, messageKindFor } from "@/lib/admin/buyer-messages";
 import { OrderStatusBadge } from "@/components/admin/OrderStatusBadge";
 import { ContactActions, Detail, Missing, Section } from "@/components/admin/leads";
+import { site } from "@/config/site";
 
 export const metadata = { title: "Order | Admin" };
 
@@ -188,6 +189,8 @@ async function OrderDetailView({ params }: { params: Promise<{ id: string }> }) 
               deliveryChargePaisa={order.deliveryChargePaisa}
               deliveryConfirmed={order.deliveryConfirmed}
               transactionId={order.transactionId}
+              overdue={overdue}
+              paymentWindowHours={site.paymentWindowHours}
               buyerMessage={buyerUpdate(order)}
             />
           </Section>

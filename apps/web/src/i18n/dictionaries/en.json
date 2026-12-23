@@ -703,7 +703,7 @@
     "payRemarks": "Write {orderNo} in the payment remarks.",
     "payFirm": "The account name in your app must show: {firm}.",
     "payAbroad": "Paying from outside Nepal: your payment app must be able to pay a Nepali QR code. If it can't, message us and we will agree another way.",
-    "payWindow": "Please pay within {hours} hours.",
+    "payBy": "Please pay by {deadline}.",
     "qrMissing": "We will send the payment QR to you on WhatsApp.",
     "bank": "Bank / wallet",
     "accountName": "Account name",
@@ -739,7 +739,13 @@
     "invoiceCancelled": "Invoice {invoiceNo} was cancelled.",
     "printInvoice": "Print or save as PDF",
     "backToOrder": "Back to your order",
-    "preferredDate": "Preferred date"
+    "preferredDate": "Preferred date",
+    "statusOverdue": "Payment time passed",
+    "expiredTitle": "The time to pay has passed",
+    "expiredText": "This order was not paid by {deadline}. Prices and stock may have changed, so please get in touch: we will confirm the total and send you a way to pay.",
+    "expiredCta": "Ask on WhatsApp",
+    "whatsappExpired": "The time to pay has passed. Can I still pay?",
+    "expiredContactCta": "Contact us"
   },
   "email": {
     "orderSubject": "Order {orderNo} received",

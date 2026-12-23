@@ -20,6 +20,7 @@ import {
   type OrderStatus,
 } from "@/lib/admin/order-workflow";
 import { nextReference } from "@/lib/reference-number";
+import { paymentDeadline } from "@/lib/payment-window";
 import { applyLineEdits, lineEditsSchema, type LineChange } from "@/lib/admin/order-edit";
 import { AuditLogModel, InvoiceModel, ORDER_STATUSES, OrderModel } from "@/models";
 
@@ -56,6 +57,7 @@ const intents = z.discriminatedUnion("intent", [
   z.object({ intent: z.literal("cancel"), reason }),
   z.object({ intent: z.literal("refund"), reason }),
   z.object({ intent: z.literal("note"), note: note.min(1, "Write a note.") }),
+  z.object({ intent: z.literal("reopenPayment"), note: optionalNote }),
   z.object({
     intent: z.literal("editItems"),
     /** The lines as the form shows them, as JSON; lines left out are removed. */
@@ -106,7 +108,7 @@ export async function updateOrder(id: string, _prev: OrderActionState, formData:
       const total = order.subtotalPaisa + input.deliveryCharge;
       set = { deliveryChargePaisa: input.deliveryCharge, deliveryConfirmed: true, totalPaisa: total };
       // A foreign buyer is asked to pay now, so their payment window starts now.
-      if (to !== status) set.expiresAt = new Date(Date.now() + site.paymentWindowHours * 3_600_000);
+      if (to !== status) set.expiresAt = paymentDeadline();
       data = { deliveryChargePaisa: input.deliveryCharge, totalPaisa: total, ...(input.note && { note: input.note }) };
       done = to !== status ? "Total confirmed. The buyer can now pay; send them the payment request." : "Charges updated.";
       break;
@@ -150,6 +152,13 @@ export async function updateOrder(id: string, _prev: OrderActionState, formData:
       to = "REFUNDED";
       data = { reason: input.reason };
       done = "Order marked refunded.";
+      break;
+    case "reopenPayment":
+      // Past the deadline the buyer no longer sees the QR; this shows it again.
+      allowed = ["PENDING_PAYMENT"];
+      set = { expiresAt: paymentDeadline() };
+      data = { hours: site.paymentWindowHours, ...(input.note && { note: input.note }) };
+      done = `The buyer has ${site.paymentWindowHours} more hours to pay and sees the QR again. Let them know on WhatsApp.`;
       break;
     case "note":
       allowed = [...ORDER_STATUSES];
