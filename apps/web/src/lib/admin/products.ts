@@ -3,6 +3,7 @@ import { isValidObjectId, type Types } from "mongoose";
 import { connectDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/dal";
 import { photoUrl } from "@/lib/cloudinary";
+import { searchTerms, termRegex } from "@/lib/search";
 import type { ProductPhoto } from "@/lib/product-photos";
 import { DEMO_PRODUCT_SLUGS } from "@/lib/demo-products";
 import { AdminUserModel, CategoryModel, InquiryModel, PriceChangeModel, ProductModel, PRODUCT_STATUSES, QuoteRequestModel } from "@/models";
@@ -67,9 +68,19 @@ export async function getCategoryOptions(): Promise<CategoryOption[]> {
   return rows.map((c) => ({ id: c._id.toString(), name: c.nameEn, cartBlocked: c.cartBlocked, isPublished: c.isPublished }));
 }
 
-const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
 export const PRODUCTS_PAGE_SIZE = 50;
+
+/** Every word of the search in the English or Nepali name or the URL name, in any order. */
+export function productTextQuery(q: string | undefined): Record<string, unknown> {
+  const terms = searchTerms(q ?? "");
+  if (terms.length === 0) return {};
+  return {
+    $and: terms.map((t) => {
+      const re = termRegex(t);
+      return { $or: [{ nameEn: re }, { nameNe: re }, { slug: re }] };
+    }),
+  };
+}
 
 export type ProductPage = { rows: ProductRow[]; total: number; page: number; pageCount: number };
 
@@ -79,11 +90,7 @@ export async function listProducts(filters: ProductFilters, requestedPage = 1): 
   await connectDb();
 
   const query: Record<string, unknown> = {};
-  const q = filters.q?.trim();
-  if (q) {
-    const re = new RegExp(escapeRegex(q.slice(0, 80)), "i");
-    query.$or = [{ nameEn: re }, { nameNe: re }, { slug: re }];
-  }
+  Object.assign(query, productTextQuery(filters.q));
   if (filters.category && isValidObjectId(filters.category)) query.categoryId = filters.category;
   if (filters.status && (PRODUCT_STATUSES as readonly string[]).includes(filters.status)) {
     query.status = filters.status;

@@ -55,7 +55,7 @@ export default function ProductPage({ params }: Props) {
 
 function ProductSkeleton() {
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-8 md:px-6 md:py-12" aria-busy="true">
+    <div className="shell py-8 md:py-12" aria-busy="true">
       <div className="h-4 w-64 rounded bg-muted" />
       <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="aspect-square animate-pulse rounded-xl bg-muted lg:col-span-7" />
@@ -122,7 +122,7 @@ async function ProductContent({ params }: { params: Props["params"] }) {
 
   return (
     <>
-      <div className="mx-auto max-w-[1200px] px-4 py-8 md:px-6 md:py-12">
+      <div className="shell py-8 md:py-12">
         <Breadcrumbs
           items={[
             { label: t.home, href: `/${locale}` },
@@ -279,7 +279,7 @@ async function ProductContent({ params }: { params: Props["params"] }) {
       {/* ── More from this category ─────────────────────────── */}
       {related.length > 0 && (
         <section aria-labelledby="related" className="border-t border-border bg-card">
-          <div className="mx-auto max-w-[1200px] px-4 py-14 md:px-6 md:py-20">
+          <div className="shell py-14 md:py-20">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <h2 id="related" className={cn("text-2xl font-semibold md:text-3xl", headingType)}>
                 {t.relatedTitle.replace("{category}", product.categoryName)}
@@ -305,7 +305,7 @@ async function ProductContent({ params }: { params: Props["params"] }) {
         </section>
       )}
 
-      <div className={cn("mx-auto max-w-[1200px] px-4 md:px-6", related.length > 0 ? "py-14 md:py-16" : "pb-14 md:pb-16")}>
+      <div className={cn("shell", related.length > 0 ? "py-14 md:py-16" : "pb-14 md:pb-16")}>
         <QuoteBanner href={quoteHref} title={t.bulkTitle} text={t.bulkText} cta={t.requestQuote} />
       </div>
     </>

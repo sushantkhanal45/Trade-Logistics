@@ -1,11 +1,14 @@
 import Link from "next/link";
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { FileText, Layers, Mail, MapPin, MessageCircle, Phone, UserRound, type LucideIcon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { site } from "@/config/site";
 import { whatsappLink } from "@/lib/whatsapp";
 import { displayNumber, mainCall, mainWhatsApp, type ContactNumber } from "@/lib/contact-numbers";
 import { Logo } from "./Logo";
+
+/** One icon per "why buy from us" point, in dictionary order. */
+const whyIcons: LucideIcon[] = [Layers, FileText, UserRound, MapPin];
 
 const linkClass =
   "inline-flex min-h-11 items-center text-muted-foreground transition-colors duration-200 hover:text-foreground md:min-h-9";
@@ -35,8 +38,26 @@ export function Footer({ locale, dict, numbers }: { locale: Locale; dict: Dictio
   const whatsapp = whatsappLink(mainWhatsApp(numbers), dict.whatsapp.greeting);
 
   return (
-    <footer className="mt-24 border-t border-border bg-card print:hidden">
-      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-12 sm:grid-cols-2 md:px-6 md:py-14 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr] lg:gap-12">
+    <footer className="mt-12 md:mt-20 border-t border-border bg-card print:hidden">
+      {/* Why buy from us: four short points above the links. */}
+      <ul className="shell grid grid-cols-1 gap-x-8 gap-y-6 border-b border-border py-10 sm:grid-cols-2 lg:grid-cols-4">
+        {dict.home.why.map((point, i) => {
+          const Icon = whyIcons[i] ?? Layers;
+          return (
+            <li key={point.title} className="flex items-start gap-3.5">
+              <span className="icon-well size-11">
+                <Icon aria-hidden className="size-5" strokeWidth={1.75} />
+              </span>
+              <span>
+                <span className="block font-semibold">{point.title}</span>
+                <span className="mt-0.5 block text-sm text-muted-foreground">{point.text}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="shell grid gap-10 py-12 sm:grid-cols-2 md:py-14 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr] lg:gap-12">
         <div className="sm:col-span-2 lg:col-span-1">
           <Link href={`/${locale}`} aria-label={site.name[locale]} className="inline-flex min-h-11 items-center rounded-md">
             <Logo name={site.name[locale]} />
@@ -103,7 +124,7 @@ export function Footer({ locale, dict, numbers }: { locale: Locale; dict: Dictio
           </ul>
           <Link
             href={`/${locale}/contact`}
-            className="mt-4 inline-flex h-11 items-center rounded-md border border-border px-4 text-sm font-semibold transition-colors duration-200 hover:border-primary hover:text-primary"
+            className="btn btn-outline mt-4 text-sm"
           >
             {dict.footer.contactPage}
           </Link>
@@ -111,8 +132,8 @@ export function Footer({ locale, dict, numbers }: { locale: Locale; dict: Dictio
       </div>
 
       {/* Extra bottom room on phones so the floating WhatsApp button never sits on these links. */}
-      <div className="border-t border-border">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-2 px-4 pb-24 pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between md:px-6 md:pb-5">
+      <div className="border-t border-border bg-muted/60">
+        <div className="shell flex flex-col gap-2 pb-24 pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between md:pb-5">
           <p>
             © {site.name[locale]}. {dict.footer.rights}
           </p>

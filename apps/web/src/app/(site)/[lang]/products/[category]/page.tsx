@@ -46,7 +46,7 @@ function CategorySkeleton() {
   return (
     <div aria-busy="true">
       <div className="border-b border-border bg-card">
-        <div className="mx-auto max-w-[1200px] px-4 py-10 md:px-6 md:py-12">
+        <div className="shell py-10 md:py-12">
           <div className="h-4 w-48 rounded bg-muted" />
           <div className="mt-6 h-10 w-72 rounded bg-muted" />
           <div className="mt-3 h-4 w-32 rounded bg-muted" />
@@ -57,7 +57,7 @@ function CategorySkeleton() {
           </div>
         </div>
       </div>
-      <div className="mx-auto mt-10 grid max-w-[1200px] grid-cols-2 gap-3 px-4 sm:grid-cols-3 md:gap-5 md:px-6 lg:grid-cols-4">
+      <div className="shell mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-4">
         {Array.from({ length: 8 }, (_, i) => (
           <div key={i} className="overflow-hidden rounded-lg border border-border bg-card">
             <div className="aspect-square animate-pulse bg-muted" />
@@ -98,7 +98,7 @@ async function CategoryContent({ params, searchParams }: Pick<Props, "params" | 
   return (
     <>
       <section className="border-b border-border bg-card">
-        <div className="mx-auto max-w-[1200px] px-4 pt-10 md:px-6 md:pt-12">
+        <div className="shell pt-10 md:pt-12">
           <Breadcrumbs
             items={[
               { label: dict.products.home, href: `/${locale}` },
@@ -160,7 +160,7 @@ async function CategoryContent({ params, searchParams }: Pick<Props, "params" | 
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1200px] px-4 py-10 md:px-6 md:py-14">
+      <div className="shell py-10 md:py-14">
         {data.products.length === 0 ? (
           <p className="rounded-lg border border-dashed border-border bg-card p-6 text-muted-foreground">
             {dict.products.emptyCategory}

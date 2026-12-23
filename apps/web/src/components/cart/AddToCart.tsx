@@ -38,7 +38,7 @@ export function AddToCart({
             add(productId, qty);
             setAdded(true);
           }}
-          className="inline-flex h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-accent px-6 font-semibold text-on-accent transition-colors duration-200 hover:bg-accent-hover"
+          className="btn btn-accent flex-1"
         >
           {added ? (
             <Check aria-hidden className="size-4" strokeWidth={2} />

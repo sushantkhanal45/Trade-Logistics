@@ -12,7 +12,7 @@ export default async function PrivacyPage() {
   const t = dict.legal.privacy;
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16">
+    <div className="shell py-6 md:py-12">
       <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{t.title}</h1>
       <p className="mt-3 text-sm text-muted-foreground">{t.updated}</p>
       <div className="mt-10">

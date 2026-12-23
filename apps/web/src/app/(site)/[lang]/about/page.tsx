@@ -26,7 +26,7 @@ export async function generateMetadata() {
   return pageMetadata({ path: "/about", title: dict.about.title });
 }
 
-const container = "mx-auto max-w-[1200px] px-4 md:px-6";
+const container = "shell";
 const serviceIcons: LucideIcon[] = [ArrowDownLeft, ArrowUpRight, Warehouse];
 const whyIcons: LucideIcon[] = [Layers, FileText, UserRound, MapPin];
 
@@ -77,7 +77,7 @@ export default async function AboutPage() {
       {/* ── Hero ───────────────────────────────────────────── */}
       <section className="bg-primary-hover text-on-primary">
         <div className={cn(container, "grid gap-10 py-12 md:py-16 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-20")}>
-          <div className="animate-rise lg:col-span-7">
+          <div className="lg:col-span-7">
             <div className="[&_a]:text-white/75 [&_a:hover]:text-white [&_li]:text-white/75 [&_span[aria-current]]:text-white">
               <Breadcrumbs items={[{ label: dict.products.home, href: `/${locale}` }, { label: t.title }]} />
             </div>

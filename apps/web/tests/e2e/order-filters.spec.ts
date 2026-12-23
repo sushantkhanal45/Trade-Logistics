@@ -106,7 +106,8 @@ test("filter orders by date, country and payment method", async ({ page }) => {
   await page.getByRole("button", { name: "Apply" }).click();
   await page.waitForURL(/from=2025-04-01/);
   expect(await listed(page)).toEqual(["Filter Just After March"]);
-  await page.locator("input[name=q]").fill("Nobody By This Name");
+  // Scoped to the page: the sidebar has the admin-wide search box too.
+  await page.getByRole("main").locator("input[name=q]").fill("Nobody By This Name");
   await page.getByRole("button", { name: "Apply" }).click();
   await expect(page.getByText("No orders match this search.")).toBeVisible();
 

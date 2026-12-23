@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import en from "../../src/i18n/dictionaries/en.json" with { type: "json" };
 import ne from "../../src/i18n/dictionaries/ne.json" with { type: "json" };
+import { clickUntilAdded } from "./helpers";
 
 // Labels come from the dictionaries, so rewording a button doesn't break the tests.
 type Dict = typeof en;
@@ -10,10 +11,8 @@ const BASMATI = "/products/grocery/basmati-rice-25kg"; // NPR 3,200, open for ex
 const LED_BULB = "/products/electrical/led-bulb-9w"; // NPR 180, Nepal only
 
 async function addToCart(page: Page, lang: "en" | "ne", path: string) {
-  // Wait until the page's scripts have loaded: a click before hydration does nothing.
   await page.goto(`/${lang}${path}`, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: DICT[lang].products.add }).first().click();
-  await expect(page.getByText(DICT[lang].products.added).first()).toBeVisible();
+  await clickUntilAdded(page, DICT[lang].products.add, DICT[lang].products.added);
 }
 
 async function fillCheckout(
@@ -78,6 +77,8 @@ test("Nepal order in English: pay by QR, admin verifies, buyer gets the invoice"
   await page.goto(orderUrl);
   await expect(page.getByText(t.order.status.PAYMENT_VERIFIED).first()).toBeVisible();
   await page.getByRole("link", { name: t.order.viewInvoice }).click();
+  // The order page shows the invoice and order numbers too, so wait for the invoice page itself.
+  await page.waitForURL(/\/invoice(\?|$)/, { timeout: 60_000 });
   await expect(page.getByText(invoiceNo).first()).toBeVisible();
   await expect(page.getByText(orderNo).first()).toBeVisible();
   await expect(page.getByText("3,200.00", { exact: true }).filter({ visible: true }).first()).toBeVisible();

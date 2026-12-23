@@ -16,7 +16,7 @@ export default async function CheckoutPage() {
   const dict = await getDictionary();
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-10 md:px-6 md:py-14">
+    <div className="shell py-6 md:py-10">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{dict.checkout.title}</h1>

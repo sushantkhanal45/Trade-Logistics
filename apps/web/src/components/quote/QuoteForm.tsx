@@ -103,7 +103,7 @@ function QuoteFormRound({
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-11 items-center rounded-md bg-primary px-5 font-semibold text-on-primary hover:bg-primary-hover"
+            className="btn btn-primary"
           >
             {t.successWhatsApp}
           </a>
@@ -239,7 +239,7 @@ function QuoteFormRound({
             onClick={() =>
               setRows((rs) => [...rs, { key: nextKey.current++, name: "", quantity: "", unit: "" }])
             }
-            className="inline-flex h-11 items-center gap-2 rounded-md border border-dashed border-border px-4 text-sm font-medium hover:border-primary hover:text-primary"
+            className="inline-flex h-11 items-center gap-2 rounded-full border border-dashed border-border px-4 text-sm font-medium hover:border-primary hover:text-primary"
           >
             <Plus aria-hidden className="size-4" strokeWidth={1.5} />
             {t.addItem}
