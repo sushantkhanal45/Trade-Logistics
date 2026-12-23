@@ -102,17 +102,21 @@ export function SubmitButton({
   label,
   pendingLabel,
   tone = "primary",
+  describedBy,
 }: {
   pending: boolean;
   label: string;
   pendingLabel: string;
   tone?: "primary" | "accent";
+  /** Id of a message that explains why submitting won't work yet. */
+  describedBy?: string;
 }) {
   return (
     <button
       type="submit"
       disabled={pending}
       aria-busy={pending}
+      aria-describedby={describedBy}
       className={cn(
         "btn btn-lg w-full px-8 disabled:cursor-wait sm:w-auto",
         tone === "accent" ? "btn-accent" : "btn-primary",

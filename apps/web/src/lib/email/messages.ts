@@ -6,7 +6,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 import en from "@/i18n/dictionaries/en.json";
 import ne from "@/i18n/dictionaries/ne.json";
 import { countryName, HOME_COUNTRY } from "@/lib/countries";
-import { formatNpr, formatNumber } from "@/lib/format";
+import { formatNpr, formatNumber, formatQuantity } from "@/lib/format";
 import { siteUrl } from "@/lib/site-url";
 import { ownerEmail, type EmailMessage } from "./resend";
 
@@ -27,8 +27,7 @@ const fill = (template: string, values: Record<string, string>) =>
 const absolute = (path: string) => new URL(path, siteUrl).href;
 
 /** Same rule as the order page: "2 × 25 kg bag", "5 kg". */
-const quantity = (q: number, unit: string, locale: Locale = "en") =>
-  /^\d/.test(unit) ? `${formatNumber(q, locale)} × ${unit}` : `${formatNumber(q, locale)} ${unit}`;
+const quantity = (q: number, unit: string, locale: Locale = "en") => formatQuantity(q, unit, locale);
 
 type Row = [label: string, value: string | null | undefined];
 

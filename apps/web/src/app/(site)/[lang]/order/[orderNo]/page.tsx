@@ -104,7 +104,7 @@ async function OrderView({ params, searchParams, locale, dict }: Props & { local
           <Details order={order} locale={locale} dict={dict} />
         </div>
         <aside className="space-y-4 lg:sticky lg:top-24">
-          <Summary order={order} locale={locale} dict={dict} />
+          <Summary order={order} locale={locale} dict={dict} invoiced={Boolean(invoice)} />
           {invoice && (
             <InvoiceLink invoice={invoice} href={`/${locale}/order/${order.orderNo}/invoice?t=${encodeURIComponent(t)}`} dict={dict} />
           )}

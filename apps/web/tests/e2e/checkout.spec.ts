@@ -76,6 +76,9 @@ test("Nepal order in English: pay by QR, admin verifies, buyer gets the invoice"
   // The buyer's page now links to the same invoice.
   await page.goto(orderUrl);
   await expect(page.getByText(t.order.status.PAYMENT_VERIFIED).first()).toBeVisible();
+  // Paid: the totals are final and match the invoice (no delivery charge was set).
+  await expect(page.getByText(t.order.toConfirm)).toHaveCount(0);
+  await expect(page.getByText(t.order.totalConfirmed).first()).toBeVisible();
   await page.getByRole("link", { name: t.order.viewInvoice }).click();
   // The order page shows the invoice and order numbers too, so wait for the invoice page itself.
   await page.waitForURL(/\/invoice(\?|$)/, { timeout: 60_000 });
@@ -92,9 +95,11 @@ test("Order from India in Nepali: a Nepal-only product is refused", async ({ pag
   await expect(page.getByText(t.checkout.notForExport).first()).toBeVisible();
   await expect(page.getByText(t.checkout.fixCart).first()).toBeVisible();
 
-  // Trying anyway keeps the buyer on checkout.
+  // Trying anyway keeps the buyer on checkout, says why, and takes them to the item to remove.
   await fillCheckout(page, { name: "E2E Buyer India", phone: "+91 98000 00001", address: "Station Road", city: "Gorakhpur" });
   await page.getByRole("button", { name: t.checkout.placeOrder }).click();
+  await expect(page.getByRole("alert").filter({ hasText: t.checkout.fixCart })).toBeVisible();
+  await expect(page.locator("[data-blocked-item]").first()).toBeFocused();
   await expect(page).toHaveURL(/\/ne\/checkout/);
 });
 

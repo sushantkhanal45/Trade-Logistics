@@ -6,6 +6,12 @@ Work performed each day. Newest day first.
 
 ## 2026-12-23 (Wed)
 
+### Code: Fixes from the live-site test
+- **Checkout with items that can't be ordered** (e.g. a Nepal-only product with India chosen): **Place order** used to do nothing when pressed. It now announces "Some items can't be ordered as they are…" to screen readers, links that message to the button, and moves focus to the first item's remove button.
+- **Buyer's order page after payment:** delivery said "To be confirmed" while the invoice said 0.00. Once an invoice exists, the page shows the same delivery figure as the invoice, and the total is labelled as confirmed.
+- **Quantities:** "Minimum order: 5 × kg" now reads "5 kg". The "×" form stays only for pack units such as "2 × 25 kg bag". One shared rule now covers product cards, the product page, checkout, the order page, the WhatsApp text and emails.
+- Unit tests for the quantity wording in English and Nepali. Browser tests check the blocked-checkout message and focus, and that a paid order page no longer says "To be confirmed". Undoing either fix makes its test fail.
+
 ### Code: Admin list filters apply as soon as an option is picked
 - On **Products** (category, status), **Orders** (country, payment method) and **Enquiries** (type), picking an option now updates the list straight away; before, nothing happened until **Filter** or **Apply** was pressed. The other filters and the search text are kept, and the list goes back to page 1.
 - The page updates in place without a full reload. With JavaScript off, the button still submits the form as before.

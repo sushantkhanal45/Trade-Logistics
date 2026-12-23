@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { startTransition, useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { startTransition, useActionState, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AlertCircle, Info, Trash2 } from "lucide-react";
 import { getCartProducts } from "@/actions/cart";
 import { placeOrder, type CheckoutState } from "@/actions/checkout";
@@ -11,7 +11,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { ProductSummary } from "@/lib/catalog";
 import { HOME_COUNTRY } from "@/lib/countries";
-import { formatInrApprox, formatNpr, formatNumber } from "@/lib/format";
+import { formatInrApprox, formatNpr, formatQuantity } from "@/lib/format";
 import { FormSection, RequiredNote } from "@/components/forms/FormSection";
 import { cn } from "@/lib/utils";
 import { fieldErrors, type FieldErrors } from "@/lib/validation/common";
@@ -44,6 +44,9 @@ export function CheckoutForm({
 
   const [state, formAction, pending] = useActionState(placeOrder, initialState);
   const [clientErrors, setClientErrors] = useState<FieldErrors | null>(null);
+  // Counts attempts to order with blocked items, so the message is announced each time.
+  const [blockedTries, setBlockedTries] = useState(0);
+  const fixCartId = useId();
   const [country, setCountry] = useState(HOME_COUNTRY);
   const [fulfilment, setFulfilment] = useState<"DELIVERY" | "PICKUP">("DELIVERY");
   const formRef = useRef<HTMLFormElement>(null);
@@ -171,8 +174,15 @@ export function CheckoutForm({
           estimateAccepted: form.get("estimateAccepted") === "on",
           lines: payload,
         });
-        if (blocked || !result.success) {
-          setClientErrors(result.success ? null : fieldErrors(result.error.issues));
+        if (blocked) {
+          // Say why nothing happened, and take the buyer to the first item to remove. Field
+          // errors wait until the cart is fixed, so focus isn't pulled to a field instead.
+          setBlockedTries((n) => n + 1);
+          formRef.current?.querySelector<HTMLElement>("[data-blocked-item]")?.focus();
+          return;
+        }
+        if (!result.success) {
+          setClientErrors(fieldErrors(result.error.issues));
           return;
         }
         setClientErrors(null);
@@ -334,13 +344,14 @@ export function CheckoutForm({
                   {product?.name ?? "—"}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  {formatNumber(item.quantity, locale)} × {product?.unit}
+                  {formatQuantity(item.quantity, product?.unit ?? "", locale)}
                 </p>
                 {problem && <p className="mt-1 text-sm text-destructive">{t[problem]}</p>}
               </div>
               {problem ? (
                 <button
                   type="button"
+                  data-blocked-item
                   onClick={() => removeItem(item.productId)}
                   aria-label={t.remove.replace("{name}", product?.name ?? "")}
                   className="grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-destructive"
@@ -378,7 +389,12 @@ export function CheckoutForm({
           </p>
         )}
         <p className="mt-3 text-xs text-muted-foreground">{t.estimateNote}</p>
-        {blocked && <p className="mt-3 text-sm text-destructive">{t.fixCart}</p>}
+        {blocked && (
+          // Remounted on each blocked attempt (key) so screen readers announce it again.
+          <p key={blockedTries} id={fixCartId} role={blockedTries > 0 ? "alert" : undefined} className="mt-3 text-sm text-destructive">
+            {t.fixCart}
+          </p>
+        )}
 
         <div className="mt-6 [&>button]:w-full">
           <SubmitButton
@@ -386,6 +402,7 @@ export function CheckoutForm({
             label={t.placeOrder}
             pendingLabel={t.placingOrder}
             tone="accent"
+            describedBy={blocked ? fixCartId : undefined}
           />
         </div>
       </aside>
