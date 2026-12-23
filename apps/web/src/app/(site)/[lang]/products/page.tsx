@@ -1,15 +1,17 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, Check, Search } from "lucide-react";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
-import { getCategories, searchProducts } from "@/lib/catalog";
+import { getCategories, getCategoryProducts, searchProducts } from "@/lib/catalog";
 import { formatNumber } from "@/lib/format";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CategoryIcon } from "@/components/product/CategoryIcon";
 import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
 import { QuoteBanner } from "@/components/product/QuoteBanner";
 import { pageMetadata } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 
 export async function generateMetadata() {
   const dict = await getDictionary();
@@ -23,91 +25,145 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[lang]/
   const dict = await getDictionary();
   const t = dict.products;
   const categories = await getCategories(locale);
-  const count = (n: number) => (n === 1 ? t.productOne : t.productMany).replace("{n}", formatNumber(n, locale));
+  // First page of each category (same cache as the category pages), for a cover photo and a few names.
+  const pages = await Promise.all(
+    categories.map((c) => (c.productCount > 0 ? getCategoryProducts(c.slug, locale) : Promise.resolve(null))),
+  );
+  const previews = new Map(
+    categories.map((c, i) => {
+      const products = pages[i]?.products ?? [];
+      return [c.slug, { cover: products.find((p) => p.imageUrl)?.imageUrl ?? null, names: products.slice(0, 3).map((p) => p.name) }];
+    }),
+  );
+
+  const num = (n: number) => formatNumber(n, locale);
+  const count = (n: number) => (n === 1 ? t.productOne : t.productMany).replace("{n}", num(n));
+  const totalProducts = categories.reduce((sum, c) => sum + c.productCount, 0);
+  // Latin headings are set tight; Devanagari needs room for vowel signs above and below.
+  const headingType = locale === "ne" ? "leading-[1.35]" : "leading-tight tracking-tight";
 
   return (
     <>
       {/* ── Page header with search ─────────────────────────── */}
       <section className="border-b border-border bg-card">
-        <div className={`${container} py-10 md:py-14`}>
+        <div className={cn(container, "py-10 md:py-14")}>
           <Breadcrumbs items={[{ label: t.home, href: `/${locale}` }, { label: t.title }]} />
-          <h1 className="mt-4 text-3xl font-bold tracking-tight md:text-5xl">{t.title}</h1>
-          <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{t.intro}</p>
+          <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-12">
+            <div className="lg:col-span-8">
+              {categories.length > 0 && (
+                <p className="text-sm font-semibold text-primary">
+                  {count(totalProducts)}
+                  <span aria-hidden className="mx-2 text-border">
+                    |
+                  </span>
+                  {(categories.length === 1 ? t.categoryOne : t.categoryMany).replace("{n}", num(categories.length))}
+                </p>
+              )}
+              <h1 className={cn("mt-2 text-4xl font-bold md:text-5xl", headingType)}>{t.title}</h1>
+              <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{t.intro}</p>
 
-          <form role="search" action={`/${locale}/products`} className="mt-8 flex max-w-2xl flex-col gap-2 sm:flex-row">
-            <label htmlFor="q" className="sr-only">
-              {t.searchLabel}
-            </label>
-            <div className="relative flex-1">
-              <Search
-                aria-hidden
-                className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
-                strokeWidth={1.75}
-              />
-              <Suspense fallback={<SearchInput placeholder={t.searchPlaceholder} />}>
-                <SearchInputWithValue searchParams={searchParams} placeholder={t.searchPlaceholder} />
-              </Suspense>
+              <form
+                role="search"
+                action={`/${locale}/products`}
+                className="mt-8 flex max-w-2xl items-center gap-2 rounded-xl border border-border bg-background p-1.5 transition-[border-color,box-shadow] duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15"
+              >
+                <label htmlFor="q" className="sr-only">
+                  {t.searchLabel}
+                </label>
+                <Search aria-hidden className="ml-3 size-5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                <Suspense fallback={<SearchInput placeholder={t.searchPlaceholder} />}>
+                  <SearchInputWithValue searchParams={searchParams} placeholder={t.searchPlaceholder} />
+                </Suspense>
+                <button
+                  type="submit"
+                  className="inline-flex h-12 shrink-0 items-center justify-center rounded-lg bg-primary px-5 font-semibold text-on-primary transition-colors duration-200 hover:bg-primary-hover sm:px-7"
+                >
+                  {t.search}
+                </button>
+              </form>
             </div>
-            <button
-              type="submit"
-              className="h-13 rounded-md bg-primary px-7 font-semibold text-on-primary transition-colors duration-200 hover:bg-primary-hover"
-            >
-              {t.search}
-            </button>
-          </form>
 
-          {/* Category shortcuts: one tap from the search box. Scrolls sideways on phones. */}
-          {categories.length > 0 && (
-            <ul className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden">
-              {categories.map((c) => (
-                <li key={c.slug} className="shrink-0">
-                  <Link
-                    href={`/${locale}/products/${c.slug}`}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-full border border-border bg-background px-3.5 text-sm transition-colors duration-200 hover:border-primary hover:text-primary"
-                  >
-                    <CategoryIcon name={c.icon} className="size-4 text-primary" />
-                    {c.name}
-                  </Link>
+            <ul className="grid gap-3 rounded-xl bg-muted p-5 text-sm sm:grid-cols-3 lg:col-span-4 lg:grid-cols-1 lg:p-6">
+              {t.headerPoints.map((point) => (
+                <li key={point} className="flex items-start gap-3">
+                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary text-on-primary">
+                    <Check aria-hidden className="size-3" strokeWidth={3} />
+                  </span>
+                  <span className="font-medium">{point}</span>
                 </li>
               ))}
             </ul>
-          )}
+          </div>
         </div>
       </section>
 
-      <div className={`${container} py-12 md:py-16`}>
+      <div className={cn(container, "py-12 md:py-16")}>
         <Suspense fallback={null}>
           <SearchResults searchParams={searchParams} locale={locale} dict={dict} />
         </Suspense>
 
         {/* ── Categories ──────────────────────────────────────── */}
         <section aria-labelledby="all-categories">
-          <h2 id="all-categories" className="text-2xl font-semibold tracking-tight">
+          <h2 id="all-categories" className={cn("text-2xl font-semibold md:text-3xl", headingType)}>
             {t.browseByCategory}
           </h2>
           {categories.length > 0 ? (
-            <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-3">
-              {categories.map((c) => (
-                <li key={c.slug}>
-                  <Link
-                    href={`/${locale}/products/${c.slug}`}
-                    className="group flex h-full items-center gap-4 rounded-lg border border-border bg-card p-4 transition-[border-color,box-shadow] duration-200 hover:border-primary/50 hover:shadow-[0_14px_34px_-18px_rgb(15_23_42/0.3)] md:p-5"
-                  >
-                    <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-                      <CategoryIcon name={c.icon} className="size-6" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold leading-snug group-hover:text-primary">{c.name}</span>
-                      <span className="text-sm text-muted-foreground">{count(c.productCount)}</span>
-                    </span>
-                    <ArrowRight
-                      aria-hidden
-                      className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-1 group-hover:text-primary"
-                      strokeWidth={1.75}
-                    />
-                  </Link>
-                </li>
-              ))}
+            <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-4">
+              {categories.map((c) => {
+                const preview = previews.get(c.slug);
+                const more = c.productCount - (preview?.names.length ?? 0);
+                return (
+                  <li key={c.slug}>
+                    <Link
+                      href={`/${locale}/products/${c.slug}`}
+                      className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card transition-[border-color,box-shadow] duration-200 hover:border-primary/50 hover:shadow-[0_14px_34px_-18px_rgb(15_23_42/0.3)]"
+                    >
+                      <span className="relative block aspect-[4/3] overflow-hidden bg-muted">
+                        {preview?.cover ? (
+                          <Image
+                            src={preview.cover}
+                            alt=""
+                            fill
+                            sizes="(min-width: 1024px) 280px, (min-width: 640px) 33vw, 50vw"
+                            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                          />
+                        ) : (
+                          <span className="grid size-full place-items-center text-primary/70">
+                            <CategoryIcon name={c.icon} className="size-10" />
+                          </span>
+                        )}
+                        <span className="absolute bottom-2.5 left-2.5 rounded-full bg-card/95 px-2.5 py-0.5 text-sm font-medium shadow-sm">
+                          {count(c.productCount)}
+                        </span>
+                      </span>
+                      <span className="flex flex-1 flex-col p-4">
+                        <span className="flex items-start gap-3">
+                          <span className="grid size-9 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
+                            <CategoryIcon name={c.icon} className="size-[18px]" />
+                          </span>
+                          <span className="min-w-0 flex-1 pt-1.5 font-semibold leading-snug transition-colors duration-200 group-hover:text-primary">
+                            {c.name}
+                          </span>
+                        </span>
+                        {preview && preview.names.length > 0 && (
+                          <span className="mt-3 hidden text-sm text-muted-foreground sm:line-clamp-2">
+                            {preview.names.join(", ")}
+                            {more > 0 && ` ${t.andMore}`}
+                          </span>
+                        )}
+                        <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-primary">
+                          {t.viewCategory}
+                          <ArrowRight
+                            aria-hidden
+                            className="size-4 transition-transform duration-200 group-hover:translate-x-1"
+                            strokeWidth={2}
+                          />
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <p className="mt-6 rounded-lg border border-dashed border-border bg-card p-6 text-muted-foreground">
@@ -116,7 +172,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[lang]/
           )}
         </section>
 
-        <div className="mt-14">
+        <div className="mt-14 md:mt-20">
           <QuoteBanner href={`/${locale}/quote`} title={t.cantFindTitle} text={t.cantFindText} cta={t.requestQuote} />
         </div>
       </div>
@@ -132,7 +188,8 @@ function SearchInput({ placeholder, defaultValue }: { placeholder: string; defau
       type="search"
       defaultValue={defaultValue}
       placeholder={placeholder}
-      className="h-13 w-full rounded-md border border-border bg-background pl-12 pr-4 text-base outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20"
+      autoComplete="off"
+      className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
     />
   );
 }
