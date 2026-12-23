@@ -6,7 +6,7 @@
   "nav": {
     "products": "Products",
     "importExport": "Import & Export",
-    "quote": "Get a price",
+    "quote": "Contact us",
     "contact": "Contact",
     "cart": "Cart",
     "menu": "Menu",
@@ -23,7 +23,7 @@
     "heroTitle": "Wholesale supply and cross-border trade from Kapilvastu",
     "heroText": "Groceries, building materials, electrical goods, textiles and more for homes, shops and businesses. Order online without an account, or send us your list for a bulk quote.",
     "browse": "Browse products",
-    "requestQuote": "Get a price",
+    "requestQuote": "Contact us",
     "whatsapp": "Chat on WhatsApp",
     "waysTitle": "Three ways to buy",
     "ways": [
@@ -35,7 +35,7 @@
       {
         "title": "Bulk quote",
         "text": "For large orders and lists of goods.",
-        "cta": "Get a price"
+        "cta": "Contact us"
       },
       {
         "title": "Import & export",
@@ -183,7 +183,7 @@
     "home": "Home",
     "emptyCategory": "No products in this category yet. Ask us for a quote.",
     "notInCart": "This product is ordered by quote. Send us a request and we will reply with a price.",
-    "requestQuote": "Get a price",
+    "requestQuote": "Contact us",
     "askOnWhatsApp": "Ask on WhatsApp",
     "whatsappMessage": "Hello, I am interested in {name} ({unit}). {url}",
     "add": "Add to cart",
@@ -555,7 +555,7 @@
     ],
     "note": "Fixed delivery areas and charges will be listed here once they are finalised.",
     "contactCta": "Ask about delivery",
-    "quoteCta": "Get a price"
+    "quoteCta": "Contact us"
   },
   "legal": {
     "privacy": {
