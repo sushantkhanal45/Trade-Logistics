@@ -1,14 +1,18 @@
 /**
  * Pawan International Trade and Logistics: record sheet (FR-17).
  *
- * The website sends each order and each contact-form message here ("Contact: Buying
- * products", "Contact: Import / export", "Contact: Something else"). This script finds the
- * month's tab (e.g. "2026-12 Dec"), creating it with a bold, frozen, protected header row,
- * then rewrites the row whose reference number matches, or adds one.
+ * The website sends two kinds of record here, each to its own tab per month:
+ *   - Orders go to "2026-12 Dec": record type, reference, date, buyer, products, payment...
+ *   - Contact-form messages go to "2026-12 Dec Contact": Topic (Buying products,
+ *     Import / export or Something else), reference, date, name, mobile, email, message
+ *     and status. The Topic cell is coloured so each kind is easy to spot.
+ * This script finds the tab, creating it with a bold, frozen, protected header row, then
+ * rewrites the row whose reference number matches, or adds one. The website sends the
+ * column names with every record, so nothing here needs to change when they do.
  *
  * Column A is the owner's "Seen" checkbox. Tick it once you have looked at a row and the
  * whole row turns gray. The website never writes to column A: its columns start at B, and
- * the reference number it matches on is in column C. Tabs made by the earlier version of
+ * the reference number it matches on is in column C on both kinds of tab. Tabs made by the earlier version of
  * this script (no "Seen" column) get the column added the next time a record arrives.
  *
  * Setup: paste into Extensions > Apps Script of the record sheet, set SECRET to the same
@@ -35,6 +39,16 @@ const STATUS_HEADER = "Status";
 const SEEN_FILL = "#e5e7eb"; // Light gray background for ticked rows.
 const SEEN_TEXT = "#6b7280"; // Gray text for ticked rows.
 const SEEN_RULE_FORMULA = "=$A2=TRUE";
+
+/** Contact tabs: the Topic cell's colour for each contact-form topic. */
+const TOPIC_HEADER = "Topic";
+const TOPIC_COLOURS = {
+  "Buying products": "#dcefd9", // light green
+  "Import / export": "#dbe8f6", // light blue
+  "Something else": "#f1ece0", // light sand
+};
+/** Long text columns that wrap instead of running into the next cell. */
+const WRAP_HEADERS = ["Message", "Notes", "Products and quantities"];
 
 function doPost(e) {
   let body;
@@ -134,20 +148,49 @@ function setUpSheet(sheet, headers) {
   protection.removeEditors(protection.getEditors());
   if (protection.canDomainEdit()) protection.setDomainEdit(false);
 
-  // Ticking A turns the whole row gray. The rule covers every row below the header,
-  // including rows added later.
-  const body = sheet.getRange(2, 1, sheet.getMaxRows() - 1, lastColumn);
-  const others = sheet.getConditionalFormatRules().filter(function (rule) {
-    const condition = rule.getBooleanCondition();
-    return !(condition && String(condition.getCriteriaValues()[0]) === SEEN_RULE_FORMULA);
+  // Long text wraps, so a whole message can be read in its row.
+  WRAP_HEADERS.forEach(function (name) {
+    const i = headers.indexOf(name);
+    if (i < 0) return;
+    sheet.getRange(1, i + 2, sheet.getMaxRows(), 1).setWrap(true);
+    sheet.setColumnWidth(i + 2, 360);
   });
+
+  // Ticking A turns the whole row gray. The rule covers every row below the header,
+  // including rows added later. It comes first, so a ticked row is gray all the way across.
+  const rows = sheet.getMaxRows() - 1;
+  const body = sheet.getRange(2, 1, rows, lastColumn);
+  const ours = [SEEN_RULE_FORMULA];
   const seen = SpreadsheetApp.newConditionalFormatRule()
     .whenFormulaSatisfied(SEEN_RULE_FORMULA)
     .setBackground(SEEN_FILL)
     .setFontColor(SEEN_TEXT)
     .setRanges([body])
     .build();
-  sheet.setConditionalFormatRules(others.concat([seen]));
+
+  // Contact tabs: colour the Topic cell by topic.
+  const topicRules = [];
+  const t = headers.indexOf(TOPIC_HEADER);
+  if (t >= 0) {
+    const topicCells = sheet.getRange(2, t + 2, rows, 1);
+    Object.keys(TOPIC_COLOURS).forEach(function (topic) {
+      topicRules.push(
+        SpreadsheetApp.newConditionalFormatRule()
+          .whenTextEqualTo(topic)
+          .setBackground(TOPIC_COLOURS[topic])
+          .setRanges([topicCells])
+          .build(),
+      );
+      ours.push(topic);
+    });
+  }
+
+  // Keep any rules the owner added; replace only the ones this script makes.
+  const others = sheet.getConditionalFormatRules().filter(function (rule) {
+    const condition = rule.getBooleanCondition();
+    return !(condition && ours.indexOf(String(condition.getCriteriaValues()[0])) >= 0);
+  });
+  sheet.setConditionalFormatRules([seen].concat(topicRules, others));
 }
 
 /** Untick column A when the incoming row has a different status from the one in the sheet. */
