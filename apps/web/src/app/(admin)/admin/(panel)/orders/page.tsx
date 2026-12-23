@@ -101,7 +101,7 @@ async function OrderInbox({ searchParams }: { searchParams: Promise<Record<strin
         total={total}
         keep={{ view: tab !== DEFAULT_ORDER_TAB ? tab : undefined }}
         label="Search orders"
-        placeholder="Order number, name or phone"
+        placeholder="Order number, name, phone or product"
         clearHref={href({ q: null, page: 1 })}
         submitLabel="Apply"
       >
