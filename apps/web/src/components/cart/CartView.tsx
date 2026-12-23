@@ -23,6 +23,10 @@ type Labels = EstimateText & {
   downloading: string;
   sendForm: string;
   sendFormHint: string;
+  downloadShort: string;
+  sendFormShort: string;
+  showLines: string;
+  hideLines: string;
   title: string;
   empty: string;
   browse: string;
@@ -135,100 +139,84 @@ export function CartView({
   };
 
   return (
-    <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_420px] lg:items-start">
-      <div>
-        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
-          {lines.map(({ item, product, sellable, total }) => (
-            <li key={item.productId} className="flex gap-4 p-4 sm:gap-5 sm:p-5">
-              <ProductImage
-                src={product?.imageUrl ?? null}
-                alt={product?.name ?? ""}
-                categoryIcon={product?.categoryIcon}
-                className="size-20 shrink-0 rounded-lg border border-border sm:size-24"
-                sizes="96px"
+    <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-8">
+      <section aria-label={t.title} className="surface overflow-hidden">
+        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
+          <p className="font-semibold">{countLabel}</p>
+          <Link href={`/${locale}/products`} className="link-more text-sm">
+            <ArrowLeft aria-hidden className="size-4" strokeWidth={2} />
+            {t.continueShopping}
+          </Link>
+        </div>
+
+        <ul className="divide-y divide-border">
+          {lines.map(({ item, product, sellable, total }) => {
+            const stepper = sellable && (
+              <QuantityStepper
+                compact
+                value={item.quantity}
+                min={Math.max(1, Math.ceil(product!.minQty ?? 1))}
+                onChange={(q) => setQuantity(item.productId, q)}
+                labels={t}
               />
-              <div className="flex min-w-0 flex-1 flex-col gap-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    {product ? (
-                      <Link
-                        href={`/${locale}/products/${product.categorySlug}/${product.slug}`}
-                        className="font-semibold leading-snug hover:text-primary"
-                      >
-                        {product.name}
-                      </Link>
-                    ) : (
-                      <span className="font-semibold text-muted-foreground">—</span>
-                    )}
-                    {sellable ? (
-                      <p className="mt-0.5 text-sm text-muted-foreground">
-                        {formatNpr(product!.price!, locale)} {t.per} {product!.unit}
-                      </p>
-                    ) : product ? (
-                      <p className="mt-0.5 text-sm text-muted-foreground">{t.priceOnRequestNote}</p>
-                    ) : (
-                      <p className="mt-0.5 text-sm text-destructive">{t.unavailable}</p>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => remove(item.productId)}
-                    aria-label={t.remove}
-                    className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors duration-200 hover:bg-destructive/5 hover:text-destructive"
-                  >
-                    <Trash2 aria-hidden className="size-[18px]" strokeWidth={1.5} />
-                  </button>
+            );
+            const amount = sellable && <p className="font-semibold whitespace-nowrap tabular-nums">{formatNpr(total, locale)}</p>;
+            return (
+              <li key={item.productId} className="flex items-start gap-3 px-4 py-3 sm:items-center sm:gap-4 sm:px-5">
+                <ProductImage
+                  src={product?.imageUrl ?? null}
+                  alt={product?.name ?? ""}
+                  categoryIcon={product?.categoryIcon}
+                  className="size-14 shrink-0 rounded-lg border border-border"
+                  sizes="56px"
+                />
+                <div className="min-w-0 flex-1">
+                  {product ? (
+                    <Link
+                      href={`/${locale}/products/${product.categorySlug}/${product.slug}`}
+                      className="line-clamp-2 font-medium leading-snug hover:text-primary sm:line-clamp-1"
+                    >
+                      {product.name}
+                    </Link>
+                  ) : (
+                    <span className="font-medium text-muted-foreground">—</span>
+                  )}
+                  {sellable ? (
+                    <p className="text-sm text-muted-foreground tabular-nums">
+                      {formatNpr(product!.price!, locale)} {t.per} {product!.unit}
+                    </p>
+                  ) : product ? (
+                    <p className="text-sm text-muted-foreground">{t.priceOnRequestNote}</p>
+                  ) : (
+                    <p className="text-sm text-destructive">{t.unavailable}</p>
+                  )}
+                  {/* Phones: quantity and amount under the name. */}
+                  {sellable && (
+                    <div className="mt-2 flex items-center justify-between gap-2 sm:hidden">
+                      {stepper}
+                      {amount}
+                    </div>
+                  )}
                 </div>
-                {sellable && (
-                  <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
-                    <QuantityStepper
-                      value={item.quantity}
-                      min={Math.max(1, Math.ceil(product!.minQty ?? 1))}
-                      onChange={(q) => setQuantity(item.productId, q)}
-                      labels={t}
-                    />
-                    <p className="text-lg font-semibold tabular-nums">{formatNpr(total, locale)}</p>
-                  </div>
-                )}
-              </div>
-            </li>
-          ))}
+                {sellable && <div className="hidden sm:block">{stepper}</div>}
+                <div className="hidden w-28 text-right sm:block">{amount}</div>
+                <button
+                  type="button"
+                  onClick={() => remove(item.productId)}
+                  aria-label={`${t.remove}: ${product?.name ?? ""}`}
+                  className="-mr-2 grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors duration-200 hover:bg-destructive/5 hover:text-destructive sm:size-10"
+                >
+                  <Trash2 aria-hidden className="size-[18px]" strokeWidth={1.5} />
+                </button>
+              </li>
+            );
+          })}
         </ul>
 
-        <div className="surface mt-5 p-5 md:p-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <div>
-              <h2 className="text-lg font-semibold">{t.summaryTitle}</h2>
-              <p className="text-sm text-muted-foreground">{countLabel}</p>
-            </div>
-            <div className="text-right">
-              <p className="text-sm text-muted-foreground">{t.subtotal}</p>
-              <p className="text-2xl font-bold tabular-nums">{formatNpr(subtotal, locale)}</p>
-            </div>
-          </div>
-          <p className="mt-4 border-t border-border pt-4 text-sm text-muted-foreground">
-            {t.deliveryNote} {t.estimateNote}
-          </p>
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <Link
-              href={`/${locale}/products`}
-              className="link-more"
-            >
-              <ArrowLeft aria-hidden className="size-4" strokeWidth={2} />
-              {t.continueShopping}
-            </Link>
-            {subtotal > 0 && (
-              <div className="flex flex-col items-stretch gap-1.5 sm:items-end">
-                <Link href={`/${locale}/checkout`} className="btn btn-accent btn-lg">
-                  {t.checkout}
-                  <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
-                </Link>
-                <p className="text-center text-xs text-muted-foreground sm:text-right">{t.noAccount}</p>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
+        <p className="border-t border-border bg-muted/50 px-4 py-3 text-xs text-muted-foreground sm:px-5">
+          {t.deliveryNote} {t.estimateNote}
+        </p>
+      </section>
 
       <aside className="lg:sticky lg:top-24">
         <EstimateCard
@@ -236,6 +224,7 @@ export function CartView({
           labels={t}
           whatsappNumber={whatsappNumber}
           formHref={`/${locale}/contact?topic=buying&from=cart`}
+          checkout={subtotal > 0 ? { href: `/${locale}/checkout`, label: t.checkout, note: t.noAccount } : null}
         />
       </aside>
     </div>
@@ -245,21 +234,22 @@ export function CartView({
 /** Same shape as the loaded cart, so nothing jumps when the products arrive. */
 function CartSkeleton({ label }: { label: string }) {
   return (
-    <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_420px]" aria-busy="true">
+    <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8" aria-busy="true">
       <p className="sr-only">{label}</p>
-      <div className="divide-y divide-border rounded-2xl border border-border bg-card">
-        {[0, 1].map((i) => (
-          <div key={i} className="flex gap-5 p-5">
-            <div className="size-24 shrink-0 animate-pulse rounded-lg bg-muted" />
-            <div className="flex-1 space-y-3">
-              <div className="h-4 w-2/3 rounded bg-muted" />
+      <div className="surface divide-y divide-border">
+        <div className="h-12" />
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="flex items-center gap-4 px-5 py-3">
+            <div className="size-14 shrink-0 animate-pulse rounded-lg bg-muted" />
+            <div className="flex-1 space-y-2">
+              <div className="h-4 w-1/2 rounded bg-muted" />
               <div className="h-3 w-1/3 rounded bg-muted" />
-              <div className="h-11 w-36 rounded bg-muted" />
             </div>
+            <div className="hidden h-9 w-28 rounded-full bg-muted sm:block" />
           </div>
         ))}
       </div>
-      <div className="h-96 animate-pulse rounded-2xl border border-border bg-card" />
+      <div className="h-80 animate-pulse rounded-2xl border border-border bg-card" />
     </div>
   );
 }

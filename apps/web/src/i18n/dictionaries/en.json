@@ -271,6 +271,10 @@
     "downloading": "Preparing…",
     "sendForm": "Send as a form",
     "sendFormHint": "Fill in your details on our contact form; your products are already written in.",
+    "downloadShort": "Download",
+    "sendFormShort": "Send as form",
+    "showLines": "Show items",
+    "hideLines": "Hide items",
     "waIntro": "Hello, I would like to buy these products (estimate from your website):",
     "waTotal": "Estimated total",
     "waNote": "Prices are estimates. Please confirm the final price."
