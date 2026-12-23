@@ -27,7 +27,7 @@ test("correct an order before payment: buyer page and invoice use the new figure
   await page.locator("input[type=radio][name=fulfilment][value=DELIVERY]").check();
   await page.locator("input[name=address]").fill("Ward 5, Kapilvastu");
   await page.locator("input[name=whatsappConsent]").check();
-  await page.locator("input[name=estimateAccepted]").check();
+  await page.locator("input[name=termsAccepted]").check();
   await page.getByRole("button", { name: en.checkout.placeOrder }).click();
   await page.waitForURL(/\/order\/PITL-\d{4}-\d{2}-\d{5}\?t=/);
   const orderUrl = page.url();

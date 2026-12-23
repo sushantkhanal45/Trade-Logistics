@@ -313,7 +313,8 @@
       "server": "We couldn't send your request. Please try again, or contact us directly.",
       "phone": "Enter a Nepal mobile (98XXXXXXXX) or a number starting with + and the country code.",
       "country": "Choose a country.",
-      "consent": "Please tick this box to continue."
+      "consent": "Please tick this box to continue.",
+      "date": "Choose a date from today up to a year ahead."
     },
     "successTitle": "Request received",
     "successText": "Your reference number is",
@@ -371,7 +372,8 @@
       "server": "We couldn't send your message. Please try again.",
       "phone": "Enter a Nepal mobile (98XXXXXXXX) or a number starting with + and the country code.",
       "country": "Choose a country.",
-      "consent": "Please tick this box to continue."
+      "consent": "Please tick this box to continue.",
+      "date": "Choose a date from today up to a year ahead."
     },
     "successTitle": "Message sent",
     "successText": "Your reference number is",
@@ -502,7 +504,8 @@
       "summary": "Please fix the highlighted fields.",
       "server": "We couldn't send your inquiry. Please try again.",
       "country": "Choose a country.",
-      "consent": "Please tick this box to continue."
+      "consent": "Please tick this box to continue.",
+      "date": "Choose a date from today up to a year ahead."
     },
     "successTitle": "Inquiry received",
     "successText": "Your reference number is",
@@ -623,7 +626,7 @@
     "region": "State / province",
     "postalCode": "Postal code",
     "notes": "Order notes",
-    "notesPlaceholder": "Preferred delivery date, landmark, anything else…",
+    "notesPlaceholder": "Landmark, best time to call, anything else…",
     "summaryTitle": "Your order",
     "edit": "Edit cart",
     "remove": "Remove: {name}",
@@ -639,7 +642,8 @@
     "belowMinimum": "Below the minimum order",
     "fixCart": "Some items can't be ordered as they are. Remove them or change your country to continue.",
     "whatsappConsent": "You may contact me on WhatsApp or phone about this order.",
-    "estimateAccepted": "I understand the prices are estimates and the final amount is confirmed by the seller.",
+    "termsAccepted": "I accept the {terms}, and I understand the prices are estimates and the final amount is confirmed by the seller.",
+    "termsLink": "terms and refund policy",
     "placeOrder": "Place order",
     "placingOrder": "Placing order…",
     "priceChanged": "A price changed while you were checking out. The totals above are now up to date — please check and place the order again.",
@@ -656,11 +660,15 @@
       "summary": "Please fix the highlighted fields.",
       "server": "We couldn't place your order. Please try again.",
       "country": "Choose a country.",
-      "consent": "Please tick this box to continue."
+      "consent": "Please tick this box to continue.",
+      "date": "Choose a date from today up to a year ahead."
     },
     "loading": "Loading your order…",
     "empty": "Your cart is empty.",
-    "browse": "Browse products"
+    "browse": "Browse products",
+    "preferredDateDelivery": "Preferred delivery date",
+    "preferredDatePickup": "Preferred pickup date",
+    "preferredDateHint": "We confirm the date with you on WhatsApp."
   },
   "order": {
     "payHow": "How to pay",
@@ -730,7 +738,8 @@
     "viewInvoice": "View invoice",
     "invoiceCancelled": "Invoice {invoiceNo} was cancelled.",
     "printInvoice": "Print or save as PDF",
-    "backToOrder": "Back to your order"
+    "backToOrder": "Back to your order",
+    "preferredDate": "Preferred date"
   },
   "email": {
     "orderSubject": "Order {orderNo} received",

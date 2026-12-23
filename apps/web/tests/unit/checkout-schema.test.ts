@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { addDays, nepalToday } from "@/lib/calendar-day";
 import { checkoutSchema, CHECKOUT_MAX_LINES, type CheckoutInput } from "@/lib/validation/checkout";
 
 const PRODUCT = "6b2a0f9d4991aa927904be1f";
@@ -13,9 +14,10 @@ const nepal = (over: Partial<CheckoutInput> = {}): CheckoutInput => ({
   city: "",
   region: "",
   postalCode: "",
+  preferredDate: "",
   notes: "",
   whatsappConsent: true,
-  estimateAccepted: true,
+  termsAccepted: true,
   lines: [{ productId: PRODUCT, quantity: 1 }],
   ...over,
 });
@@ -50,7 +52,17 @@ describe("checkoutSchema: Nepal", () => {
 
   it("needs both consent boxes ticked", () => {
     expect(errorPaths(nepal({ whatsappConsent: false as true }))).toContain("whatsappConsent");
-    expect(errorPaths(nepal({ estimateAccepted: false as true }))).toContain("estimateAccepted");
+    expect(errorPaths(nepal({ termsAccepted: false as true }))).toContain("termsAccepted");
+  });
+
+  it("takes an optional preferred date from today up to a year ahead", () => {
+    const today = nepalToday();
+    expect(checkoutSchema.parse(nepal()).preferredDate).toBeUndefined();
+    expect(checkoutSchema.parse(nepal({ preferredDate: today })).preferredDate).toBe(today);
+    expect(checkoutSchema.parse(nepal({ preferredDate: addDays(today, 365) })).preferredDate).toBe(addDays(today, 365));
+    for (const bad of [addDays(today, -1), addDays(today, 366), "2027-02-30", "5/1/2027"]) {
+      expect(errorPaths(nepal({ preferredDate: bad }))).toEqual(["preferredDate"]);
+    }
   });
 
   it("reports every error at once", () => {

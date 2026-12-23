@@ -7,6 +7,7 @@ import { deliverOutbox, enqueueBuyerConfirmation, enqueueEmail, enqueueSheetSync
 import { getProductsByIds } from "@/lib/catalog";
 import { findLineProblems, priceLines, type LineProblem } from "@/lib/checkout-lines";
 import { HOME_COUNTRY } from "@/lib/countries";
+import { parseDay } from "@/lib/calendar-day";
 import { newAccessToken } from "@/lib/order";
 import { seal, secretBoxConfigured } from "@/lib/secret-box";
 import { nextReference } from "@/lib/reference-number";
@@ -54,9 +55,10 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     city: field("city"),
     region: field("region"),
     postalCode: field("postalCode"),
+    preferredDate: field("preferredDate"),
     notes: field("notes"),
     whatsappConsent: formData.get("whatsappConsent") === "on",
-    estimateAccepted: formData.get("estimateAccepted") === "on",
+    termsAccepted: formData.get("termsAccepted") === "on",
     lines,
   });
   if (!parsed.success) return { status: "invalid", errors: fieldErrors(parsed.error.issues) };
@@ -109,6 +111,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
             city: data.city,
             region: data.region,
             postalCode: data.postalCode,
+            preferredDate: data.preferredDate ? parseDay(data.preferredDate) : undefined,
             notes: data.notes,
             paymentMethod: "QR",
             items,
@@ -116,7 +119,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
             deliveryChargePaisa: 0,
             totalPaisa: subtotalPaisa,
             whatsappConsent: data.whatsappConsent,
-            termsAccepted: data.estimateAccepted,
+            termsAccepted: data.termsAccepted,
             expiresAt: domestic ? new Date(Date.now() + site.paymentWindowHours * 3600_000) : undefined,
           },
         ],

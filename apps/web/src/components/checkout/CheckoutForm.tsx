@@ -11,6 +11,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { ProductSummary } from "@/lib/catalog";
 import { HOME_COUNTRY } from "@/lib/countries";
+import { preferredDateRange } from "@/lib/calendar-day";
 import { formatInrApprox, formatNpr, formatQuantity } from "@/lib/format";
 import { FormSection, RequiredNote } from "@/components/forms/FormSection";
 import { cn } from "@/lib/utils";
@@ -48,6 +49,7 @@ export function CheckoutForm({
   const [blockedTries, setBlockedTries] = useState(0);
   const fixCartId = useId();
   const [country, setCountry] = useState(HOME_COUNTRY);
+  const dateRange = useSyncExternalStore(subscribeNever, browserDateRange, noDateRange);
   const [fulfilment, setFulfilment] = useState<"DELIVERY" | "PICKUP">("DELIVERY");
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -169,9 +171,10 @@ export function CheckoutForm({
           city: get("city"),
           region: get("region"),
           postalCode: get("postalCode"),
+          preferredDate: get("preferredDate"),
           notes: get("notes"),
           whatsappConsent: form.get("whatsappConsent") === "on",
-          estimateAccepted: form.get("estimateAccepted") === "on",
+          termsAccepted: form.get("termsAccepted") === "on",
           lines: payload,
         });
         if (blocked) {
@@ -303,6 +306,18 @@ export function CheckoutForm({
               </div>
             ))}
 
+          <Field
+            label={effectiveFulfilment === "PICKUP" ? t.preferredDatePickup : t.preferredDateDelivery}
+            optional={t.optional}
+            hint={t.preferredDateHint}
+            name="preferredDate"
+            error={errorText("preferredDate")}
+          >
+            {(props) => (
+              <input {...props} type="date" min={dateRange?.min} max={dateRange?.max} className={cn(props.className, "sm:max-w-xs")} />
+            )}
+          </Field>
+
           <Field label={t.notes} optional={t.optional} name="notes" error={errorText("notes")}>
             {(props) => (
               <textarea
@@ -318,7 +333,16 @@ export function CheckoutForm({
 
         <FormSection number={4} title={t.confirmSection} className="space-y-4">
           <Consent name="whatsappConsent" label={t.whatsappConsent} error={errorText("whatsappConsent")} />
-          <Consent name="estimateAccepted" label={t.estimateAccepted} error={errorText("estimateAccepted")} />
+          <Consent
+            name="termsAccepted"
+            label={withLink(t.termsAccepted, "{terms}", (
+              // New tab, so the filled-in form isn't lost.
+              <Link href={`/${locale}/legal/terms`} target="_blank" rel="noopener" className="font-medium text-primary underline underline-offset-2">
+                {t.termsLink}
+              </Link>
+            ))}
+            error={errorText("termsAccepted")}
+          />
         </FormSection>
       </div>
 
@@ -410,7 +434,31 @@ export function CheckoutForm({
   );
 }
 
-function Consent({ name, label, error }: { name: string; label: string; error?: string }) {
+// The date field's limits: today in Nepal up to a year ahead. Read in the browser only, as
+// "today" can't be baked into the prerendered page; the server checks the date again anyway.
+let cachedRange: { min: string; max: string } | null = null;
+const subscribeNever = () => () => {};
+const noDateRange = () => null;
+function browserDateRange() {
+  const fresh = preferredDateRange();
+  // Same object while the day is unchanged, as useSyncExternalStore requires.
+  if (cachedRange?.min !== fresh.min) cachedRange = fresh;
+  return cachedRange;
+}
+
+/** Puts a link where the placeholder sits in translated text, so word order stays the translator's. */
+function withLink(text: string, placeholder: string, link: React.ReactElement): React.ReactNode {
+  const [before, after = ""] = text.split(placeholder);
+  return (
+    <>
+      {before}
+      {link}
+      {after}
+    </>
+  );
+}
+
+function Consent({ name, label, error }: { name: string; label: React.ReactNode; error?: string }) {
   const errorId = `${name}-error`;
   return (
     <div>

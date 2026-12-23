@@ -1,7 +1,8 @@
-import { expect, test, type Page } from "@playwright/test";
+﻿import { expect, test, type Browser, type Page } from "@playwright/test";
 import mongoose from "mongoose";
 import en from "../../src/i18n/dictionaries/en.json" with { type: "json" };
 import ne from "../../src/i18n/dictionaries/ne.json" with { type: "json" };
+import { addDays, formatDay, nepalToday, parseDay } from "../../src/lib/calendar-day";
 import { clickUntilAdded } from "./helpers";
 
 // Labels come from the dictionaries, so rewording a button doesn't break the tests.
@@ -30,7 +31,18 @@ async function fillCheckout(
   await page.locator("input[name=address]").fill(fields.address);
   if (fields.city) await page.locator("input[name=city]").fill(fields.city);
   await page.locator("input[name=whatsappConsent]").check();
-  await page.locator("input[name=estimateAccepted]").check();
+  await page.locator("input[name=termsAccepted]").check();
+}
+
+/** The owner, signed in to the admin in a page of their own. */
+async function adminPage(browser: Browser): Promise<Page> {
+  const admin = await browser.newPage();
+  await admin.goto("/admin/login");
+  await admin.locator("input[name=email]").fill(process.env.E2E_ADMIN_EMAIL!);
+  await admin.locator("input[name=password]").fill(process.env.E2E_ADMIN_PASSWORD!);
+  await admin.locator("main button[type=submit]").click();
+  await admin.waitForURL(/\/admin$/);
+  return admin;
 }
 
 /** Places the order and returns the buyer's private order page URL. */
@@ -57,12 +69,7 @@ test("Nepal order in English: pay by QR, admin verifies, buyer gets the invoice"
   await expect(page.getByText(t.order.status.PAYMENT_SUBMITTED).first()).toBeVisible();
 
   // The owner checks the bank app and marks the payment as received.
-  const admin = await browser.newPage();
-  await admin.goto("/admin/login");
-  await admin.locator("input[name=email]").fill(process.env.E2E_ADMIN_EMAIL!);
-  await admin.locator("input[name=password]").fill(process.env.E2E_ADMIN_PASSWORD!);
-  await admin.locator("main button[type=submit]").click();
-  await admin.waitForURL(/\/admin$/);
+  const admin = await adminPage(browser);
   await admin.goto("/admin/orders");
   await admin.getByRole("link", { name: "E2E Buyer Nepal" }).first().click();
   await expect(admin.getByText(orderNo).first()).toBeVisible();
@@ -129,4 +136,46 @@ test("Order from India in Nepali: waits for the owner to confirm freight before 
   // No QR yet: payment waits until freight and the final total are confirmed.
   await expect(page.getByLabel(t.order.refLabel)).toHaveCount(0);
   await expect(page.getByText("रु. ३,२००").first()).toBeVisible();
+});
+
+test("Preferred date and terms: a past date is refused, the chosen one reaches the buyer and the owner", async ({ page, browser }) => {
+  const t = DICT.en;
+  await addToCart(page, "en", BASMATI);
+  await page.goto("/en/checkout");
+  await page.locator("input[type=radio][name=fulfilment][value=PICKUP]").check();
+  await page.locator("input[name=name]").fill("E2E Buyer Date");
+  await page.locator("input[name=phone]").fill("9800000003");
+
+  // The date field follows the delivery choice, and the terms open in a new tab.
+  const date = page.getByLabel(t.checkout.preferredDatePickup);
+  await expect(date).toHaveAttribute("min", nepalToday());
+  const terms = page.getByRole("link", { name: t.checkout.termsLink });
+  await expect(terms).toHaveAttribute("href", "/en/legal/terms");
+  await expect(terms).toHaveAttribute("target", "_blank");
+
+  // Yesterday and an unticked terms box are both refused, with the reasons on the fields.
+  await date.fill(addDays(nepalToday(), -1));
+  await page.locator("input[name=whatsappConsent]").check();
+  await page.getByRole("button", { name: t.checkout.placeOrder }).click();
+  await expect(page.getByText(t.checkout.errors.date)).toBeVisible();
+  await expect(page.locator("input[name=termsAccepted]")).toHaveAttribute("aria-invalid", "true");
+  await expect(page).toHaveURL(/\/en\/checkout/);
+
+  const wanted = addDays(nepalToday(), 10);
+  const shown = formatDay(parseDay(wanted)!);
+  await date.fill(wanted);
+  await page.locator("input[name=termsAccepted]").check();
+  const orderUrl = await placeOrder(page, "en");
+  const orderNo = orderUrl.match(/PITL-\d{4}-\d{2}-\d{5}/)![0];
+
+  const buyerRow = page.locator("dl > div").filter({ hasText: t.order.preferredDate });
+  await expect(buyerRow).toContainText(shown);
+
+  const admin = await adminPage(browser);
+  await admin.goto(`/admin/orders?view=ALL&q=${orderNo}`);
+  await admin.getByRole("link", { name: "E2E Buyer Date" }).first().click();
+  await expect(admin.getByText(orderNo).first()).toBeVisible();
+  await expect(admin.locator("main")).toContainText(`Preferred pickup date${shown}`);
+  await expect(admin.locator("main")).toContainText("Agreed at checkoutTerms and refund policy, WhatsApp contact");
+  await admin.close();
 });

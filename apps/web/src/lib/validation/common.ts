@@ -10,7 +10,8 @@ export type FieldErrorKey =
   | "quantity"
   | "items"
   | "country"
-  | "consent";
+  | "consent"
+  | "date";
 export type FieldErrors = Partial<Record<string, FieldErrorKey>>;
 
 /**

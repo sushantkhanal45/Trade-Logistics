@@ -10,6 +10,7 @@ import { countryName, HOME_COUNTRY } from "@/lib/countries";
 import { formatNpr, formatNumber, formatQuantity } from "@/lib/format";
 import { siteUrl } from "@/lib/site-url";
 import { ownerEmail, type EmailMessage } from "./resend";
+import { formatDay } from "@/lib/calendar-day";
 
 /** Every email the site sends (FR-10). Owner alerts are in English, like the admin. */
 export const EMAIL_TEMPLATES = [
@@ -140,6 +141,7 @@ export async function buildEmail(template: EmailTemplate, id: string, payload: B
         ["Email", o.email],
         ["Country", countryName(o.country, "en")],
         [o.fulfilment === "PICKUP" ? "Pickup" : "Deliver to", place],
+        ["Preferred date", o.preferredDate && formatDay(o.preferredDate)],
         ["Notes", o.notes],
         ["Estimated total", npr(o.totalPaisa)],
       ],
