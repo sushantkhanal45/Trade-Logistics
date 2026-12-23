@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { ProductSummary } from "@/lib/catalog";
 import { formatNumber } from "@/lib/format";
 import { ProductImage } from "./ProductImage";
 import { PriceTag } from "./PriceTag";
+import { CardAddToCart } from "@/components/cart/CardAddToCart";
 
 export function ProductCard({
   product,
@@ -17,11 +18,11 @@ export function ProductCard({
   dict: Dictionary;
 }) {
   const t = dict.products;
+  const href = `/${locale}/products/${product.categorySlug}/${product.slug}`;
   return (
-    <Link
-      href={`/${locale}/products/${product.categorySlug}/${product.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card transition-[border-color,box-shadow] duration-200 hover:border-primary/50 hover:shadow-[0_14px_34px_-18px_rgb(15_23_42/0.3)]"
-    >
+    // The title link stretches over the whole card (its ::after), so the card still opens the
+    // product; the add button sits above that layer and adds without leaving the list.
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card transition-[border-color,box-shadow] duration-200 hover:border-primary/50 hover:shadow-[0_14px_34px_-18px_rgb(15_23_42/0.3)] has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring">
       <div className="relative">
         <ProductImage src={product.imageUrl} alt={product.name} categoryIcon={product.categoryIcon} />
         {(!product.inStock || product.exportAllowed) && (
@@ -37,7 +38,9 @@ export function ProductCard({
       </div>
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">
         <h3 className="line-clamp-2 font-semibold leading-snug transition-colors duration-200 group-hover:text-primary">
-          {product.name}
+          <Link href={href} className="outline-none after:absolute after:inset-0 after:content-['']">
+            {product.name}
+          </Link>
         </h3>
         {/* Wholesale buyers check the minimum before opening the page. */}
         {product.minQty && product.minQty > 1 && (
@@ -45,22 +48,36 @@ export function ProductCard({
             {t.minOrder}: {formatNumber(product.minQty, locale)} × {product.unit}
           </p>
         )}
-        <div className="mt-auto flex items-end justify-between gap-2 pt-4">
+        <div className="mt-auto pt-4">
           <PriceTag
             price={product.price}
             unit={product.unit}
             locale={locale}
             labels={{ estimated: t.estimatedPrice, askForPrice: t.askForPrice, per: t.per }}
           />
-          <span
-            aria-hidden
-            className="hidden size-9 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-colors duration-200 group-hover:border-primary group-hover:bg-primary group-hover:text-on-primary sm:grid"
-          >
-            <ArrowUpRight className="size-4" strokeWidth={1.75} />
-          </span>
+        </div>
+        <div className="mt-3">
+          {product.cartAllowed ? (
+            <div className="relative z-10">
+              <CardAddToCart
+                productId={product.id}
+                quantity={Math.max(1, Math.ceil(product.minQty ?? 1))}
+                labels={{ add: t.add, added: t.added }}
+              />
+            </div>
+          ) : (
+            // Not orderable from the list (no price, out of stock or quote only): the card opens the product.
+            <span
+              aria-hidden
+              className="btn btn-outline btn-sm h-auto min-h-11 w-full whitespace-normal px-3 text-center leading-tight group-hover:border-primary group-hover:text-primary"
+            >
+              {t.details}
+              <ArrowRight className="hidden size-4 shrink-0 sm:block" strokeWidth={1.75} />
+            </span>
+          )}
         </div>
       </div>
-    </Link>
+    </article>
   );
 }
 
