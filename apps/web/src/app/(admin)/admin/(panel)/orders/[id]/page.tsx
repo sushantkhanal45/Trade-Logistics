@@ -66,7 +66,7 @@ async function OrderDetailView({ params }: { params: Promise<{ id: string }> }) 
                 </Detail>
               )}
             </dl>
-            <ContactActions mobile={order.mobile} email={order.email} name={order.customerName} refNo={order.orderNo} />
+            <ContactActions mobile={order.mobile} email={order.email} name={order.customerName} refNo={order.orderNo} subject="order" />
           </Section>
 
           <Section title={`Items (${order.items.length})`} flush>
