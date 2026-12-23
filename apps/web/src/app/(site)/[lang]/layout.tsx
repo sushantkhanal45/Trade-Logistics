@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "../../globals.css";
-import { fraunces, mukta, notoSerifDeva } from "../../fonts";
+import { jakarta, mukta } from "../../fonts";
 import { locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { Header } from "@/components/layout/Header";
@@ -33,7 +33,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/[lang]">) {
   return (
     <html
       lang={locale}
-      className={`${mukta.variable} ${fraunces.variable} ${locale === "ne" ? notoSerifDeva.variable : ""} h-full antialiased`}
+      className={`${mukta.variable} ${jakarta.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <a
@@ -42,7 +42,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/[lang]">) {
         >
           {dict.nav.skip}
         </a>
-        <Header locale={locale} dict={dict} />
+        <Header locale={locale} dict={dict} numbers={numbers} />
         <main id="main" className="flex-1">
           {children}
         </main>

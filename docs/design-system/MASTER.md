@@ -4,10 +4,13 @@ Source of truth for the website's look and feel. Page-specific overrides go in `
 
 Based on the UI/UX Pro Max recommendation ("Minimalism & Swiss Style" for a wholesale/retail trading catalog), adjusted for contrast and a calmer background.
 
+**Layout reference (Dec 2026): Framo, "Megastore" demo** (ThemeForest item 65730875, by Okler), used as a visual reference only; no code or images were copied. It suits a firm with many unrelated categories: a department-first storefront with search, an "All categories" menu, a category sidebar and product rows.
+
 ## Style
 
 - Minimal, Swiss-style: generous white space, strict grid, clear type hierarchy, colour only where action matters.
-- Thin 1px borders instead of heavy shadows. Corner radius 8px (cards, inputs, buttons), 12px for large panels.
+- Light grey page with white cards. Thin 1px borders; a soft shadow only on hover.
+- Corners: 16px for cards and panels (`rounded-2xl`), 12px for inputs and image tiles, fully round (pill) for buttons, chips and the search bar.
 - Product photography carries the visuals. One strong image per category; no decorative illustrations.
 - Icons: Lucide only, 1.5px stroke. No emoji as icons.
 
@@ -26,13 +29,15 @@ Based on the UI/UX Pro Max recommendation ("Minimalism & Swiss Style" for a whol
 | `--color-accent` | `#B45309` | **Only** "Add to Cart" and "Place Order" (burnt amber, 5:1 with white) |
 | `--color-accent-hover` | `#92400E` | Hover/pressed accent |
 | `--color-on-accent` | `#FFFFFF` | Text on accent |
-| `--color-background` | `#F8F6F1` | Page (alabaster) |
-| `--color-sand` | `#EFE7D6` | Background for alternate sections (e.g. the trade process) |
+| `--color-background` | `#F4F5F3` | Page (cool light grey) |
+| `--color-primary-soft` | `#E8F0EA` | Icon wells, the current menu item, soft badges |
+| `--color-sand` | `#F3ECDF` | Quote prompts (tinted tile) |
+| `--color-mist` | `#E7EEF3` | "How ordering works" tile, alternate icon tint |
 | `--color-card` | `#FFFFFF` | Cards, forms, header |
-| `--color-foreground` | `#121C16` | Body text, dark photo overlays |
-| `--color-muted` | `#F0EDE5` | Subtle panels, input backgrounds |
-| `--color-muted-foreground` | `#4A5A50` | Secondary text |
-| `--color-border` | `#E3DFD4` | Hairline borders, dividers |
+| `--color-foreground` | `#111A14` | Body text, dark photo overlays |
+| `--color-muted` | `#F1F2EF` | Image tiles, search bar, subtle panels |
+| `--color-muted-foreground` | `#4D5A52` | Secondary text |
+| `--color-border` | `#E3E6E1` | Hairline borders, dividers |
 | `--color-ring` | `#144224` | Focus ring |
 | `--color-destructive` | `#DC2626` | Errors |
 | `--color-whatsapp` | `#25D366` | Floating WhatsApp button only |
@@ -44,21 +49,26 @@ Rejected from the tool output: mint background `#ECFDF5` (not minimal) and prima
 ## Typography
 
 - **Body: Mukta** (Latin + Devanagari in one family, so English and Nepali match). Weights 400, 500, 600, 700.
-- **Headings (h1, h2) on the public site: serif.** Fraunces for Latin, Noto Serif Devanagari for Nepali (loaded on `/ne` only). Token `--font-serif`; the admin keeps Mukta.
-- Fallback stack: `system-ui, sans-serif` (body), `Georgia, serif` (headings).
+- **Public site: Plus Jakarta Sans** for Latin text and all headings (geometric sans, as in the Framo reference). It has no Devanagari, so Nepali characters fall through to Mukta in the same stack. The admin keeps Mukta only.
+- Headings bold (700) with slightly tight tracking for Latin; Nepali headings get no negative tracking and line-height 1.4 (set globally with `:lang(ne)`).
+- Fallback stack: `system-ui, sans-serif`. The old serif headings (Fraunces, Noto Serif Devanagari) were removed; `--font-serif` is kept as an alias of the sans.
 - Base 16px, line-height 1.6 (Devanagari needs the extra height). Never below 14px.
 - Scale: 14 / 16 / 18 / 20 / 24 / 30 / 36 / 48 / 60.
-- Serif headings 500–600; tight letter-spacing for Latin only. Nepali headings need line-height ≥ 1.3.
 
 Note: the tool recommended Rubik + Nunito Sans, but neither has Devanagari; Mukta is a manual choice, not from the tool's database.
 
 ## Spacing and layout
 
-- 4px base unit; section spacing 64px mobile / 96px desktop.
-- Container max width 1200px, side padding 16px mobile / 24px desktop.
-- Breakpoints checked: 375, 768, 1024, 1440.
+- **`apps/web/src/app/globals.css` is the single source of truth.** Colours, fonts, radii and shadows are `@theme` tokens; the building blocks below are classes in its components layer. Pages use these classes instead of repeating long class lists, and a plain utility on an element (e.g. `w-full`) still overrides them.
+- 4px base unit; sections 32px apart on phones, 48px from tablet up (`page-stack`).
+- Container: `shell` — full width with 16px sides on phones, 24px on tablets, 32px from laptop, capped at 1440px.
+- Header: dark info bar (location, phone, language); then logo, search and cart (sticky); then the "All categories" menu and page links (desktop, sticky). On phones the search sits under the header and scrolls away.
+- Header row 2 (categories menu and links) from 1024px; the "pay by QR" note only from 1280px, so nothing wraps on a laptop. The cart shows its label from 1024px.
+- Home hero: full-width banner; two side cards beside it from 1024px, in a row under it on tablets, hidden on phones. Headline 30px phone / 40px tablet / 52px wide (`heading-hero`).
+- Product pages: category sidebar from 1024px (240px, 272px from 1280px); category chips that scroll sideways below that.
+- Breakpoints checked: 390, 768, 1024, 1280, 1440.
 - Mobile first. Tap targets ≥ 44×44px, ≥ 8px apart.
-- Category grid: 2 columns mobile, 3 tablet, 4 desktop.
+- Product grid: 2 columns mobile, 3 tablet, 4 from 1280px.
 
 ## Motion
 
@@ -68,7 +78,8 @@ Note: the tool recommended Rubik + Nunito Sans, but neither has Devanagari; Mukt
 
 ## Components
 
-- **Buttons:** primary (green), accent (orange, cart/order only), outline, ghost. Height 44px; label always visible.
+- **Classes in globals.css:** `shell`, `page-stack`, `surface` (white rounded card), `lift` (hover lift), `heading-hero` / `heading-page` / `heading-section`, `eyebrow`, `icon-well`, `btn` with `btn-primary` / `btn-accent` / `btn-outline` / `btn-light` / `btn-glass` and `btn-lg` / `btn-sm`, `link-more`, `chip` / `chip-active`, `field`, `scroll-row`.
+- **Buttons:** pill-shaped (`btn`). Primary (green), accent (amber, cart/order only), outline, light and glass (on photos). Height 44px, 48px with `btn-lg`; label always visible.
 - **Price tag:** "Estimated price" label above the NPR amount; unpriced products show "Ask for price".
 - **Floating WhatsApp button:** bottom-right, 56px circle, `aria-label`; on mobile it sits above the sticky cart bar so it never covers cart/checkout/pay buttons.
 - **Forms:** visible labels (never placeholder-only), errors under the field, helper text for mobile number format.

@@ -24,7 +24,7 @@ export default async function QuotePage({ searchParams }: PageProps<"/[lang]/quo
   const whatsapp = whatsappLink(whatsappNumber, dict.whatsapp.greeting);
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16">
+    <div className="shell py-6 md:py-12">
       <PageIntro title={t.title} intro={t.intro} />
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_360px] lg:gap-10">
@@ -32,7 +32,7 @@ export default async function QuotePage({ searchParams }: PageProps<"/[lang]/quo
           <QuoteFormWithParams searchParams={searchParams} locale={locale} labels={t} whatsappNumber={whatsappNumber} />
         </Suspense>
 
-        <aside className="h-fit overflow-hidden rounded-xl bg-primary-hover text-on-primary lg:sticky lg:top-24">
+        <aside className="h-fit overflow-hidden rounded-2xl bg-primary-hover text-on-primary lg:sticky lg:top-24">
           <div className="p-6 md:p-7">
             <h2 className="text-xl">{t.nextTitle}</h2>
             <div className="mt-6">
@@ -93,7 +93,7 @@ function FormSkeleton() {
     <div aria-hidden className="animate-pulse space-y-5">
       <div className="h-4 w-56 rounded bg-muted" />
       {[0, 1, 2].map((i) => (
-        <div key={i} className="space-y-4 rounded-xl border border-border bg-card p-5 md:p-7">
+        <div key={i} className="space-y-4 rounded-2xl border border-border bg-card p-5 md:p-7">
           <div className="h-8 w-48 rounded bg-muted" />
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="h-12 rounded-md bg-muted" />

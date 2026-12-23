@@ -50,7 +50,7 @@ export default function ProductPage({ params }: Props) {
 
 function ProductSkeleton() {
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-8 md:px-6 md:py-12" aria-busy="true">
+    <div className="shell py-5 md:py-10" aria-busy="true">
       <div className="h-4 w-64 rounded bg-muted" />
       <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="aspect-square animate-pulse rounded-xl bg-muted lg:col-span-7" />
@@ -86,10 +86,10 @@ async function ProductContent({ params }: { params: Props["params"] }) {
   const quoteHref = `/${locale}/quote?product=${encodeURIComponent(product.slug)}`;
 
   const secondaryButton =
-    "inline-flex h-12 items-center justify-center gap-2 rounded-md border border-border bg-card px-5 font-semibold sm:flex-1 transition-colors duration-200 hover:border-primary hover:text-primary";
+    "inline-flex h-12 items-center justify-center gap-2 rounded-full border border-border bg-card px-5 font-semibold sm:flex-1 transition-colors duration-200 hover:border-primary hover:text-primary";
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-8 md:px-6 md:py-12">
+    <div className="shell py-5 md:py-10">
       <Breadcrumbs
         items={[
           { label: t.home, href: `/${locale}` },
@@ -138,7 +138,7 @@ async function ProductContent({ params }: { params: Props["params"] }) {
               )}
             </div>
 
-            <div className="mt-6 rounded-xl border border-border bg-card p-5 md:p-6">
+            <div className="mt-6 rounded-2xl border border-border bg-card p-5 md:p-6">
               <PriceTag
                 price={product.price}
                 unit={product.unit}

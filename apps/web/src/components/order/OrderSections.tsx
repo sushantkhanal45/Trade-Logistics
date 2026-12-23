@@ -60,7 +60,7 @@ export function OrderStatusPill({ status, label }: { status: Status; label: stri
 /** The link is the only key to the order (no buyer login), so it is said plainly near the top. */
 export function KeepLinkNote({ dict }: { dict: Dictionary }) {
   return (
-    <p className="flex items-start gap-3 rounded-lg border border-border bg-card px-4 py-3 text-sm">
+    <p className="flex items-start gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm">
       <Bookmark aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={2} />
       <span>
         <span className="font-semibold">{dict.order.keepLinkTitle}.</span>{" "}
@@ -126,7 +126,7 @@ export async function NextStep({
 
   return (
     <>
-      <section className="overflow-hidden rounded-xl border border-border bg-card">
+      <section className="overflow-hidden rounded-2xl border border-border bg-card">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border bg-primary/5 px-5 py-5 md:px-6">
           <div>
             <h2 className="text-lg font-semibold">{o.payTitle}</h2>
@@ -254,7 +254,7 @@ export function Details({ order, locale, dict }: { order: BuyerOrder; locale: Lo
 export function Summary({ order, locale, dict }: { order: BuyerOrder; locale: Locale; dict: Dictionary }) {
   const o = dict.order;
   return (
-    <section className="rounded-xl border border-border bg-card p-5 md:p-6">
+    <section className="rounded-2xl border border-border bg-card p-5 md:p-6">
       <h2 className="text-lg font-semibold">{o.itemsTitle}</h2>
       <ul className="mt-3 divide-y divide-border text-sm">
         {order.items.map((item, i) => (
@@ -308,7 +308,7 @@ export function InvoiceLink({
   dict: Dictionary;
 }) {
   return (
-    <div className="flex items-center gap-4 rounded-xl border border-border bg-card p-5">
+    <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5">
       <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
         <FileText aria-hidden className="size-5" strokeWidth={1.75} />
       </span>
@@ -320,7 +320,7 @@ export function InvoiceLink({
       </div>
       <Link
         href={href}
-        className="inline-flex h-11 shrink-0 items-center rounded-md border border-border px-4 text-sm font-semibold transition-colors duration-200 hover:border-primary hover:text-primary"
+        className="btn btn-outline shrink-0 text-sm"
       >
         {dict.order.viewInvoice}
       </Link>
@@ -351,7 +351,7 @@ export async function WhatsAppButton({ order, locale, dict }: { order: BuyerOrde
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex h-12 w-full items-center justify-center gap-2 rounded-md bg-whatsapp font-semibold text-foreground transition-opacity duration-200 hover:opacity-90"
+      className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-whatsapp font-semibold text-foreground transition-opacity duration-200 hover:opacity-90"
     >
       <MessageCircle aria-hidden className="size-5" strokeWidth={1.75} />
       {o.whatsappCta}

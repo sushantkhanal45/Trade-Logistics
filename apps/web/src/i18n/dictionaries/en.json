@@ -14,7 +14,9 @@
     "skip": "Skip to content",
     "switchLanguage": "Switch language",
     "about": "About",
-    "delivery": "Delivery & Pickup"
+    "delivery": "Delivery & Pickup",
+    "allCategories": "All categories",
+    "payNote": "Pay by QR to the firm · No account needed"
   },
   "home": {
     "eyebrow": "Kapilvastu, Nepal",
@@ -144,7 +146,8 @@
     "slideCredit": "Photo",
     "slideControls": "Slideshow",
     "popular": "Popular:",
-    "tradeInquiry": "Send a trade inquiry"
+    "tradeInquiry": "Send a trade inquiry",
+    "howTitle": "How ordering online works"
   },
   "footer": {
     "address": "Yasodhara Rural Municipality-5, Kapilvastu, Nepal",
@@ -210,7 +213,8 @@
     "cantFindTitle": "Can’t find what you need?",
     "cantFindText": "Send us your list of goods and quantities. We will reply with availability and price.",
     "previousPhoto": "Previous photo",
-    "nextPhoto": "Next photo"
+    "nextPhoto": "Next photo",
+    "suggest": {"searches": "Searches", "categories": "Categories", "products": "Products", "seeAll": "See all results for “{q}”", "count": "{n} suggestions"}
   },
   "cart": {
     "steps": ["Cart", "Details", "Pay", "Confirm"],

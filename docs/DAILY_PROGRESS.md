@@ -6,6 +6,27 @@ Work performed each day. Newest day first.
 
 ## 2026-12-23 (Wed)
 
+### Design: Responsive layout, new hero, globals.css as the source of truth
+- **Width:** pages now use the screen. Full width with 16px sides on phones, 24px on tablets, 32px from laptop, up to 1440px (was a fixed 1280px with wide empty sides).
+- **Header at laptop width (1024px):** the category button, page links and "pay by QR" note no longer wrap onto two lines. The note shows from 1280px, "Request a Quote" from 1280px, and the cart label from 1024px, so the search box isn't squeezed on tablets.
+- **Hero:** a full-width banner with the headline sized per screen (30 / 40 / 52px). The side cards (bulk quote, talk to us) sit beside it on laptops, in a row under it on tablets, and are hidden on phones. On phones the banner is compact, with a darker overlay for legibility, the two buttons side by side and the selling points hidden. The extra category list in the hero is gone; the header's "All categories" menu covers it.
+- **Category icons** fill one even row on laptops whatever the number of categories, and scroll sideways on smaller screens.
+- **Product and category pages:** the sidebar is narrower on laptops and wider on large screens; product grids show 4 columns from 1280px.
+- **globals.css** now defines the shared building blocks once (page container, section spacing, card, hover lift, heading sizes, eyebrow, icon well, buttons, chips, form field, sideways-scrolling row), and the public pages use them instead of repeating class lists. Phone padding on every page is tighter.
+- **Search suggestions:** the header search and the products page search suggest searches, categories and products as you type. The component and endpoint came from the search work; this wires them into the public UI with English and Nepali labels.
+- Checked home, products, category, product, contact, cart and about at 390, 768, 1024 and 1440px, and home at 1280px, in English and Nepali: no sideways scrolling.
+- Typecheck, lint and all 140 unit tests pass, and all 11 browser tests have passed. Two browser tests clicked too early while the test server was compiling a page for the first time. The add-to-cart helper now clicks again only if "Added" never appeared, and the invoice checks wait for the invoice page to open; before, they could pass on the order page, which shows the same numbers.
+
+### Design: Public site restyled after the Framo "Megastore" layout
+- Chose **Framo** (ThemeForest, Tailwind CSS 4) as the design reference, and its **Megastore** demo as the closest fit: a store organised by department suits a firm that sells groceries, building materials, electronics, textiles and more. Used for the look only; no template code or images copied.
+- **Header:** dark info bar (location, phone once set, language); logo with a large search bar, "Request a Quote" and a cart button with the item count; an **All categories** menu and the page links on desktop. Phones get the search under the header and the categories inside the menu.
+- **Home:** category sidebar, main banner and two side cards (bulk quote, talk to us); round category icons; "Ready to order" products (now shown even before photos are uploaded); category cards listing their first products; "How ordering online works"; an import & export panel with the four-step trade process.
+- **Products and category pages:** category sidebar on desktop (current one marked, product counts, quote prompt), chips on phones.
+- **Everywhere:** Plus Jakarta Sans replaces the serif headings (Nepali still uses Mukta); light grey page with white rounded cards; pill buttons, inputs and quantity stepper; footer opens with the four "why buy from us" points.
+- Removed the hero slideshow components that the new home page no longer uses.
+- Checked at 390px and 1440px in English and Nepali (home, products, category, product, cart, checkout, quote, contact, about, menus); no sideways scrolling.
+- Typecheck, lint, 123 unit tests and all 11 browser tests pass. One browser-test run failed once while the test server compiled for the first time (a click before the page was ready) and passed on the re-run.
+
 ### Code: Order list filters (FR-16, FR-19)
 - **Admin → Orders** can now be filtered by **country** (Nepal, outside Nepal, or one country that has orders), **date placed** (from / to) and **payment method** (QR or cash).
 - Dates are whole days in Nepal time: "to 31 Mar" includes an order placed at 23:45 on 31 March and leaves out one at 00:05 on 1 April. Dates entered the wrong way round are swapped; anything invalid in the address is ignored.

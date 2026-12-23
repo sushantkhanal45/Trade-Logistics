@@ -26,11 +26,11 @@ export default async function ContactPage() {
   const mapQuery = encodeURIComponent(site.mapQuery);
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16">
+    <div className="shell py-6 md:py-12">
       <PageIntro title={t.title} intro={t.intro} />
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px] lg:gap-12">
-        <section aria-labelledby="contact-form-title" className="rounded-xl border border-border bg-card p-6 md:p-8">
+        <section aria-labelledby="contact-form-title" className="rounded-2xl border border-border bg-card p-6 md:p-8">
           <h2 id="contact-form-title" className="mb-2 text-2xl">
             {t.formTitle}
           </h2>
@@ -38,7 +38,7 @@ export default async function ContactPage() {
         </section>
 
         <div className="space-y-6">
-          <section aria-labelledby="contact-details-title" className="rounded-xl border border-border bg-card p-6">
+          <section aria-labelledby="contact-details-title" className="rounded-2xl border border-border bg-card p-6">
             <h2 id="contact-details-title" className="text-xl">
               {t.detailsTitle}
             </h2>
@@ -92,7 +92,7 @@ export default async function ContactPage() {
                     href={whatsapp}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-11 items-center rounded-md bg-whatsapp px-4 font-semibold text-foreground hover:brightness-95"
+                    className="inline-flex h-11 items-center rounded-full bg-whatsapp px-4 font-semibold text-foreground hover:brightness-95"
                   >
                     {t.whatsappCta}
                   </a>
@@ -100,7 +100,7 @@ export default async function ContactPage() {
                 {phone && (
                   <a
                     href={`tel:+${phone}`}
-                    className="inline-flex h-11 items-center rounded-md border border-border px-4 font-semibold hover:bg-muted"
+                    className="btn btn-outline"
                   >
                     {t.callCta}
                   </a>
@@ -109,14 +109,14 @@ export default async function ContactPage() {
             )}
           </section>
 
-          <section aria-labelledby="contact-quote-title" className="rounded-xl bg-primary-hover p-6 text-on-primary">
+          <section aria-labelledby="contact-quote-title" className="rounded-2xl bg-primary-hover p-6 text-on-primary">
             <h2 id="contact-quote-title" className="text-xl">
               {t.quoteTitle}
             </h2>
             <p className="mt-2 text-sm text-white/80">{t.quoteText}</p>
             <Link
               href={`/${locale}/quote`}
-              className="mt-5 inline-flex h-11 items-center rounded-md bg-card px-5 font-semibold text-primary transition-colors duration-200 hover:bg-muted"
+              className="mt-5 inline-flex h-11 items-center rounded-full bg-card px-5 font-semibold text-primary transition-colors duration-200 hover:bg-muted"
             >
               {t.quoteCta}
             </Link>
@@ -125,7 +125,7 @@ export default async function ContactPage() {
       </div>
 
       <section className="mt-12">
-        <div className="overflow-hidden rounded-xl border border-border bg-muted">
+        <div className="overflow-hidden rounded-2xl border border-border bg-muted">
           <iframe
             title={t.mapTitle}
             src={`https://www.google.com/maps?q=${mapQuery}&z=13&output=embed`}

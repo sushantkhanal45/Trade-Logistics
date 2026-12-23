@@ -93,20 +93,20 @@ export function CheckoutForm({
         <p className="sr-only">{t.loading}</p>
         <div className="space-y-6">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-44 animate-pulse rounded-xl border border-border bg-card" />
+            <div key={i} className="h-44 animate-pulse rounded-2xl border border-border bg-card" />
           ))}
         </div>
-        <div className="h-80 animate-pulse rounded-xl border border-border bg-card" />
+        <div className="h-80 animate-pulse rounded-2xl border border-border bg-card" />
       </div>
     );
   }
   if (items.length === 0 && state.status !== "success") {
     return (
-      <div className="mt-8 rounded-xl border border-border bg-card px-6 py-14 text-center">
+      <div className="mt-8 rounded-2xl border border-border bg-card px-6 py-14 text-center">
         <p className="text-lg font-semibold">{t.empty}</p>
         <Link
           href={`/${locale}/products`}
-          className="mt-5 inline-flex h-12 items-center rounded-md bg-primary px-6 font-semibold text-on-primary transition-colors duration-200 hover:bg-primary-hover"
+          className="btn btn-primary btn-lg mt-5"
         >
           {t.browse}
         </Link>
@@ -312,7 +312,7 @@ export function CheckoutForm({
         </FormSection>
       </div>
 
-      <aside className="rounded-xl border border-border bg-card p-5 md:p-6 lg:sticky lg:top-24">
+      <aside className="rounded-2xl border border-border bg-card p-5 md:p-6 lg:sticky lg:top-24">
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="text-lg font-semibold">{t.summaryTitle}</h2>
           <Link href={`/${locale}/cart`} className="-my-3 py-3 text-sm font-medium text-primary hover:underline">

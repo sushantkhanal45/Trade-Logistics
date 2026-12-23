@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, Menu, X } from "lucide-react";
+import { CategoryIcon } from "@/components/product/CategoryIcon";
+import type { MenuCategory } from "./CategoryMenu";
 import { cn } from "@/lib/utils";
 
 export type NavLink = { href: string; label: string };
@@ -30,15 +32,11 @@ export function DesktopNavLinks({ links, pathname = null }: { links: NavLink[]; 
               href={l.href}
               aria-current={current ? "page" : undefined}
               className={cn(
-                "relative flex h-11 items-center rounded-md px-3 text-[15px] transition-colors duration-200 hover:bg-muted hover:text-foreground",
-                current ? "font-medium text-foreground" : "text-muted-foreground",
+                "flex h-10 items-center rounded-full px-3 text-[15px] font-medium whitespace-nowrap transition-colors duration-200 hover:bg-muted hover:text-foreground xl:px-3.5",
+                current ? "bg-primary-soft text-primary" : "text-foreground/80",
               )}
             >
               {l.label}
-              <span
-                aria-hidden
-                className={cn("absolute inset-x-3 -bottom-[11px] h-0.5 rounded-full bg-primary", current ? "block" : "hidden")}
-              />
             </Link>
           </li>
         );
@@ -52,7 +50,8 @@ export function DesktopNavLinks({ links, pathname = null }: { links: NavLink[]; 
 type MenuProps = {
   links: NavLink[];
   quote: NavLink;
-  labels: { menu: string; close: string };
+  categories?: MenuCategory[];
+  labels: { menu: string; close: string; categories?: string };
 };
 
 /** Reads the URL, so the header wraps it in a Suspense boundary with `MobileMenuPanel` as the fallback. */
@@ -60,7 +59,7 @@ export function MobileMenu(props: MenuProps) {
   return <MobileMenuPanel {...props} pathname={usePathname()} />;
 }
 
-export function MobileMenuPanel({ links, quote, labels, pathname = null }: MenuProps & { pathname?: string | null }) {
+export function MobileMenuPanel({ links, quote, categories = [], labels, pathname = null }: MenuProps & { pathname?: string | null }) {
   const [open, setOpen] = useState(false);
   const [openedAt, setOpenedAt] = useState(pathname);
   const button = useRef<HTMLButtonElement>(null);
@@ -105,24 +104,24 @@ export function MobileMenuPanel({ links, quote, labels, pathname = null }: MenuP
         aria-controls={panelId}
         aria-label={open ? labels.close : labels.menu}
         onClick={() => setOpen((o) => !o)}
-        className="grid size-11 place-items-center rounded-md text-foreground transition-colors duration-200 hover:bg-muted"
+        className="grid size-11 place-items-center rounded-full text-foreground transition-colors duration-200 hover:bg-muted"
       >
         {open ? <X aria-hidden className="size-6" strokeWidth={1.5} /> : <Menu aria-hidden className="size-6" strokeWidth={1.5} />}
       </button>
 
-      {/* Dimmed page behind the menu; tapping it closes the menu. */}
+      {/* Dimmed page below the header (wherever it sits); tapping it closes the menu. */}
       <div
         aria-hidden
         onClick={() => setOpen(false)}
-        className={cn("fixed inset-x-0 bottom-0 top-16 bg-foreground/30", open ? "block" : "hidden")}
+        className={cn("absolute inset-x-0 top-full h-dvh bg-foreground/30", open ? "block" : "hidden")}
       />
 
       <div
         id={panelId}
         hidden={!open}
-        className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-card shadow-[0_16px_32px_-16px_rgb(15_23_42/0.25)]"
+        className="absolute inset-x-0 top-full max-h-[calc(100dvh-6.5rem)] overflow-y-auto border-b border-border bg-card shadow-[0_16px_32px_-16px_rgb(15_23_42/0.25)]"
       >
-        <nav aria-label={labels.menu} className="mx-auto max-w-[1200px] px-4 pb-6 pt-2 md:px-6">
+        <nav aria-label={labels.menu} className="shell pb-6 pt-2">
           <ul className="divide-y divide-border">
             {links.map((l) => {
               const current = isCurrent(pathname, l.href);
@@ -144,10 +143,31 @@ export function MobileMenuPanel({ links, quote, labels, pathname = null }: MenuP
               );
             })}
           </ul>
+          {categories.length > 0 && (
+            <>
+              <p className="mt-5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{labels.categories}</p>
+              <ul className="mt-2 grid grid-cols-1 gap-1 sm:grid-cols-2">
+                {categories.map((c) => (
+                  <li key={c.href}>
+                    <Link
+                      href={c.href}
+                      onClick={() => setOpen(false)}
+                      className="flex min-h-12 items-center gap-3 rounded-xl px-1 transition-colors duration-200 hover:bg-muted"
+                    >
+                      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
+                        <CategoryIcon name={c.icon} aria-hidden className="size-4" />
+                      </span>
+                      <span className="text-[15px]">{c.name}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
           <Link
             href={quote.href}
             onClick={() => setOpen(false)}
-            className="mt-4 flex h-12 items-center justify-center gap-2 rounded-md bg-primary px-5 font-semibold text-on-primary transition-colors duration-200 hover:bg-primary-hover"
+            className="btn btn-primary btn-lg mt-5"
           >
             {quote.label}
             <ArrowRight aria-hidden className="size-4" strokeWidth={2} />

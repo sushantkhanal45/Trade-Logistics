@@ -17,11 +17,14 @@ export function CartButton({ href, label }: { href: string; label: string }) {
     <Link
       href={href}
       aria-label={count ? `${label} (${count})` : label}
-      className="relative grid size-11 place-items-center rounded-md text-foreground transition-colors duration-200 hover:bg-muted"
+      className="relative flex h-11 items-center gap-2 rounded-full px-3 text-foreground transition-colors duration-200 hover:bg-muted lg:bg-primary lg:px-4 lg:text-on-primary lg:hover:bg-primary-hover"
     >
-      <ShoppingCart aria-hidden className="size-5" strokeWidth={1.5} />
+      <ShoppingCart aria-hidden className="size-5" strokeWidth={1.75} />
+      <span aria-hidden className="hidden text-sm font-semibold lg:inline">
+        {label}
+      </span>
       {count > 0 && (
-        <span className="absolute right-1 top-1 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-semibold leading-5 text-on-accent">
+        <span className="absolute top-1 right-1 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-xs leading-5 font-semibold text-on-accent lg:static lg:bg-card lg:text-primary">
           {count}
         </span>
       )}

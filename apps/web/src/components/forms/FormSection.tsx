@@ -18,7 +18,7 @@ export function FormSection({
   children: React.ReactNode;
 }) {
   return (
-    <fieldset className="min-w-0 rounded-xl border border-border bg-card p-5 md:p-7">
+    <fieldset className="min-w-0 rounded-2xl border border-border bg-card p-5 md:p-7">
       <legend className="float-left mb-5 flex w-full items-center gap-3 text-lg font-semibold">
         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-on-primary">
           {number}

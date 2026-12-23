@@ -28,7 +28,7 @@ export default async function AboutPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16">
+    <div className="shell py-6 md:py-12">
       <PageIntro title={t.title} intro={t.intro.replace("{name}", site.name[locale])} />
 
       <section aria-labelledby="about-registration" className="mt-12 max-w-3xl">
@@ -36,7 +36,7 @@ export default async function AboutPage() {
           {t.registrationTitle}
         </h2>
         <p className="mt-2 text-muted-foreground">{t.registrationText}</p>
-        <dl className="mt-6 divide-y divide-border rounded-lg border border-border bg-card">
+        <dl className="mt-6 divide-y divide-border rounded-2xl border border-border bg-card">
           {rows.map((r) => (
             <div key={r.label} className="grid gap-1 px-5 py-4 sm:grid-cols-[200px_1fr] sm:gap-6">
               <dt className="text-sm text-muted-foreground">{r.label}</dt>
@@ -49,13 +49,13 @@ export default async function AboutPage() {
       <div className="mt-10 flex flex-wrap gap-3">
         <Link
           href={`/${locale}/products`}
-          className="inline-flex h-11 items-center rounded-md bg-primary px-5 font-semibold text-on-primary hover:bg-primary-hover"
+          className="btn btn-primary"
         >
           {t.productsCta}
         </Link>
         <Link
           href={`/${locale}/contact`}
-          className="inline-flex h-11 items-center rounded-md border border-border px-5 font-semibold hover:bg-muted"
+          className="btn btn-outline"
         >
           {t.contactCta}
         </Link>

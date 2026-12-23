@@ -16,7 +16,7 @@ export default async function ImportExportPage() {
   const t = dict.importExport;
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16">
+    <div className="shell py-6 md:py-12">
       <PageIntro title={t.title} intro={t.intro} />
 
       <section aria-labelledby="ie-services" className="mt-12">
@@ -27,8 +27,8 @@ export default async function ImportExportPage() {
           {t.services.map((s, i) => {
             const Icon = serviceIcons[i % serviceIcons.length];
             return (
-              <li key={s.title} className="rounded-xl border border-border bg-card p-6">
-                <span className="grid size-11 place-items-center rounded-md bg-primary text-on-primary">
+              <li key={s.title} className="rounded-2xl border border-border bg-card p-6">
+                <span className="grid size-11 place-items-center rounded-full bg-primary-soft text-primary">
                   <Icon aria-hidden className="size-5" strokeWidth={1.75} />
                 </span>
                 <p className="mt-5 text-lg font-semibold">{s.title}</p>
@@ -40,7 +40,7 @@ export default async function ImportExportPage() {
       </section>
 
       <div className="mt-12 grid gap-5 lg:grid-cols-2">
-        <section aria-labelledby="ie-goods" className="rounded-xl border border-border bg-card p-6 md:p-7">
+        <section aria-labelledby="ie-goods" className="rounded-2xl border border-border bg-card p-6 md:p-7">
           <h2 id="ie-goods" className="text-xl">
             {t.goodsTitle}
           </h2>
@@ -55,7 +55,7 @@ export default async function ImportExportPage() {
           <p className="mt-5 border-t border-border pt-4 text-sm text-muted-foreground">{t.goodsNote}</p>
         </section>
 
-        <section aria-labelledby="ie-process" className="rounded-xl bg-primary-hover p-6 text-on-primary md:p-7">
+        <section aria-labelledby="ie-process" className="rounded-2xl bg-primary-hover p-6 text-on-primary md:p-7">
           <h2 id="ie-process" className="mb-6 text-xl">
             {t.processTitle}
           </h2>
