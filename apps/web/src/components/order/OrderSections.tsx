@@ -24,6 +24,7 @@ import { mainWhatsApp } from "@/lib/contact-numbers";
 import { cn } from "@/lib/utils";
 import { PaymentReferenceForm } from "./PaymentReferenceForm";
 import { CopyButton } from "./CopyButton";
+import { formatDay } from "@/lib/calendar-day";
 
 const fill = (template: string, values: Record<string, string>) =>
   template.replace(/\{(\w+)\}/g, (_, k: string) => values[k] ?? "");
@@ -235,6 +236,7 @@ export function Details({ order, locale, dict }: { order: BuyerOrder; locale: Lo
     [dict.checkout.fulfilmentSection, order.fulfilment === "PICKUP" ? o.pickup : place],
   ];
   if (order.email) rows.push([dict.checkout.email, order.email]);
+  if (order.preferredDate) rows.push([o.preferredDate, formatDay(order.preferredDate, locale)]);
   if (order.notes) rows.push([dict.checkout.notes, order.notes]);
 
   return (

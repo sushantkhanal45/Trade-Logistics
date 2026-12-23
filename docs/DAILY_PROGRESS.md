@@ -6,6 +6,19 @@ Work performed each day. Newest day first.
 
 ## 2026-12-23 (Wed)
 
+### Code: Preferred date and terms at checkout (FR-13)
+- Optional preferred delivery or pickup date: today in Nepal up to a year
+  ahead, checked in the form and again on the server; stored as a calendar
+  day so it never shifts with time zones
+- Shown on the buyer's order page, the admin order page, the owner's new-order
+  email and the sheet's Notes column (the sheet's columns stay as the PRD lists)
+- The "prices are estimates" box is now the terms box, linking to the terms and
+  refund policy in a new tab; the admin order page shows what the buyer agreed to
+- Shared calendar-day helper, also used by the order list date filter
+- Unit tests for the date rules (incl. the Nepal midnight boundary); browser
+  test for a refused past date, the unticked terms box and the date reaching
+  the buyer and the owner
+
 ### Code: Buyer emails (FR-10)
 - Three new emails to buyers who gave an address, in their language:
   invoice ready when payment is confirmed, payment not found (with the

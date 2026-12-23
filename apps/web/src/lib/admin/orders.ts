@@ -12,6 +12,7 @@ import { orderFilterQuery, type OrderFilters } from "./order-filters";
 import { existingProductIds } from "./products";
 import { LEADS_PAGE_SIZE, pageInfo } from "./leads";
 import { ORDER_STATUS_LABELS, ORDER_TABS, TAB_STATUSES, type Fulfilment, type OrderStatus, type OrderTab } from "./order-workflow";
+import { formatDay } from "@/lib/calendar-day";
 
 // Orders (FR-16, FR-19) as staff see them. Never cached; every export checks the session.
 
@@ -82,7 +83,12 @@ export type OrderDetail = {
   city: string | null;
   region: string | null;
   postalCode: string | null;
+  /** Calendar day the buyer asked for, e.g. "5 Jan 2027". */
+  preferredDate: string | null;
   notes: string | null;
+  /** Ticked at checkout (FR-13); orders entered by staff have neither. */
+  termsAccepted: boolean;
+  whatsappConsent: boolean;
   items: OrderLine[];
   subtotalPaisa: number;
   deliveryChargePaisa: number;
@@ -284,7 +290,10 @@ export async function getOrder(id: string): Promise<OrderDetail | null> {
     city: d.city ?? null,
     region: d.region ?? null,
     postalCode: d.postalCode ?? null,
+    preferredDate: d.preferredDate ? formatDay(d.preferredDate) : null,
     notes: d.notes ?? null,
+    termsAccepted: Boolean(d.termsAccepted),
+    whatsappConsent: Boolean(d.whatsappConsent),
     items: d.items.map((i) => ({
       lineId: i._id.toString(),
       name: i.name,

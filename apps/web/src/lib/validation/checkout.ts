@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { HOME_COUNTRY, isCountryCode } from "@/lib/countries";
+import { isPreferredDateAllowed } from "@/lib/calendar-day";
 import { internationalPhone, nepalMobile, optionalEmail, optionalText, requiredText } from "./common";
 
 export const CHECKOUT_MAX_LINES = 50;
@@ -12,6 +13,13 @@ export const checkoutLineSchema = z.object({
 });
 
 const mustBeChecked = z.literal(true, { error: "consent" });
+
+/** Optional; a YYYY-MM-DD day from today in Nepal up to a year ahead. Empty becomes undefined. */
+const preferredDate = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || isPreferredDateAllowed(v), "date")
+  .transform((v) => v || undefined);
 
 /**
  * FR-13 guest checkout, FR-19 international orders. Fields that depend on the country
@@ -30,9 +38,11 @@ export const checkoutSchema = z
     city: optionalText(80),
     region: optionalText(80),
     postalCode: optionalText(20),
+    preferredDate,
     notes: optionalText(500),
     whatsappConsent: mustBeChecked,
-    estimateAccepted: mustBeChecked,
+    /** Terms and refund policy, and that prices are estimates the seller confirms. */
+    termsAccepted: mustBeChecked,
     lines: z.array(checkoutLineSchema).min(1, "items").max(CHECKOUT_MAX_LINES, "items"),
   })
   .superRefine(

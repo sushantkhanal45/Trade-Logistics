@@ -4,6 +4,7 @@ import { AdminUserModel, InquiryModel, InvoiceModel, OrderModel, QuoteRequestMod
 import { formatQuantity } from "@/lib/admin/format";
 import { ORDER_STATUS_LABELS } from "@/lib/admin/order-workflow";
 import { LEAD_STATUS_LABELS } from "@/models/enums";
+import { formatDay } from "@/lib/calendar-day";
 
 // What each record looks like as a row of the monthly Google Sheet (FR-17).
 // Rows are always built from the record as it is now, so a sync that runs late or
@@ -178,7 +179,13 @@ export async function sheetRecord(entity: SheetEntity, id: string): Promise<Shee
       // Staff link: the invoice page needs the admin sign-in.
       "Invoice link": invoice && siteUrl() ? `${siteUrl()}/admin/orders/${o._id.toString()}/invoice` : "",
       "Bill no.": o.manualBillNo,
-      Notes: [o.notes, o.rejectionReason && `Payment rejected: ${o.rejectionReason}`].filter(Boolean).join(" | "),
+      Notes: [
+        o.preferredDate && `Preferred date: ${formatDay(o.preferredDate)}`,
+        o.notes,
+        o.rejectionReason && `Payment rejected: ${o.rejectionReason}`,
+      ]
+        .filter(Boolean)
+        .join(" | "),
     }),
   };
 }

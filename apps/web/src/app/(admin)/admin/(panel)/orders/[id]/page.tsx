@@ -60,6 +60,18 @@ async function OrderDetailView({ params }: { params: Promise<{ id: string }> }) 
               <Detail label={order.fulfilment === "PICKUP" ? "Pickup" : "Deliver to"} className="sm:col-span-2">
                 {order.fulfilment === "PICKUP" ? "Collects from Kapilvastu" : place || <Missing />}
               </Detail>
+              {order.preferredDate && (
+                <Detail label={order.fulfilment === "PICKUP" ? "Preferred pickup date" : "Preferred delivery date"}>
+                  {order.preferredDate}
+                </Detail>
+              )}
+              <Detail label="Agreed at checkout">
+                {order.termsAccepted || order.whatsappConsent ? (
+                  [order.termsAccepted && "Terms and refund policy", order.whatsappConsent && "WhatsApp contact"].filter(Boolean).join(", ")
+                ) : (
+                  <Missing />
+                )}
+              </Detail>
               {order.notes && (
                 <Detail label="Buyer's notes" className="sm:col-span-2">
                   <span className="whitespace-pre-wrap">{order.notes}</span>

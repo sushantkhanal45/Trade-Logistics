@@ -1,4 +1,5 @@
 import { HOME_COUNTRY, isCountryCode } from "@/lib/countries";
+import { parseDay } from "@/lib/calendar-day";
 import { PAYMENT_METHODS } from "@/models/orders";
 
 // Order list filters (FR-16, FR-19): country, date placed and payment method.
@@ -20,17 +21,10 @@ export const ABROAD = "ABROAD";
 /** Nepal has no daylight saving, so its offset is fixed. */
 const NEPAL_OFFSET_MS = (5 * 60 + 45) * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
-const DAY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
-
 /** Midnight at the start of a Nepal calendar day, as an instant; null if not a real date. */
 export function nepalDayStart(day: string): Date | null {
-  const m = DAY_RE.exec(day);
-  if (!m) return null;
-  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
-  const utc = Date.UTC(y, mo - 1, d);
-  const check = new Date(utc);
-  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) return null;
-  return new Date(utc - NEPAL_OFFSET_MS);
+  const utc = parseDay(day);
+  return utc && new Date(utc.getTime() - NEPAL_OFFSET_MS);
 }
 
 const isMethod = (v: string): v is PaymentMethod => (PAYMENT_METHODS as readonly string[]).includes(v);

@@ -28,6 +28,7 @@ export type BuyerOrder = Pick<
   | "city"
   | "region"
   | "postalCode"
+  | "preferredDate"
   | "notes"
   | "items"
   | "subtotalPaisa"
@@ -40,7 +41,7 @@ export type BuyerOrder = Pick<
 > & { _id: Types.ObjectId; createdAt: Date };
 
 const buyerFields =
-  "orderNo status customerName mobile email country fulfilment address city region postalCode notes items subtotalPaisa deliveryChargePaisa deliveryConfirmed rejectionReason totalPaisa transactionId expiresAt createdAt";
+  "orderNo status customerName mobile email country fulfilment address city region postalCode preferredDate notes items subtotalPaisa deliveryChargePaisa deliveryConfirmed rejectionReason totalPaisa transactionId expiresAt createdAt";
 
 /** The order behind a private link, or null if the number or token is wrong. */
 export async function getBuyerOrder(orderNo: string, token: string): Promise<BuyerOrder | null> {
