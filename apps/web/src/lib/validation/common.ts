@@ -13,8 +13,12 @@ export type FieldErrorKey =
   | "consent";
 export type FieldErrors = Partial<Record<string, FieldErrorKey>>;
 
-/** Honeypot field name: hidden from people, filled by bots. */
-export const HONEYPOT_FIELD = "company_website";
+/**
+ * Honeypot field name: hidden from people, filled by bots. It must mean nothing to a
+ * browser: Chrome's address autofill read the old "company_website" as the company field
+ * and filled it for real buyers, so their orders were refused.
+ */
+export const HONEYPOT_FIELD = "pitl_hp_check";
 
 /** First error per field path, e.g. { mobile: "mobile", "items.0.quantity": "quantity" }. */
 export function fieldErrors(issues: readonly z.core.$ZodIssue[]): FieldErrors {
