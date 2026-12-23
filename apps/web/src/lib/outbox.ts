@@ -37,17 +37,23 @@ export async function enqueueSheetSync(entity: SheetEntity, id: string, session?
  * submissions, say) are never merged into one; it is also Resend's idempotency key.
  * Buyer updates (invoice, payment not found, total confirmed) read the buyer's link from the
  * order when sent, so they need no payload.
+ *
+ * While email is not set up, nothing is queued: the jobs could never run, and sending a
+ * backlog of old order emails on the day email is switched on would only confuse buyers.
  */
 export async function enqueueEmail(template: Exclude<EmailTemplate, "buyer.order">, id: string, session?: ClientSession): Promise<void> {
+  if (!emailConfigured()) return;
   await enqueue("email.send", `${template}:${id}:${new Types.ObjectId()}`, session);
 }
 
 /**
  * Queues the buyer's order confirmation. The private link's token is sealed into the job,
  * because the order keeps only its hash. Without OUTBOX_SECRET it can't be sealed, so no
- * confirmation is queued (the buyer still has the link on screen and on WhatsApp).
+ * confirmation is queued (the buyer still has the link on screen and on WhatsApp). Nothing
+ * is queued while email is not set up either, as for enqueueEmail.
  */
 export async function enqueueBuyerConfirmation(orderId: string, token: string, session?: ClientSession): Promise<void> {
+  if (!emailConfigured()) return;
   if (!secretBoxConfigured()) {
     console.warn("OUTBOX_SECRET is not set: no order confirmation email queued.");
     return;
