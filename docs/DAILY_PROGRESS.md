@@ -13,6 +13,14 @@ Work performed each day. Newest day first.
 - On phones the two dropdowns share a row and the dates sit under their labels.
 - Unit tests for the filter rules (11) and a browser test with orders on both sides of the Nepal midnight boundary. Breaking the Nepal time offset, or dropping the filters from the tab links, makes the tests fail as they should.
 
+### Code: WhatsApp updates to buyers (FR-15)
+- The order page in the admin now has one WhatsApp button that fits where the order is: **payment request**, **payment not found** (with the reason given), **payment confirmed** (with the invoice number, and whether delivery or pickup comes next), **dispatched**, **ready for pickup**, **cancelled** and **refunded** (with the reason, if one was given).
+- The message is written in the language the buyer ordered in (English or Nepali). Pressing the button opens WhatsApp with the text filled in, to send from the business phone; nothing is sent automatically.
+- No button while the total is still being confirmed, while a payment ID is being checked, or once the order is completed.
+- The pickup message doesn't name a place, since the pickup location isn't confirmed yet; it asks the buyer to reply to arrange the place and time.
+- Unit tests for which message fits each status and for the wording in both languages; browser tests that take an order from payment to pickup, and cancel a Nepali order. Making the page always send the payment request makes both browser tests fail, as it should.
+- The checkout browser test no longer assumes it issues the very first invoice; it checks that the buyer sees the same invoice number as the admin.
+
 ---
 
 ## 2026-12-22 (Tue)

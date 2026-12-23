@@ -4,12 +4,12 @@ import { notFound } from "next/navigation";
 import { updateOrder } from "@/actions/admin/orders";
 import { getOrder, type OrderDetail } from "@/lib/admin/orders";
 import { formatDateTime, formatQuantity, phoneDigits } from "@/lib/admin/format";
-import { formatNpr } from "@/lib/format";
 import { BackLink } from "@/components/admin/BackLink";
 import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
 import { OrderActions } from "@/components/admin/OrderActions";
 import { OrderItemsEditor } from "@/components/admin/OrderItemsEditor";
 import { ITEMS_EDITABLE } from "@/lib/admin/order-workflow";
+import { buyerMessage, buyerMessageHref, MESSAGE_BUTTON_LABELS, messageKindFor } from "@/lib/admin/buyer-messages";
 import { OrderStatusBadge } from "@/components/admin/OrderStatusBadge";
 import { ContactActions, Detail, Missing, Section } from "@/components/admin/leads";
 
@@ -176,7 +176,7 @@ async function OrderDetailView({ params }: { params: Promise<{ id: string }> }) 
               deliveryChargePaisa={order.deliveryChargePaisa}
               deliveryConfirmed={order.deliveryConfirmed}
               transactionId={order.transactionId}
-              paymentRequestHref={paymentRequest(order)}
+              buyerMessage={buyerUpdate(order)}
             />
           </Section>
           <Section title="Activity">
@@ -202,15 +202,16 @@ async function OrderDetailView({ params }: { params: Promise<{ id: string }> }) 
   );
 }
 
-/**
- * WhatsApp message asking the buyer to pay, in the language they ordered in. We can't
- * include their order link (only its hash is stored), so it points them back to it.
- */
-function paymentRequest(order: OrderDetail): string {
-  const total = formatNpr(order.totalPaisa / 100, order.locale);
-  const text =
-    order.locale === "ne"
-      ? `नमस्ते ${order.customerName}, पवन इन्टरनेशनल ट्रेड एण्ड लजिस्टिक्सबाट। तपाईंको अर्डर ${order.orderNo} पुष्टि भयो। तिर्नुपर्ने कुल रकम: ${total}। अर्डर गर्दा पाउनुभएको लिङ्कमा रहेको QR बाट भुक्तानी गर्नुहोस्, भुक्तानी टिप्पणीमा ${order.orderNo} लेख्नुहोस् र ट्रान्ज्याक्सन आईडी त्यहीँ पठाउनुहोस्।`
-      : `Namaste ${order.customerName}, this is Pawan International Trade and Logistics. Your order ${order.orderNo} is confirmed. Total to pay: ${total}. Please pay with the QR on your order page (the link you got when you ordered), write ${order.orderNo} in the payment remarks, and send us the transaction ID there.`;
-  return `https://wa.me/${phoneDigits(order.mobile)}?text=${encodeURIComponent(text)}`;
+/** The WhatsApp update that fits where the order is now (FR-15), in the buyer's language. */
+function buyerUpdate(order: OrderDetail): { label: string; href: string } | null {
+  const kind = messageKindFor(order);
+  if (!kind) return null;
+  // Activity is newest first, so this is the reason for the current cancel or refund.
+  const closing = order.activity.find((a) => a.action === (order.status === "REFUNDED" ? "order.refund" : "order.cancel"));
+  const text = buyerMessage(kind, {
+    ...order,
+    invoiceNo: order.invoice?.status === "ISSUED" ? order.invoice.invoiceNo : null,
+    closingReason: closing?.note ?? null,
+  });
+  return { label: MESSAGE_BUTTON_LABELS[kind], href: buyerMessageHref(phoneDigits(order.mobile), text) };
 }

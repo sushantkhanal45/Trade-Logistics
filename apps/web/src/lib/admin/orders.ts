@@ -56,6 +56,8 @@ export type OrderLine = {
 
 export type OrderActivity = {
   id: string;
+  /** Audit action, e.g. "order.cancel". */
+  action: string;
   actor: string;
   /** Plain-English summary, e.g. "confirmed the total: NPR 12,800". */
   summary: string;
@@ -240,6 +242,7 @@ async function orderActivity(id: string): Promise<OrderActivity[]> {
     const data = (l.data ?? {}) as ActivityData;
     return {
       id: l._id.toString(),
+      action: l.action,
       actor: (l.actorId && names.get(l.actorId.toString())) ?? "Unknown",
       summary: summarise(l.action, data),
       note: data.reason ?? data.note ?? null,
