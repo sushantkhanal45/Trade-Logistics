@@ -1,42 +1,88 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Languages } from "lucide-react";
-import { localeLabels, locales, type Locale } from "@/i18n/config";
+import { usePathname, useSearchParams } from "next/navigation";
+import { locales, type Locale } from "@/i18n/config";
+import { cn } from "@/lib/utils";
 
-/** Switches between /en/... and /ne/... keeping the rest of the path. */
 type Tone = "light" | "dark";
 
+/** Each language named in itself, so a visitor finds theirs whichever page they are on. */
+const NAMES: Record<Locale, string> = { en: "English", ne: "नेपाली" };
+
+/**
+ * Both languages side by side, the current one highlighted: visible at a glance, unlike a
+ * lone icon. Switching keeps the page and its query ("/en/products?q=rice" → "/ne/…").
+ */
 export function LocaleSwitch({ locale, label, tone = "light" }: { locale: Locale; label: string; tone?: Tone }) {
   const pathname = usePathname() ?? `/${locale}`;
-  const other = otherLocale(locale);
-  const href = pathname.replace(new RegExp(`^/${locale}(?=/|$)`), `/${other}`);
-  return <SwitchLink href={href} other={other} label={label} tone={tone} />;
+  const query = useSearchParams()?.toString();
+  const hrefFor = (target: Locale) =>
+    pathname.replace(new RegExp(`^/${locale}(?=/|$)`), `/${target}`) + (query ? `?${query}` : "");
+  return <Switch locale={locale} label={label} tone={tone} hrefFor={hrefFor} />;
 }
 
-/** Static version for the prerendered shell: links to the other language's home page. */
+/** Static version for the prerendered shell: links to each language's home page. */
 export function LocaleSwitchFallback({ locale, label, tone = "light" }: { locale: Locale; label: string; tone?: Tone }) {
-  const other = otherLocale(locale);
-  return <SwitchLink href={`/${other}`} other={other} label={label} tone={tone} />;
+  return <Switch locale={locale} label={label} tone={tone} hrefFor={(target) => `/${target}`} />;
 }
 
-const otherLocale = (locale: Locale) => locales.find((l) => l !== locale) ?? locale;
-
-function SwitchLink({ href, other, label, tone }: { href: string; other: Locale; label: string; tone: Tone }) {
+function Switch({
+  locale,
+  label,
+  tone,
+  hrefFor,
+}: {
+  locale: Locale;
+  label: string;
+  tone: Tone;
+  hrefFor: (target: Locale) => string;
+}) {
+  const dark = tone === "dark";
   return (
-    <Link
-      href={href}
-      hrefLang={other}
-      aria-label={label}
-      className={
-        tone === "dark"
-          ? "flex h-10 items-center gap-1.5 rounded-md px-2 transition-colors duration-200 hover:text-white"
-          : "flex h-11 items-center gap-1.5 rounded-md px-3 text-sm text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground"
-      }
-    >
-      <Languages aria-hidden className="size-4" strokeWidth={1.5} />
-      <span>{localeLabels[other]}</span>
-    </Link>
+    <nav aria-label={label}>
+      <ul
+        className={cn(
+          "flex items-center rounded-full p-0.5 text-xs font-semibold sm:text-sm",
+          dark ? "bg-white/10 ring-1 ring-white/25" : "bg-muted ring-1 ring-border",
+        )}
+      >
+        {locales.map((l) => {
+          const current = l === locale;
+          const item = cn(
+            "flex h-8 min-w-11 items-center justify-center rounded-full px-3 leading-none transition-colors duration-200",
+            current
+              ? dark
+                ? "bg-white text-primary shadow-sm"
+                : "bg-card text-foreground shadow-sm ring-1 ring-border"
+              : dark
+                ? "text-white/80 hover:bg-white/15 hover:text-white"
+                : "text-muted-foreground hover:text-foreground",
+          );
+          return (
+            <li key={l}>
+              {current ? (
+                <span aria-current="true" lang={l} className={item}>
+                  {NAMES[l]}
+                </span>
+              ) : (
+                <Link
+                  href={hrefFor(l)}
+                  hrefLang={l}
+                  lang={l}
+                  className={cn(
+                    item,
+                    "focus-visible:outline-2 focus-visible:outline-offset-2",
+                    dark ? "focus-visible:outline-white" : "focus-visible:outline-ring",
+                  )}
+                >
+                  {NAMES[l]}
+                </Link>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
