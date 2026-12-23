@@ -3,8 +3,9 @@ import { getCurrentAdmin } from "@/lib/auth/dal";
 import { searchAdmin, SUGGEST_PER_GROUP } from "@/lib/admin/search";
 
 /**
- * Search-as-you-type for the admin: GET /api/admin/search/suggest?q=… returns a few
- * records of each kind. Signed-in admins only; buyers' details are never cached.
+ * Search-as-you-type for the admin: GET /admin/search/suggest?q=… returns a few
+ * records of each kind. Signed-in admins only (it sits under /admin, where the session
+ * cookie is sent); buyers' details are never cached.
  */
 export async function GET(request: NextRequest) {
   const admin = await getCurrentAdmin();

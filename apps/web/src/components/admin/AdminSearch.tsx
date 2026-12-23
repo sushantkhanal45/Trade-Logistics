@@ -43,7 +43,7 @@ export function AdminSearchBox({
         data-admin-search={variant}
         placeholder={variant === "page" ? "Product, order number, reference, name or phone" : "Search"}
         className={cn(inputClass, "pl-9", variant === "sidebar" && "h-10 pr-9 text-sm")}
-        endpoint={(text) => `/api/admin/search/suggest?q=${encodeURIComponent(text)}`}
+        endpoint={(text) => `/admin/search/suggest?q=${encodeURIComponent(text)}`}
         toGroups={suggestionGroups}
         footer={(text) => ({
           key: "all",
