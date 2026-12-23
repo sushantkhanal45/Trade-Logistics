@@ -153,6 +153,7 @@ export function SuggestCombobox<T>({
         type="search"
         role="combobox"
         autoComplete="off"
+        spellCheck={false}
         aria-autocomplete="list"
         aria-expanded={expanded}
         aria-controls={listId}

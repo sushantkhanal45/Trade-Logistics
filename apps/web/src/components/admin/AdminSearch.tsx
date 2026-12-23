@@ -42,7 +42,7 @@ export function AdminSearchBox({
         enterKeyHint="search"
         data-admin-search={variant}
         placeholder={variant === "page" ? "Product, order number, reference, name or phone" : "Search"}
-        className={cn(inputClass, "pl-9", variant === "sidebar" && "h-10 pr-9 text-sm")}
+        className={cn(inputClass, "peer pl-9", variant === "sidebar" && "h-10 pr-9 text-sm")}
         endpoint={(text) => `/admin/search/suggest?q=${encodeURIComponent(text)}`}
         toGroups={suggestionGroups}
         footer={(text) => ({
@@ -66,7 +66,7 @@ export function AdminSearchBox({
       {variant === "sidebar" && (
         <kbd
           aria-hidden
-          className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded border border-border px-1.5 font-mono text-xs text-muted-foreground"
+          className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded border border-border px-1.5 font-mono text-xs text-muted-foreground peer-[:not(:placeholder-shown)]:hidden"
         >
           /
         </kbd>
