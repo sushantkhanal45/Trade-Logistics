@@ -10,8 +10,19 @@ import { useCart } from "@/store/cart";
 import { getCartProducts } from "@/actions/cart";
 import { ProductImage } from "@/components/product/ProductImage";
 import { QuantityStepper } from "./QuantityStepper";
+import { EstimateCard } from "./EstimateCard";
+import type { Estimate, EstimateText } from "./estimate";
 
-type Labels = {
+type Labels = EstimateText & {
+  estimateFor: string;
+  priceOnRequestNote: string;
+  shareTitle: string;
+  shareText: string;
+  shareWhatsApp: string;
+  download: string;
+  downloading: string;
+  sendForm: string;
+  sendFormHint: string;
   title: string;
   empty: string;
   browse: string;
@@ -36,7 +47,19 @@ type Labels = {
 
 const subscribe = () => () => {};
 
-export function CartView({ locale, labels: t }: { locale: Locale; labels: Labels }) {
+export function CartView({
+  locale,
+  labels: t,
+  firmName,
+  address,
+  whatsappNumber,
+}: {
+  locale: Locale;
+  labels: Labels;
+  firmName: string;
+  address: string;
+  whatsappNumber: string | null;
+}) {
   const items = useCart((s) => s.items);
   const setQuantity = useCart((s) => s.setQuantity);
   const remove = useCart((s) => s.remove);
@@ -76,7 +99,7 @@ export function CartView({ locale, labels: t }: { locale: Locale; labels: Labels
             <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
           </Link>
           <Link
-            href={`/${locale}/quote`}
+            href={`/${locale}/contact?topic=buying`}
             className="btn btn-outline btn-lg"
           >
             {t.quoteInstead}
@@ -96,8 +119,23 @@ export function CartView({ locale, labels: t }: { locale: Locale; labels: Labels
   const count = items.length;
   const countLabel = (count === 1 ? t.itemOne : t.itemMany).replace("{n}", formatNumber(count, locale));
 
+  // Products that still exist: priced ones with their amount, the rest as "price on request".
+  const estimate: Estimate = {
+    locale,
+    firmName,
+    address,
+    date: new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(new Date()),
+    lines: lines.flatMap(({ item, product, sellable, total }) =>
+      product
+        ? [{ name: product.name, unit: product.unit, quantity: item.quantity, rate: sellable ? product.price : null, amount: total }]
+        : [],
+    ),
+    total: subtotal,
+    text: t,
+  };
+
   return (
-    <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px] lg:items-start">
+    <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_420px] lg:items-start">
       <div>
         <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
           {lines.map(({ item, product, sellable, total }) => (
@@ -126,6 +164,8 @@ export function CartView({ locale, labels: t }: { locale: Locale; labels: Labels
                       <p className="mt-0.5 text-sm text-muted-foreground">
                         {formatNpr(product!.price!, locale)} {t.per} {product!.unit}
                       </p>
+                    ) : product ? (
+                      <p className="mt-0.5 text-sm text-muted-foreground">{t.priceOnRequestNote}</p>
                     ) : (
                       <p className="mt-0.5 text-sm text-destructive">{t.unavailable}</p>
                     )}
@@ -154,40 +194,49 @@ export function CartView({ locale, labels: t }: { locale: Locale; labels: Labels
             </li>
           ))}
         </ul>
-        <Link
-          href={`/${locale}/products`}
-          className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary hover:underline"
-        >
-          <ArrowLeft aria-hidden className="size-4" strokeWidth={2} />
-          {t.continueShopping}
-        </Link>
+
+        <div className="surface mt-5 p-5 md:p-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <div>
+              <h2 className="text-lg font-semibold">{t.summaryTitle}</h2>
+              <p className="text-sm text-muted-foreground">{countLabel}</p>
+            </div>
+            <div className="text-right">
+              <p className="text-sm text-muted-foreground">{t.subtotal}</p>
+              <p className="text-2xl font-bold tabular-nums">{formatNpr(subtotal, locale)}</p>
+            </div>
+          </div>
+          <p className="mt-4 border-t border-border pt-4 text-sm text-muted-foreground">
+            {t.deliveryNote} {t.estimateNote}
+          </p>
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <Link
+              href={`/${locale}/products`}
+              className="link-more"
+            >
+              <ArrowLeft aria-hidden className="size-4" strokeWidth={2} />
+              {t.continueShopping}
+            </Link>
+            {subtotal > 0 && (
+              <div className="flex flex-col items-stretch gap-1.5 sm:items-end">
+                <Link href={`/${locale}/checkout`} className="btn btn-accent btn-lg">
+                  {t.checkout}
+                  <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
+                </Link>
+                <p className="text-center text-xs text-muted-foreground sm:text-right">{t.noAccount}</p>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
-      <aside className="rounded-2xl border border-border bg-card p-6 lg:sticky lg:top-24">
-        <h2 className="text-lg font-semibold">{t.summaryTitle}</h2>
-        <p className="text-sm text-muted-foreground">{countLabel}</p>
-        <div className="mt-5 flex items-baseline justify-between gap-4 border-t border-border pt-5">
-          <p className="font-medium">{t.subtotal}</p>
-          <p className="text-2xl font-bold tabular-nums">{formatNpr(subtotal, locale)}</p>
-        </div>
-        <p className="mt-3 text-sm text-muted-foreground">{t.deliveryNote}</p>
-        <p className="mt-1 text-sm text-muted-foreground">{t.estimateNote}</p>
-        {subtotal > 0 && (
-          <Link
-            href={`/${locale}/checkout`}
-            className="btn btn-accent btn-lg mt-6 w-full"
-          >
-            {t.checkout}
-            <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
-          </Link>
-        )}
-        <p className="mt-3 text-center text-xs text-muted-foreground">{t.noAccount}</p>
-        <Link
-          href={`/${locale}/quote?from=cart`}
-          className="mt-4 flex min-h-11 items-center justify-center border-t border-border pt-4 text-center text-sm font-medium text-primary hover:underline"
-        >
-          {t.quoteInstead}
-        </Link>
+      <aside className="lg:sticky lg:top-24">
+        <EstimateCard
+          estimate={estimate}
+          labels={t}
+          whatsappNumber={whatsappNumber}
+          formHref={`/${locale}/contact?topic=buying&from=cart`}
+        />
       </aside>
     </div>
   );
@@ -196,7 +245,7 @@ export function CartView({ locale, labels: t }: { locale: Locale; labels: Labels
 /** Same shape as the loaded cart, so nothing jumps when the products arrive. */
 function CartSkeleton({ label }: { label: string }) {
   return (
-    <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]" aria-busy="true">
+    <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_420px]" aria-busy="true">
       <p className="sr-only">{label}</p>
       <div className="divide-y divide-border rounded-2xl border border-border bg-card">
         {[0, 1].map((i) => (
@@ -210,7 +259,7 @@ function CartSkeleton({ label }: { label: string }) {
           </div>
         ))}
       </div>
-      <div className="h-64 animate-pulse rounded-2xl border border-border bg-card" />
+      <div className="h-96 animate-pulse rounded-2xl border border-border bg-card" />
     </div>
   );
 }

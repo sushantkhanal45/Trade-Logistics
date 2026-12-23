@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
   // Product photos are resized and converted by Cloudinary, not by the Next.js server.
   images: { loader: "custom", loaderFile: "./src/lib/image-loader.ts" },
   partialPrefetching: true,
+  // Request a Quote is now the "Buying products" topic of the contact form. The visitor's
+  // query (?product=…, ?from=cart) is passed through to the contact page.
+  async redirects() {
+    return [{ source: "/:lang(en|ne)/quote", destination: "/:lang/contact?topic=buying", permanent: true }];
+  },
   turbopack: {
     rules: {
       "*.css": {

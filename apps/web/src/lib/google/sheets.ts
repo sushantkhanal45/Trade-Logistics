@@ -13,7 +13,7 @@ export const sheetsConfigured = () => Boolean(scriptUrl() && scriptSecret());
 type Reply = { ok: true; action: "added" | "updated" } | { ok: false; error: string };
 
 /**
- * Writes the row whose reference number (column B) matches `key`, or appends one.
+ * Writes the row whose reference number (column C; column A is the owner's "Seen" tick) matches `key`, or appends one.
  * Throws on any failure so the outbox retries it later.
  */
 export async function upsertSheetRow(

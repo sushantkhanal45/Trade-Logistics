@@ -276,7 +276,7 @@ export default async function AboutPage() {
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">
             <Link
-              href={`/${locale}/quote`}
+              href={`/${locale}/contact?topic=buying`}
               className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-card px-6 font-semibold text-primary-hover transition-colors duration-200 hover:bg-muted"
             >
               {dict.products.requestQuote}

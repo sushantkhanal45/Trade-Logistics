@@ -12,6 +12,13 @@ export type InquiryType = (typeof INQUIRY_TYPES)[number];
 
 export const isInquiryType = (v: unknown): v is InquiryType => (INQUIRY_TYPES as readonly unknown[]).includes(v);
 
+/** The contact-form topic each type stands for, as staff see it. */
+export const INQUIRY_TYPE_LABELS: Record<InquiryType, string> = {
+  BUYING: "Buying products",
+  TRADE: "Import & export",
+  CONTACT: "Something else",
+};
+
 export type TradeDetails = { goods: string | null; quantity: string | null; origin: string | null; destination: string | null };
 
 export type InquiryRow = {

@@ -95,7 +95,7 @@ async function ProductContent({ params }: { params: Props["params"] }) {
       .replace("{unit}", product.unit)
       .replace("{url}", pageUrl),
   );
-  const quoteHref = `/${locale}/quote?product=${encodeURIComponent(product.slug)}`;
+  const quoteHref = `/${locale}/contact?topic=buying&product=${encodeURIComponent(product.slug)}`;
   const categoryHref = `/${locale}/products/${category}`;
   const minOrder = product.minQty ? `${formatNumber(product.minQty, locale)} × ${product.unit}` : null;
   // Latin headings are set tight; Devanagari needs room for vowel signs above and below.

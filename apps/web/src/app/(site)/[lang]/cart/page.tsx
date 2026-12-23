@@ -2,6 +2,9 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { CartView } from "@/components/cart/CartView";
 import { privatePage } from "@/lib/seo";
 import { CheckoutSteps } from "@/components/cart/CheckoutSteps";
+import { site } from "@/config/site";
+import { getContactNumbers } from "@/lib/contact";
+import { mainWhatsApp } from "@/lib/contact-numbers";
 
 export async function generateMetadata() {
   const dict = await getDictionary();
@@ -12,6 +15,7 @@ export default async function CartPage() {
   const locale = await getLocale();
   const dict = await getDictionary();
   const p = dict.products;
+  const whatsappNumber = mainWhatsApp(await getContactNumbers());
 
   return (
     <div className="shell py-6 md:py-10">
@@ -21,6 +25,9 @@ export default async function CartPage() {
       </div>
       <CartView
         locale={locale}
+        firmName={site.name[locale]}
+        address={dict.footer.address}
+        whatsappNumber={whatsappNumber}
         labels={{
           ...dict.cart,
           per: p.per,

@@ -1,12 +1,15 @@
-import Link from "next/link";
+import { Suspense } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
-import { getDictionary, getLocale } from "@/i18n/dictionaries";
+import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
+import type { Locale } from "@/i18n/config";
+import { getQuoteProductOptions } from "@/lib/quote";
+import { isContactTopic } from "@/lib/validation/contact";
 import { site } from "@/config/site";
 import { whatsappLink } from "@/lib/whatsapp";
 import { getContactNumbers } from "@/lib/contact";
 import { displayNumber, mainCall, mainWhatsApp } from "@/lib/contact-numbers";
 import { ContactForm } from "@/components/contact/ContactForm";
-import { PageIntro } from "@/components/content/PageIntro";
+import { PageIntro, Steps } from "@/components/content/PageIntro";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
@@ -14,7 +17,7 @@ export async function generateMetadata() {
   return pageMetadata({ path: "/contact", title: dict.contact.title, description: dict.contact.intro });
 }
 
-export default async function ContactPage() {
+export default async function ContactPage({ searchParams }: PageProps<"/[lang]/contact">) {
   const locale = await getLocale();
   const dict = await getDictionary();
   const t = dict.contact;
@@ -30,11 +33,18 @@ export default async function ContactPage() {
       <PageIntro title={t.title} intro={t.intro} />
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px] lg:gap-12">
-        <section aria-labelledby="contact-form-title" className="rounded-2xl border border-border bg-card p-6 md:p-8">
-          <h2 id="contact-form-title" className="mb-2 text-2xl">
+        <section aria-labelledby="contact-form-title">
+          <h2 id="contact-form-title" className="sr-only">
             {t.formTitle}
           </h2>
-          <ContactForm labels={t} />
+          <Suspense fallback={<FormSkeleton />}>
+            <ContactFormWithParams
+              searchParams={searchParams}
+              locale={locale}
+              dict={dict}
+              whatsappNumber={mainWhatsApp(numbers)}
+            />
+          </Suspense>
         </section>
 
         <div className="space-y-6">
@@ -109,17 +119,13 @@ export default async function ContactPage() {
             )}
           </section>
 
-          <section aria-labelledby="contact-quote-title" className="rounded-2xl bg-primary-hover p-6 text-on-primary">
-            <h2 id="contact-quote-title" className="text-xl">
-              {t.quoteTitle}
+          <section aria-labelledby="contact-next-title" className="rounded-2xl bg-primary-hover p-6 text-on-primary">
+            <h2 id="contact-next-title" className="text-xl">
+              {t.nextTitle}
             </h2>
-            <p className="mt-2 text-sm text-white/80">{t.quoteText}</p>
-            <Link
-              href={`/${locale}/quote`}
-              className="mt-5 inline-flex h-11 items-center rounded-full bg-card px-5 font-semibold text-primary transition-colors duration-200 hover:bg-muted"
-            >
-              {t.quoteCta}
-            </Link>
+            <div className="mt-6">
+              <Steps steps={t.next} tone="dark" />
+            </div>
           </section>
         </div>
       </div>
@@ -154,6 +160,52 @@ function DetailRow({ icon, label, children }: { icon: React.ReactNode; label: st
       <div>
         <dt className="text-sm text-muted-foreground">{label}</dt>
         <dd className="mt-0.5">{children}</dd>
+      </div>
+    </div>
+  );
+}
+
+/** Reads ?topic=, ?product= and ?from=cart, so links from product pages and the cart open the right form. */
+async function ContactFormWithParams({
+  searchParams,
+  locale,
+  dict,
+  whatsappNumber,
+}: {
+  searchParams: PageProps<"/[lang]/contact">["searchParams"];
+  locale: Locale;
+  dict: Dictionary;
+  whatsappNumber: string | null;
+}) {
+  const [params, options] = await Promise.all([searchParams, getQuoteProductOptions(locale)]);
+  const slug = typeof params.product === "string" ? params.product : undefined;
+  const product = slug ? options.find((o) => o.slug === slug) : undefined;
+  const fromCart = params.from === "cart";
+  const topic = isContactTopic(params.topic) ? params.topic : product || fromCart ? "buying" : "other";
+  const t = dict.contact;
+
+  return (
+    <ContactForm
+      labels={t}
+      options={options}
+      initialTopic={topic}
+      initialMessage={product ? `${t.prefillIntro}\n- ${product.name} (${product.unit})\n` : undefined}
+      fromCart={fromCart}
+      whatsappNumber={whatsappNumber}
+    />
+  );
+}
+
+function FormSkeleton() {
+  return (
+    <div aria-hidden className="animate-pulse space-y-5">
+      <div className="h-4 w-56 rounded bg-muted" />
+      <div className="surface grid gap-5 p-5 sm:grid-cols-2 md:p-7">
+        <div className="h-12 rounded-md bg-muted sm:col-span-2" />
+        <div className="h-12 rounded-md bg-muted" />
+        <div className="h-12 rounded-md bg-muted" />
+        <div className="h-12 rounded-md bg-muted sm:col-span-2" />
+        <div className="h-32 rounded-md bg-muted sm:col-span-2" />
       </div>
     </div>
   );

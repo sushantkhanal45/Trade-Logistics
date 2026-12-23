@@ -3,7 +3,12 @@ import { Schema, model, models, type InferSchemaType, type Model } from "mongoos
 import { LEAD_STATUSES } from "./enums";
 
 export { LEAD_STATUSES };
-export const INQUIRY_TYPES = ["CONTACT", "TRADE"] as const;
+/**
+ * Which topic the visitor chose on the contact form: CONTACT = "Something else",
+ * TRADE = "Import / export", BUYING = "Buying products". (TRADE records from the old
+ * import-export form may also carry `details`.)
+ */
+export const INQUIRY_TYPES = ["CONTACT", "TRADE", "BUYING"] as const;
 
 const quoteItemSchema = new Schema(
   {

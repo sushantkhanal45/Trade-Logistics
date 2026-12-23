@@ -91,7 +91,7 @@ export async function buildEmail(template: EmailTemplate, id: string, payload: B
   if (template === "owner.inquiry") {
     const e = await InquiryModel.findById(id).lean();
     if (!e) return null;
-    const kind = e.type === "TRADE" ? "Trade enquiry" : "Enquiry";
+    const kind = e.type === "TRADE" ? "Import / export enquiry" : e.type === "BUYING" ? "Buying enquiry" : "Enquiry";
     const { html, text } = layout({
       lang: "en",
       heading: `${kind} ${e.refNo}`,

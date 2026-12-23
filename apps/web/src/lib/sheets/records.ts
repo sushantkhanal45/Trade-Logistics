@@ -9,7 +9,10 @@ import { LEAD_STATUS_LABELS } from "@/models/enums";
 // Rows are always built from the record as it is now, so a sync that runs late or
 // twice still writes the right thing.
 
-/** PRD FR-17 column list. Column B (reference) is the key rows are found by. */
+/**
+ * PRD FR-17 column list. In the sheet these start at column B: column A is the owner's
+ * "Seen" checkbox, added by apps-script/Code.gs, so the reference (key) is in column C.
+ */
 export const SHEET_HEADERS = [
   "Record type",
   "Reference no.",
@@ -75,7 +78,7 @@ export async function sheetRecord(entity: SheetEntity, id: string): Promise<Shee
       tab: tabFor(q.refNo),
       refNo: q.refNo,
       row: toRow({
-        "Record type": "Quote request",
+        "Record type": "Contact: Buying products",
         "Reference no.": q.refNo,
         "Date and time": stamp(q.createdAt),
         Name: q.name,
@@ -99,7 +102,7 @@ export async function sheetRecord(entity: SheetEntity, id: string): Promise<Shee
       tab: tabFor(i.refNo),
       refNo: i.refNo,
       row: toRow({
-        "Record type": trade ? "Trade inquiry" : "Contact",
+        "Record type": trade ? "Contact: Import / export" : i.type === "BUYING" ? "Contact: Buying products" : "Contact: Something else",
         "Reference no.": i.refNo,
         "Date and time": stamp(i.createdAt),
         Name: i.name,
