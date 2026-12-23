@@ -1,0 +1,48 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Check, ShoppingCart } from "lucide-react";
+import { useCart } from "@/store/cart";
+import { cn } from "@/lib/utils";
+
+/**
+ * "Add to cart" on a product card, so buyers can fill the cart from a list without
+ * opening each product. Adds the minimum order (or 1); the quantity can be changed in the cart.
+ */
+export function CardAddToCart({
+  productId,
+  quantity,
+  labels,
+}: {
+  productId: string;
+  quantity: number;
+  labels: { add: string; added: string };
+}) {
+  const add = useCart((s) => s.add);
+  const [added, setAdded] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        add(productId, quantity);
+        setAdded(true);
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => setAdded(false), 2000);
+      }}
+      className={cn(
+        "btn btn-sm h-auto min-h-11 w-full whitespace-normal px-3 text-center leading-tight",
+        added ? "btn-primary" : "btn-accent",
+      )}
+    >
+      {added ? (
+        <Check aria-hidden className="size-4 shrink-0" strokeWidth={2.25} />
+      ) : (
+        <ShoppingCart aria-hidden className="size-4 shrink-0" strokeWidth={2} />
+      )}
+      <span aria-live="polite">{added ? labels.added : labels.add}</span>
+    </button>
+  );
+}
