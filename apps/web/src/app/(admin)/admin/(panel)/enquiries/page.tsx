@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { isInquiryType, listInquiries, type InquiryType } from "@/lib/admin/inquiries";
+import { INQUIRY_TYPE_LABELS, isInquiryType, listInquiries, type InquiryType } from "@/lib/admin/inquiries";
+import { INQUIRY_TYPES } from "@/models";
 import { isLeadTab, LEADS_PAGE_SIZE, type LeadTab } from "@/lib/admin/leads";
 import { formatDateTime } from "@/lib/admin/format";
 import { inputClass } from "@/components/admin/form";
@@ -54,7 +55,7 @@ async function EnquiryInbox({ searchParams }: Pick<PageProps<"/admin/enquiries">
     return qs ? `/admin/enquiries?${qs}` : "/admin/enquiries";
   };
 
-  const kind = type === "TRADE" ? "import & export " : type === "CONTACT" ? "contact " : "";
+  const kind = type ? `${INQUIRY_TYPE_LABELS[type].toLowerCase()} ` : "";
 
   return (
     <>
@@ -77,8 +78,11 @@ async function EnquiryInbox({ searchParams }: Pick<PageProps<"/admin/enquiries">
           <span className="sr-only">Type</span>
           <FilterSelect name="type" defaultValue={type ?? ""} className={cn(inputClass, "sm:w-48")}>
             <option value="">All types</option>
-            <option value="TRADE">Import & export</option>
-            <option value="CONTACT">Contact form</option>
+            {INQUIRY_TYPES.map((v) => (
+              <option key={v} value={v}>
+                {INQUIRY_TYPE_LABELS[v]}
+              </option>
+            ))}
           </FilterSelect>
         </label>
       </LeadSearch>

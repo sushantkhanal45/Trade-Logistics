@@ -9,7 +9,10 @@ import { LEAD_STATUS_LABELS } from "@/models/enums";
 // Rows are always built from the record as it is now, so a sync that runs late or
 // twice still writes the right thing.
 
-/** PRD FR-17 column list. Column B (reference) is the key rows are found by. */
+/**
+ * PRD FR-17 column list. In the sheet these start at column B: column A is the owner's
+ * "Seen" checkbox, added by apps-script/Code.gs, so the reference (key) is in column C.
+ */
 export const SHEET_HEADERS = [
   "Record type",
   "Reference no.",
@@ -36,9 +39,29 @@ export const SHEET_HEADERS = [
   "Notes",
 ] as const;
 
+/**
+ * Contact-form messages go to their own monthly tab ("2026-12 Dec Contact") with the
+ * contact form's fields. The reference is the second column, so in the sheet it is in
+ * column C again (after the "Seen" tick), where Code.gs looks for it.
+ */
+export const CONTACT_SHEET_HEADERS = [
+  "Topic",
+  "Reference no.",
+  "Date and time",
+  "Name",
+  "Mobile",
+  "Email",
+  "Message",
+  "Status",
+] as const;
+
 type Column = (typeof SHEET_HEADERS)[number];
+type ContactColumn = (typeof CONTACT_SHEET_HEADERS)[number];
 export type SheetEntity = "QuoteRequest" | "Inquiry" | "Order";
-export type SheetRecord = { tab: string; refNo: string; row: (string | number)[] };
+export type SheetRecord = { tab: string; refNo: string; headers: readonly string[]; row: (string | number)[] };
+
+/** The contact form's topic as the owner reads it. */
+const CONTACT_TOPIC_LABELS = { BUYING: "Buying products", TRADE: "Import / export", CONTACT: "Something else" } as const;
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -62,6 +85,10 @@ function toRow(values: Partial<Record<Column, string | number | null | undefined
   return SHEET_HEADERS.map((h) => values[h] ?? "");
 }
 
+function toContactRow(values: Partial<Record<ContactColumn, string | number | null | undefined>>): (string | number)[] {
+  return CONTACT_SHEET_HEADERS.map((h) => values[h] ?? "");
+}
+
 const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
 
 /** The row for one record, or null if it no longer exists (nothing to write). */
@@ -74,8 +101,9 @@ export async function sheetRecord(entity: SheetEntity, id: string): Promise<Shee
     return {
       tab: tabFor(q.refNo),
       refNo: q.refNo,
+      headers: SHEET_HEADERS,
       row: toRow({
-        "Record type": "Quote request",
+        "Record type": "Contact: Buying products",
         "Reference no.": q.refNo,
         "Date and time": stamp(q.createdAt),
         Name: q.name,
@@ -93,26 +121,26 @@ export async function sheetRecord(entity: SheetEntity, id: string): Promise<Shee
   if (entity === "Inquiry") {
     const i = await InquiryModel.findById(id).lean();
     if (!i) return null;
+    // Enquiries from the old import-export form also carried goods and route details.
     const d = i.details;
-    const trade = i.type === "TRADE";
+    const trade = d?.goods
+      ? [d.goods, d.quantity && `quantity ${d.quantity}`, d.origin && `from ${d.origin}`, d.destination && `to ${d.destination}`]
+          .filter(Boolean)
+          .join(", ")
+      : "";
     return {
-      tab: tabFor(i.refNo),
+      tab: `${tabFor(i.refNo)} Contact`,
       refNo: i.refNo,
-      row: toRow({
-        "Record type": trade ? "Trade inquiry" : "Contact",
+      headers: CONTACT_SHEET_HEADERS,
+      row: toContactRow({
+        Topic: CONTACT_TOPIC_LABELS[i.type],
         "Reference no.": i.refNo,
         "Date and time": stamp(i.createdAt),
-        Name: i.name,
+        Name: i.businessName ? `${i.name} (${i.businessName})` : i.name,
         Mobile: i.mobile,
         Email: i.email,
-        "Business name": i.businessName,
-        "Products and quantities": trade
-          ? [d?.goods, d?.quantity && `quantity ${d.quantity}`, d?.origin && `from ${d.origin}`, d?.destination && `to ${d.destination}`]
-              .filter(Boolean)
-              .join(", ")
-          : "",
+        Message: trade ? `${trade}\n${i.message}` : i.message,
         Status: LEAD_STATUS_LABELS[i.status],
-        Notes: i.message,
       }),
     };
   }
@@ -127,6 +155,7 @@ export async function sheetRecord(entity: SheetEntity, id: string): Promise<Shee
   return {
     tab: tabFor(o.orderNo),
     refNo: o.orderNo,
+    headers: SHEET_HEADERS,
     row: toRow({
       "Record type": "Order",
       "Reference no.": o.orderNo,

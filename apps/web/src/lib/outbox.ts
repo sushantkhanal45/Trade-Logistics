@@ -5,7 +5,7 @@ import { emailConfigured, sendEmail } from "./email/resend";
 import { buildEmail, isEmailTemplate, type BuyerOrderPayload, type EmailTemplate } from "./email/messages";
 import { open, seal, secretBoxConfigured } from "./secret-box";
 import { sheetsConfigured, upsertSheetRow } from "./google/sheets";
-import { markSynced, sheetRecord, SHEET_HEADERS, type SheetEntity } from "./sheets/records";
+import { markSynced, sheetRecord, type SheetEntity } from "./sheets/records";
 import { OutboxJobModel, OutboxLockModel, type OutboxJob, type OutboxKind } from "@/models";
 
 /*
@@ -86,7 +86,7 @@ async function run(job: Pick<OutboxJob, "kind" | "key" | "payload">): Promise<vo
       const [entity, id] = key.split(":") as [SheetEntity, string];
       const record = await sheetRecord(entity, id);
       if (!record) return; // deleted since; nothing to write
-      await upsertSheetRow(record.tab, record.refNo, SHEET_HEADERS, record.row);
+      await upsertSheetRow(record.tab, record.refNo, record.headers, record.row);
       await markSynced(entity, id);
       return;
     }

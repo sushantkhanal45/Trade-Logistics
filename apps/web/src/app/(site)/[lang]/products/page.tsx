@@ -174,7 +174,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[lang]/
         </section>
 
         <div className="mt-14 md:mt-20">
-          <QuoteBanner href={`/${locale}/quote`} title={t.cantFindTitle} text={t.cantFindText} cta={t.requestQuote} />
+          <QuoteBanner href={`/${locale}/contact?topic=buying`} title={t.cantFindTitle} text={t.cantFindText} cta={t.requestQuote} />
         </div>
       </div>
     </>
@@ -233,7 +233,7 @@ async function SearchResults({
         <div className="mt-6 flex flex-col items-start gap-4 rounded-lg border border-dashed border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-xl text-muted-foreground">{t.noResults}</p>
           <Link
-            href={`/${locale}/quote`}
+            href={`/${locale}/contact?topic=buying`}
             className="inline-flex h-11 shrink-0 items-center rounded-md border border-border px-5 font-semibold transition-colors duration-200 hover:border-primary hover:text-primary"
           >
             {t.requestQuote}

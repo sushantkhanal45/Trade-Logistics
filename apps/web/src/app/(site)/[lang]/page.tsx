@@ -93,7 +93,7 @@ export default async function HomePage() {
                 {t.browse}
                 <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
               </Link>
-              <Link href={`/${locale}/quote`} className="btn btn-glass h-12 px-4 sm:px-6">
+              <Link href={`/${locale}/contact?topic=buying`} className="btn btn-glass h-12 px-4 sm:px-6">
                 {t.requestQuote}
               </Link>
             </div>
@@ -119,7 +119,7 @@ export default async function HomePage() {
         {/* Side cards: a row under the banner on tablets, a column beside it on laptops.
             Phones skip them: the banner already offers a quote, and the floating button opens WhatsApp. */}
         <div className="hidden gap-3 sm:grid sm:grid-cols-2 md:gap-4 lg:grid-cols-1 lg:grid-rows-2">
-          <Link href={`/${locale}/quote`} className="lift group flex flex-col justify-between rounded-2xl bg-sand p-5 xl:p-6">
+          <Link href={`/${locale}/contact?topic=buying`} className="lift group flex flex-col justify-between rounded-2xl bg-sand p-5 xl:p-6">
             <span>
               <span className="grid size-11 place-items-center rounded-full bg-card text-brass-deep">
                 <FileText aria-hidden className="size-5" strokeWidth={1.75} />
@@ -261,7 +261,7 @@ export default async function HomePage() {
           // Shown until the admin adds categories.
           <div className="surface mt-6 flex flex-col items-start gap-5 border-dashed p-6 sm:flex-row sm:items-center sm:justify-between md:p-8">
             <p className="max-w-xl text-muted-foreground">{t.categoriesEmpty}</p>
-            <Link href={`/${locale}/quote`} className="btn btn-primary btn-lg shrink-0">
+            <Link href={`/${locale}/contact?topic=buying`} className="btn btn-primary btn-lg shrink-0">
               {t.requestQuote}
             </Link>
           </div>
@@ -339,11 +339,11 @@ export default async function HomePage() {
               ))}
             </ol>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href={`/${locale}/import-export`} className="btn btn-primary btn-lg">
+              <Link href={`/${locale}/contact?topic=trade`} className="btn btn-primary btn-lg">
                 {t.tradeCta}
                 <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
               </Link>
-              <Link href={`/${locale}/quote`} className="btn btn-outline btn-lg">
+              <Link href={`/${locale}/contact?topic=buying`} className="btn btn-outline btn-lg">
                 {t.requestQuote}
               </Link>
             </div>

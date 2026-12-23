@@ -1,7 +1,7 @@
-import { ArrowDownLeft, ArrowUpRight, Warehouse, type LucideIcon } from "lucide-react";
-import { getDictionary } from "@/i18n/dictionaries";
+import Link from "next/link";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Warehouse, type LucideIcon } from "lucide-react";
+import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { PageIntro, Steps } from "@/components/content/PageIntro";
-import { TradeInquiryForm } from "@/components/trade/TradeInquiryForm";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
@@ -12,6 +12,7 @@ export async function generateMetadata() {
 const serviceIcons: LucideIcon[] = [ArrowDownLeft, ArrowUpRight, Warehouse];
 
 export default async function ImportExportPage() {
+  const locale = await getLocale();
   const dict = await getDictionary();
   const t = dict.importExport;
 
@@ -63,16 +64,26 @@ export default async function ImportExportPage() {
         </section>
       </div>
 
-      <section id="inquiry" aria-labelledby="ie-form" className="mt-14 scroll-mt-24">
-        <div className="mb-6 border-t border-border pt-10">
+      {/* The inquiry form now lives on the contact page ("Import / export" topic); #inquiry still lands here. */}
+      <section
+        id="inquiry"
+        aria-labelledby="ie-form"
+        className="mt-14 flex scroll-mt-24 flex-col gap-6 rounded-xl border border-border bg-sand p-6 md:flex-row md:items-center md:justify-between md:p-8"
+      >
+        <div className="max-w-2xl">
           <span aria-hidden className="block h-px w-10 bg-brass" />
           <h2 id="ie-form" className="mt-4 text-2xl md:text-3xl">
             {t.formTitle}
           </h2>
+          <p className="mt-3 text-muted-foreground">{t.ctaText}</p>
         </div>
-        <div className="max-w-3xl">
-          <TradeInquiryForm labels={t} />
-        </div>
+        <Link
+          href={`/${locale}/contact?topic=trade`}
+          className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-6 font-semibold text-on-primary transition-colors duration-200 hover:bg-primary-hover"
+        >
+          {t.ctaButton}
+          <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
+        </Link>
       </section>
     </div>
   );

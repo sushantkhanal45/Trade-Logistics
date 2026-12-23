@@ -25,7 +25,7 @@ export async function Header({ locale, dict, numbers }: { locale: Locale; dict: 
   const delivery = { href: `/${locale}/delivery`, label: dict.nav.delivery };
   const about = { href: `/${locale}/about`, label: dict.nav.about };
   const contact = { href: `/${locale}/contact`, label: dict.nav.contact };
-  const quote = { href: `/${locale}/quote`, label: dict.nav.quote };
+  const quote = { href: `/${locale}/contact?topic=buying`, label: dict.nav.quote };
 
   const links = [products, importExport, delivery, about, contact];
   const count = (n: number) =>
