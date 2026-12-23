@@ -54,6 +54,10 @@ async function listed(page: Page): Promise<string[]> {
   return rows.filter((n) => names.includes(n));
 }
 
+/** Retries until the table shows these orders: the URL changes before the new rows arrive. */
+const expectListed = (page: Page, expected: unknown) =>
+  expect.poll(() => listed(page)).toEqual(expected);
+
 test("filter orders by date, country and payment method", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   // The form streams in behind a placeholder copy; wait for the page to settle first.
@@ -70,42 +74,42 @@ test("filter orders by date, country and payment method", async ({ page }) => {
   await page.locator("input[name=to]").fill("2025-03-31");
   await page.getByRole("button", { name: "Apply" }).click();
   await page.waitForURL(/from=2025-03-01/);
-  expect(await listed(page)).toEqual(["Filter Last Minute March", "Filter Nepal Cash", "Filter India Mid March", "Filter Nepal Early March"]);
+  await expectListed(page, ["Filter Last Minute March", "Filter Nepal Cash", "Filter India Mid March", "Filter Nepal Early March"]);
   await expect(page.getByText("4 orders: placed 1 Mar 2025 to 31 Mar 2025")).toBeVisible();
   // Tab counts follow the filters, so "All" counts only these four.
   await expect(page.getByRole("link", { name: /^All\s*4$/ })).toBeVisible();
 
   // Country: India is offered because it has orders.
+  // The dropdowns apply as soon as an option is picked; no Apply click.
   await page.locator("select[name=country]").selectOption("IN");
-  await page.getByRole("button", { name: "Apply" }).click();
   await page.waitForURL(/country=IN/);
-  expect(await listed(page)).toEqual(["Filter India Mid March"]);
+  await expectListed(page, ["Filter India Mid March"]);
 
   await page.locator("select[name=country]").selectOption("ABROAD");
-  await page.getByRole("button", { name: "Apply" }).click();
   await page.waitForURL(/country=ABROAD/);
-  expect(await listed(page)).toEqual(["Filter India Mid March"]);
+  await expectListed(page, ["Filter India Mid March"]);
 
   // Payment method, within Nepal.
   await page.locator("select[name=country]").selectOption("NP");
+  await page.waitForURL(/country=NP/);
   await page.locator("select[name=method]").selectOption("CASH");
-  await page.getByRole("button", { name: "Apply" }).click();
-  await page.waitForURL(/method=CASH/);
-  expect(await listed(page)).toEqual(["Filter Nepal Cash"]);
+  await page.waitForURL(/country=NP.*method=CASH|method=CASH.*country=NP/);
+  await expectListed(page, ["Filter Nepal Cash"]);
   await expect(page.getByText("1 order: Nepal · placed 1 Mar 2025 to 31 Mar 2025 · paid in cash")).toBeVisible();
 
   // Changing tab keeps the filters.
   await page.getByRole("link", { name: /^Closed/ }).click();
   await page.waitForURL(/view=CLOSED.*method=CASH|method=CASH.*view=CLOSED/);
-  expect(await listed(page)).toEqual(["Filter Nepal Cash"]);
+  await expectListed(page, ["Filter Nepal Cash"]);
 
   // A single day, and a search on top of the filters.
   await page.locator("select[name=method]").selectOption("");
+  await page.waitForURL((u) => !u.searchParams.has("method"));
   await page.locator("input[name=from]").fill("2025-04-01");
   await page.locator("input[name=to]").fill("2025-04-01");
   await page.getByRole("button", { name: "Apply" }).click();
   await page.waitForURL(/from=2025-04-01/);
-  expect(await listed(page)).toEqual(["Filter Just After March"]);
+  await expectListed(page, ["Filter Just After March"]);
   // Scoped to the page: the sidebar has the admin-wide search box too.
   await page.getByRole("main").locator("input[name=q]").fill("Nobody By This Name");
   await page.getByRole("button", { name: "Apply" }).click();
@@ -114,8 +118,8 @@ test("filter orders by date, country and payment method", async ({ page }) => {
   // Clearing the search keeps the filters; clearing the filters keeps the tab.
   await page.getByRole("link", { name: "Clear search" }).click();
   await page.waitForURL((u) => !u.searchParams.has("q") && u.searchParams.get("from") === "2025-04-01");
-  expect(await listed(page)).toEqual(["Filter Just After March"]);
+  await expectListed(page, ["Filter Just After March"]);
   await page.getByRole("link", { name: "Clear filters" }).click();
   await page.waitForURL((u) => !u.search.includes("from=") && u.search.includes("view=CLOSED"));
-  expect(await listed(page)).toEqual(expect.arrayContaining(names));
+  await expectListed(page, expect.arrayContaining(names));
 });
