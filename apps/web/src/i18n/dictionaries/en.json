@@ -681,6 +681,24 @@
     "nextPay": "To complete it, open your order page, scan our payment QR and send us the transaction ID. Please pay within {hours} hours.",
     "nextConfirm": "We will check availability, freight and export documents, then send you the final total. Nothing to pay yet.",
     "viewOrder": "View your order",
-    "footer": "You received this email because you placed an order with {site}."
+    "footer": "You received this email because you placed an order with {site}.",
+    "invoiceSubject": "Payment received for order {orderNo}",
+    "invoiceHeading": "Payment received: invoice {invoiceNo}",
+    "invoiceIntro": "Hello {name}, we have confirmed your payment of {amount} for order {orderNo}. Your invoice is ready to view or print.",
+    "invoiceNextDelivery": "We will contact you to arrange delivery.",
+    "invoiceNextPickup": "We will let you know when your order is ready for pickup.",
+    "invoiceNo": "Invoice number",
+    "amountPaid": "Amount paid",
+    "rejectedSubject": "Order {orderNo}: we could not find your payment",
+    "rejectedHeading": "We could not find your payment",
+    "rejectedIntro": "Hello {name}, we checked the payment for order {orderNo} but could not find it.",
+    "reason": "Reason",
+    "rejectedNext": "Please check the payment, then send the correct transaction ID on your order page, or message us on WhatsApp.",
+    "totalSubject": "Order {orderNo}: your total is confirmed",
+    "totalHeading": "Your total is confirmed: {total}",
+    "totalIntro": "Hello {name}, we have confirmed the freight and charges for order {orderNo}.",
+    "totalNext": "Please pay within {hours} hours: open your order page, scan our payment QR and send us the transaction ID.",
+    "payNow": "Pay now",
+    "noLink": "Open your order with the link from your order confirmation email or WhatsApp message."
   }
 }

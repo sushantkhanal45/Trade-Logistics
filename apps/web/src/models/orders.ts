@@ -70,6 +70,11 @@ const orderSchema = new Schema(
     sheetSyncedAt: Date,
     /** SHA-256 of the token in the buyer's private order link (no login). */
     accessTokenHash: { type: String, required: true, unique: true },
+    /**
+     * The same token, encrypted with OUTBOX_SECRET, so later emails (invoice, payment not found,
+     * total confirmed) can include the buyer's link. Never read unless asked for.
+     */
+    accessTokenSealed: { type: String, select: false },
   },
   { timestamps: true },
 );

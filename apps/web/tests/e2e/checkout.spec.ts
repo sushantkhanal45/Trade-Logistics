@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import mongoose from "mongoose";
 import en from "../../src/i18n/dictionaries/en.json" with { type: "json" };
 import ne from "../../src/i18n/dictionaries/ne.json" with { type: "json" };
 import { clickUntilAdded } from "./helpers";
@@ -72,6 +73,13 @@ test("Nepal order in English: pay by QR, admin verifies, buyer gets the invoice"
   await expect(invoiceLink).toHaveText(/^INV-\d{4}-\d{2}-\d{5}$/);
   const invoiceNo = (await invoiceLink.textContent())!.trim();
   await admin.close();
+
+  // The buyer gave an email, so confirming the payment queued their invoice email (FR-10).
+  await mongoose.connect(process.env.MONGODB_URI!);
+  const order = await mongoose.connection.collection("orders").findOne({ orderNo });
+  const jobs = await mongoose.connection.collection("outboxjobs").find({ key: { $regex: `^buyer\\.invoice:${order!._id}:` } }).toArray();
+  await mongoose.disconnect();
+  expect(jobs).toHaveLength(1);
 
   // The buyer's page now links to the same invoice.
   await page.goto(orderUrl);

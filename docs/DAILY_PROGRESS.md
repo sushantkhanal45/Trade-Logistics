@@ -6,6 +6,17 @@ Work performed each day. Newest day first.
 
 ## 2026-12-23 (Wed)
 
+### Code: Buyer emails (FR-10)
+- Three new emails to buyers who gave an address, in their language:
+  invoice ready when payment is confirmed, payment not found (with the
+  reason) and total confirmed for foreign orders (with the pay link)
+- Each is queued in the same transaction as the status change and sent by
+  the outbox; it is skipped if the order moved on before sending
+- Orders now keep an encrypted copy of the private link (OUTBOX_SECRET), so
+  later emails can include it; older orders get the email without the button
+- Unit tests for all three emails; checkout browser test checks the invoice
+  email is queued
+
 ### Code: Fixes from the live-site test
 - **Checkout with items that can't be ordered** (e.g. a Nepal-only product with India chosen): **Place order** used to do nothing when pressed. It now announces "Some items can't be ordered as they are…" to screen readers, links that message to the button, and moves focus to the first item's remove button.
 - **Buyer's order page after payment:** delivery said "To be confirmed" while the invoice said 0.00. Once an invoice exists, the page shows the same delivery figure as the invoice, and the total is labelled as confirmed.

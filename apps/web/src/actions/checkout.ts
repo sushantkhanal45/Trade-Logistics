@@ -8,6 +8,7 @@ import { getProductsByIds } from "@/lib/catalog";
 import { findLineProblems, priceLines, type LineProblem } from "@/lib/checkout-lines";
 import { HOME_COUNTRY } from "@/lib/countries";
 import { newAccessToken } from "@/lib/order";
+import { seal, secretBoxConfigured } from "@/lib/secret-box";
 import { nextReference } from "@/lib/reference-number";
 import { fieldErrors, HONEYPOT_FIELD, type FieldErrors } from "@/lib/validation/common";
 import { checkoutSchema } from "@/lib/validation/checkout";
@@ -94,6 +95,8 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
           {
             orderNo,
             accessTokenHash: hash,
+            // Kept encrypted for later emails to the buyer; without the secret, they go without a link.
+            ...(secretBoxConfigured() && { accessTokenSealed: seal({ token }) }),
             // Domestic orders pay now by QR; international ones wait for freight and export checks (FR-19).
             status: domestic ? "PENDING_PAYMENT" : "AWAITING_CONFIRMATION",
             locale: field("locale") === "ne" ? "ne" : "en",

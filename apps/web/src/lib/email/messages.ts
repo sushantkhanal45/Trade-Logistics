@@ -1,6 +1,7 @@
 import "server-only";
 import { isValidObjectId } from "mongoose";
-import { InquiryModel, OrderModel, QuoteRequestModel } from "@/models";
+import { InquiryModel, InvoiceModel, OrderModel, QuoteRequestModel } from "@/models";
+import { open } from "@/lib/secret-box";
 import { site } from "@/config/site";
 import { isLocale, type Locale } from "@/i18n/config";
 import en from "@/i18n/dictionaries/en.json";
@@ -11,7 +12,16 @@ import { siteUrl } from "@/lib/site-url";
 import { ownerEmail, type EmailMessage } from "./resend";
 
 /** Every email the site sends (FR-10). Owner alerts are in English, like the admin. */
-export const EMAIL_TEMPLATES = ["owner.order", "owner.payment", "owner.quote", "owner.inquiry", "buyer.order"] as const;
+export const EMAIL_TEMPLATES = [
+  "owner.order",
+  "owner.payment",
+  "owner.quote",
+  "owner.inquiry",
+  "buyer.order",
+  "buyer.invoice",
+  "buyer.paymentRejected",
+  "buyer.totalConfirmed",
+] as const;
 export type EmailTemplate = (typeof EMAIL_TEMPLATES)[number];
 export const isEmailTemplate = (v: string): v is EmailTemplate => (EMAIL_TEMPLATES as readonly string[]).includes(v);
 
@@ -157,12 +167,85 @@ export async function buildEmail(template: EmailTemplate, id: string, payload: B
     return { to: ownerEmail(), subject: `Payment to check: ${o.orderNo} (${o.transactionId ?? "no ID"})`, html, text };
   }
 
-  // buyer.order: needs the buyer's address and the token for the private link.
-  if (!o.email || !payload?.token) return null;
+  // Buyer emails: in the buyer's language, to the address they gave at checkout.
+  if (!o.email) return null;
   const locale: Locale = isLocale(o.locale) ? o.locale : "en";
   const dict = locale === "ne" ? ne : en;
   const t = dict.email;
-  const link = absolute(`/${locale}/order/${encodeURIComponent(o.orderNo)}?t=${encodeURIComponent(payload.token)}`);
+  const values = { name: o.customerName, orderNo: o.orderNo };
+  const footer = `${dict.order.keepLink} ${fill(t.footer, { site: site.name[locale] })}`;
+  const items = o.items.map((i) => `${i.name}: ${quantity(i.quantity, i.unit, locale)}`);
+
+  // The private link: the confirmation gets the token in its payload; later emails read the
+  // encrypted copy kept on the order. An order without one gets the email without a button.
+  const sealed = template === "buyer.order" ? null : await OrderModel.findById(id).select("+accessTokenSealed").lean();
+  const token = template === "buyer.order" ? payload?.token : open<BuyerOrderPayload>(sealed?.accessTokenSealed)?.token;
+  if (template === "buyer.order" && !token) return null;
+  const link = (path = "") =>
+    token ? absolute(`/${locale}/order/${encodeURIComponent(o.orderNo)}${path}?t=${encodeURIComponent(token)}`) : null;
+  const button = (label: string, path?: string) => {
+    const href = link(path);
+    return href ? { label, href } : undefined;
+  };
+  const withLinkNote = (text: string) => (token ? text : `${text} ${t.noLink}`);
+
+  if (template === "buyer.invoice") {
+    const invoice = await InvoiceModel.findOne({ orderId: id, status: "ISSUED" }).lean();
+    if (!invoice) return null; // refunded and cancelled before the email went out
+    const amount = npr(invoice.totalPaisa, locale);
+    const next = o.fulfilment === "PICKUP" ? t.invoiceNextPickup : t.invoiceNextDelivery;
+    const { html, text } = layout({
+      lang: locale,
+      heading: fill(t.invoiceHeading, { invoiceNo: invoice.invoiceNo }),
+      intro: withLinkNote(`${fill(t.invoiceIntro, { ...values, amount })} ${next}`),
+      rows: [
+        [t.invoiceNo, invoice.invoiceNo],
+        [t.amountPaid, amount],
+      ],
+      list: items,
+      button: button(dict.order.viewInvoice, "/invoice"),
+      footer,
+    });
+    return { to: o.email, subject: fill(t.invoiceSubject, values), html, text };
+  }
+
+  if (template === "buyer.paymentRejected") {
+    // Paid or cancelled since: the buyer no longer needs to act.
+    if (o.status !== "PENDING_PAYMENT") return null;
+    const { html, text } = layout({
+      lang: locale,
+      heading: t.rejectedHeading,
+      intro: withLinkNote(`${fill(t.rejectedIntro, values)} ${t.rejectedNext}`),
+      rows: [
+        [t.reason, o.rejectionReason],
+        [dict.order.total, npr(o.totalPaisa, locale)],
+      ],
+      button: button(t.viewOrder),
+      footer,
+    });
+    return { to: o.email, subject: fill(t.rejectedSubject, values), html, text };
+  }
+
+  if (template === "buyer.totalConfirmed") {
+    if (o.status !== "PENDING_PAYMENT") return null;
+    const total = npr(o.totalPaisa, locale);
+    const { html, text } = layout({
+      lang: locale,
+      heading: fill(t.totalHeading, { total }),
+      intro: withLinkNote(`${fill(t.totalIntro, values)} ${fill(t.totalNext, { hours: formatNumber(site.paymentWindowHours, locale) })}`),
+      rows: [
+        [dict.order.subtotal, npr(o.subtotalPaisa, locale)],
+        [dict.order.delivery_charge, npr(o.deliveryChargePaisa ?? 0, locale)],
+        [dict.order.totalConfirmed, total],
+      ],
+      list: items,
+      button: button(t.payNow),
+      footer,
+    });
+    return { to: o.email, subject: fill(t.totalSubject, values), html, text };
+  }
+
+  // buyer.order: the confirmation, with the link from checkout.
   const { html, text } = layout({
     lang: locale,
     heading: fill(t.orderHeading, { orderNo: o.orderNo }),
@@ -174,9 +257,9 @@ export async function buildEmail(template: EmailTemplate, id: string, payload: B
       [dict.order.delivery_charge, o.deliveryConfirmed ? npr(o.deliveryChargePaisa, locale) : dict.order.toConfirm],
       [o.deliveryConfirmed ? dict.order.totalConfirmed : dict.order.total, npr(o.totalPaisa, locale)],
     ],
-    list: o.items.map((i) => `${i.name}: ${quantity(i.quantity, i.unit, locale)}`),
-    button: { label: t.viewOrder, href: link },
-    footer: `${dict.order.keepLink} ${fill(t.footer, { site: site.name[locale] })}`,
+    list: items,
+    button: button(t.viewOrder),
+    footer,
   });
   return { to: o.email, subject: fill(t.orderSubject, { orderNo: o.orderNo }), html, text };
 }
