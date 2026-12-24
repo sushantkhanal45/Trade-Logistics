@@ -10,6 +10,7 @@
     "description": "Wholesale and retail supply, import and export from Kapilvastu, Nepal. Browse products, order online and pay by QR."
   },
   "nav": {
+    "whatsapp": "WhatsApp",
     "products": "Products",
     "importExport": "Import & Export",
     "quote": "Contact us",
@@ -23,8 +24,7 @@
     "switchLanguage": "Switch language",
     "about": "About",
     "delivery": "Delivery & Pickup",
-    "allCategories": "All categories",
-    "payNote": "Pay by QR to the firm · No account needed"
+    "allCategories": "All categories"
   },
   "home": {
     "eyebrow": "Kapilvastu, Nepal",
