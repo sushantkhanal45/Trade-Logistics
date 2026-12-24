@@ -23,7 +23,7 @@ export function SearchBar({
   className?: string;
 }) {
   return (
-    <form role="search" action={action} className={cn("relative flex w-full items-center", className)}>
+    <form role="search" aria-label={labels.label} action={action} className={cn("relative flex w-full items-center", className)}>
       <label htmlFor={id} className="sr-only">
         {labels.label}
       </label>
