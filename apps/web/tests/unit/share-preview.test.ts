@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { productShareText } from "@/lib/share-text";
 import { snippet } from "@/lib/seo";
-import { photoUrl, sharePhotoUrl } from "@/lib/cloudinary";
+import { photoUrl, sharePhotoUrl, sitemapPhotoUrl } from "@/lib/cloudinary";
 import en from "../../src/i18n/dictionaries/en.json" with { type: "json" };
 import ne from "../../src/i18n/dictionaries/ne.json" with { type: "json" };
 
@@ -62,5 +62,25 @@ describe("sharePhotoUrl", () => {
   it("passes demo photo links through", () => {
     const demo = "https://upload.wikimedia.org/wikipedia/commons/0/07/Khyma_and_Basmati_rice.jpg";
     expect(sharePhotoUrl(demo)).toBe(demo);
+  });
+});
+
+describe("sitemapPhotoUrl", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("lists an uploaded photo as a 1200 px square JPEG (an upload may be HEIC)", () => {
+    vi.stubEnv("CLOUDINARY_CLOUD_NAME", "demo-cloud");
+    vi.stubEnv("CLOUDINARY_API_KEY", "key");
+    vi.stubEnv("CLOUDINARY_API_SECRET", "secret");
+    expect(sitemapPhotoUrl("pitl/products/abc123")).toBe(
+      "https://res.cloudinary.com/demo-cloud/image/upload/ar_1:1,c_fill,g_auto,w_1200/f_jpg,q_auto/pitl/products/abc123",
+    );
+  });
+
+  it("leaves out demo photos, which aren't the firm's own", () => {
+    vi.stubEnv("CLOUDINARY_CLOUD_NAME", "demo-cloud");
+    vi.stubEnv("CLOUDINARY_API_KEY", "key");
+    vi.stubEnv("CLOUDINARY_API_SECRET", "secret");
+    expect(sitemapPhotoUrl("https://upload.wikimedia.org/wikipedia/commons/0/07/Khyma_and_Basmati_rice.jpg")).toBeNull();
   });
 });

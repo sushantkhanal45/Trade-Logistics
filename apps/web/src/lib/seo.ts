@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import type { Types } from "mongoose";
 import { connectDb } from "./db";
+import { sitemapPhotoUrl } from "./cloudinary";
 import { CATALOG_TAG } from "./catalog";
 import { CategoryModel, ProductModel } from "@/models";
 import { defaultLocale, locales, type Locale } from "@/i18n/config";
@@ -77,7 +78,7 @@ export function snippet(text: string, max = 160): string {
 /** For private or transactional pages: kept out of search results and link previews. */
 export const privatePage = { robots: { index: false, follow: false } } satisfies Metadata;
 
-export type SitemapProduct = { category: string; slug: string; updatedAt: Date };
+export type SitemapProduct = { category: string; slug: string; updatedAt: Date; images: string[] };
 export type SitemapCategory = { slug: string; updatedAt: Date };
 
 /** Published categories and products for the sitemap; refreshed whenever the catalog changes. */
@@ -93,12 +94,17 @@ export async function getSitemapCatalog(): Promise<{ categories: SitemapCategory
     .lean<{ _id: Types.ObjectId; slug: string; updatedAt: Date }[]>();
   const slugById = new Map(categories.map((c) => [c._id.toString(), c.slug]));
   const products = await ProductModel.find({ categoryId: { $in: categories.map((c) => c._id) }, status: "PUBLISHED" })
-    .select("slug categoryId updatedAt")
-    .lean<{ slug: string; categoryId: Types.ObjectId; updatedAt: Date }[]>();
+    .select("slug categoryId updatedAt images")
+    .lean<{ slug: string; categoryId: Types.ObjectId; updatedAt: Date; images?: { publicId: string }[] }[]>();
 
   return {
     categories: categories.map((c) => ({ slug: c.slug, updatedAt: c.updatedAt })),
-    products: products.map((p) => ({ category: slugById.get(p.categoryId.toString())!, slug: p.slug, updatedAt: p.updatedAt })),
+    products: products.map((p) => ({
+      category: slugById.get(p.categoryId.toString())!,
+      slug: p.slug,
+      updatedAt: p.updatedAt,
+      images: (p.images ?? []).flatMap(({ publicId }) => sitemapPhotoUrl(publicId) ?? []),
+    })),
   };
 }
 

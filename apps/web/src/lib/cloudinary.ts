@@ -72,10 +72,24 @@ export const SHARE_PHOTO_SIZE = 600;
  */
 export function sharePhotoUrl(publicId: string): string | null {
   if (DEMO_PHOTO_URL.test(publicId)) return publicId;
+  return squareJpegUrl(publicId, SHARE_PHOTO_SIZE);
+}
+
+/** Side of the square photo listed in the sitemap: large enough for Google Images. */
+export const SITEMAP_PHOTO_SIZE = 1200;
+
+/**
+ * A product photo for the sitemap, so Google Images finds it: a 1200 × 1200 JPEG, since an
+ * upload may be HEIC, which Google can't read. Only the client's own uploads; demo photos
+ * from Wikimedia aren't the firm's to list. Null for anything else.
+ */
+export function sitemapPhotoUrl(publicId: string): string | null {
+  return PRODUCT_PHOTO_ID.test(publicId) ? squareJpegUrl(publicId, SITEMAP_PHOTO_SIZE) : null;
+}
+
+function squareJpegUrl(publicId: string, size: number): string | null {
   const c = credentials();
-  return c
-    ? `https://res.cloudinary.com/${c.cloudName}/image/upload/${SQUARE},w_${SHARE_PHOTO_SIZE}/f_jpg,q_auto/${publicId}`
-    : null;
+  return c ? `https://res.cloudinary.com/${c.cloudName}/image/upload/${SQUARE},w_${size}/f_jpg,q_auto/${publicId}` : null;
 }
 
 /**

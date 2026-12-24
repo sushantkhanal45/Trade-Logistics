@@ -6,6 +6,7 @@ import { ExternalLink, LogOut, Search, Settings } from "lucide-react";
 import { site } from "@/config/site";
 import { logout } from "@/actions/admin/auth";
 import { requireAdmin } from "@/lib/auth/dal";
+import { AdminAlerts, AlertsToggle } from "@/components/admin/AdminAlerts";
 import { AdminNav, AdminNavLinks } from "@/components/admin/AdminNav";
 import { AdminSearchBox, AdminSearchShortcut } from "@/components/admin/AdminSearch";
 import { buttonClass } from "@/components/admin/form";
@@ -47,7 +48,11 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
         <Suspense fallback={<AdminNavLinks pathname={null} />}>
           <AdminNav />
         </Suspense>
+        <Suspense fallback={null}>
+          <AdminAlerts />
+        </Suspense>
         <div className="hidden flex-col gap-1 md:mt-auto md:flex">
+          <AlertsToggle />
           <Link href="/admin/settings" className={cn(buttonClass.ghost, "justify-start")}>
             <Settings aria-hidden className="size-4" strokeWidth={1.5} />
             Settings

@@ -6,6 +6,23 @@ Work performed each day. Newest day first.
 
 ## 2026-12-24 (Thu)
 
+### Code: New-order alerts in the admin
+- The Orders menu item shows how many orders need action (totals to confirm
+  and payments to verify), and the browser tab title starts with the same
+  count, e.g. "(2) Orders | Admin"
+- "Order alerts" switch in the admin sidebar: once on, each new website
+  order and each payment a buyer reports shows as a browser notification
+  (order number, buyer, total, transaction ID); clicking it opens the order
+- More than three at once (say, after a laptop wakes) become one summary
+- The admin checks every 30 seconds and on every page change; alerts only
+  arrive while an admin tab is open
+- Orders staff type in from WhatsApp don't notify; a payment reported again
+  after "payment not found" does
+- The switch is per browser and off until staff turn it on; on phones the
+  Orders badge does the job, as phones pause background tabs
+- Unit tests for the alert wording; browser test from new orders and a
+  reported payment through to the badge, title and notifications
+
 ### Code: Quote requests section removed from the admin
 - Price requests have come in through the contact form ("Buying products")
   since the forms were merged, so the admin Quotes list, its menu item, its

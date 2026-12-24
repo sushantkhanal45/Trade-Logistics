@@ -40,7 +40,7 @@ export async function submitPaymentReference(_prev: PaymentRefState, formData: F
     const updated = await mongoose.connection.transaction(async (session) => {
       const order = await OrderModel.findOneAndUpdate(
         { orderNo, accessTokenHash: hashToken(token), status: "PENDING_PAYMENT" },
-        { $set: { transactionId, status: "PAYMENT_SUBMITTED" }, $unset: { rejectionReason: 1 } },
+        { $set: { transactionId, status: "PAYMENT_SUBMITTED", paymentReportedAt: new Date() }, $unset: { rejectionReason: 1 } },
         { session },
       );
       if (order) {
