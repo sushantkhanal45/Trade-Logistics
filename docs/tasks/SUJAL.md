@@ -8,7 +8,7 @@ Pull `main` before you edit these files, and keep the behaviour when you restyle
 
 - **Floating chat button** (`layout/ContactFab.tsx`): It fades while a control marked `data-fab-avoid` is under it. Add to cart, quantity steppers, cart remove and checkout buttons, every `SubmitButton`, and the order page's WhatsApp, invoice and copy buttons carry the mark. Keep it when restyling, and add it to any new main button that can scroll under the corner.
 - **Phone menu** (`layout/SiteNav.tsx`): while it is open, the page behind it is `inert`, so Tab stays in the menu. The floating button hides with it (`inert:hidden`).
-- **Cart link** (`layout/CartButton.tsx`): no `aria-label` any more. Its spoken name comes from its own text: the word "Cart" (hidden on phones, shown from `lg`) and the count with a hidden ", 1 item". Keep that text if you change the look.
+- **Cart link** (`layout/CartButton.tsx`): no `aria-label` any more. Its spoken name comes from its own text: the word "Cart" (hidden on phones, shown from `lg`), a real space, then the count with a hidden " item" ("Cart 1 item"). Keep that text and the space if you change the look.
 - **Colours:** `--color-destructive` in `globals.css` is now `#b91c1c`, so error text passes 4.5:1 on the tinted alert panels. The About page's 01/02/03 numbers use `text-brass` (not `/60`) for contrast.
 - **Side panels** (`<aside>`) now have names: the quote banner, the cart estimate, the checkout summary and the order page column.
 - **Hero photos** (`home/HeroSlideshow.tsx`, `lib/image-loader.ts`): Wikimedia photos now load at the widths Wikimedia serves, so phones get much smaller files.

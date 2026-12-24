@@ -23,7 +23,7 @@ Work performed each day. Newest day first.
   so both pass the contrast minimum
 - Demo photos from Wikimedia load at the sizes Wikimedia offers, so phones
   get a small copy instead of the 1,920 px original
-- The floating WhatsApp button fades while Add to cart, a quantity stepper,
+- The floating contact button fades while Add to cart, a quantity stepper,
   a checkout, order or payment button is under it, and comes back once it
   has passed; it still works from the keyboard
 - With the phone menu open, the page behind it can't be reached with Tab or
@@ -32,7 +32,7 @@ Work performed each day. Newest day first.
   Nepali site shows it, e.g. "२५ केजी बोरा", and demo products have one
 - Admin Orders on a phone scrolls the chosen tab into view; the line above
   the tabs now reads "Nothing needs your action right now"
-- Screen readers: the cart link's name matches what is on screen ("Cart,
+- Screen readers: the cart link's name matches what is on screen ("Cart
   1 item"), side panels and admin search forms have names
 - Every page now tells browsers not to show it inside another site, not to
   guess file types, and to pass only the site name in links to other sites
