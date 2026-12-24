@@ -4,7 +4,7 @@ import type { Model, Types } from "mongoose";
 import { AdminUserModel, AuditLogModel, LEAD_STATUSES } from "@/models";
 import type { LeadStatus } from "@/models/enums";
 
-// What quote requests and inquiries have in common in the admin: a status inbox,
+// What inquiries need in the admin: a status inbox,
 // search over contact details, and an activity history kept in the audit log.
 
 export const LEADS_PAGE_SIZE = 50;
@@ -15,7 +15,7 @@ export type LeadTab = LeadStatus | "ALL";
 export const isLeadTab = (v: unknown): v is LeadTab => v === "ALL" || (LEAD_STATUSES as readonly unknown[]).includes(v);
 
 /** The audit log's name for each kind of lead. */
-export type LeadEntity = "QuoteRequest" | "Inquiry";
+export type LeadEntity = "Inquiry";
 
 export type LeadActivity = {
   id: string;

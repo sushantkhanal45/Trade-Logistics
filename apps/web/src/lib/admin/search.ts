@@ -6,7 +6,7 @@ import { escapeRegex, MAX_QUERY_LENGTH, searchTerms, termRegex } from "@/lib/sea
 import { leadSearch } from "@/lib/admin/leads";
 import { orderSearch } from "@/lib/admin/orders";
 import { productTextQuery } from "@/lib/admin/products";
-import { CategoryModel, InquiryModel, OrderModel, ProductModel, QuoteRequestModel } from "@/models";
+import { CategoryModel, InquiryModel, OrderModel, ProductModel } from "@/models";
 import type { LeadStatus } from "@/models/enums";
 import type { InquiryType } from "@/lib/admin/inquiries";
 import type { OrderStatus } from "@/lib/admin/order-workflow";
@@ -27,8 +27,7 @@ const PAGES: (AdminPageHit & { keywords: string })[] = [
   { title: "Orders waiting for payment", description: "Placed but not paid yet", href: "/admin/orders?view=UNPAID", keywords: "orders unpaid" },
   { title: "Orders to fulfil", description: "Paid orders to pack and deliver", href: "/admin/orders?view=FULFIL", keywords: "orders deliver dispatch ship pack" },
   { title: "All orders", description: "Every order, newest first", href: "/admin/orders?view=ALL", keywords: "orders history closed cancelled" },
-  { title: "Quote requests", description: "Buyers asking for a price", href: "/admin/quotes", keywords: "quotes rfq price request" },
-  { title: "Enquiries", description: "Contact, import and export messages", href: "/admin/enquiries", keywords: "inquiries messages contact import export" },
+  { title: "Enquiries", description: "Messages, price requests, import and export", href: "/admin/enquiries", keywords: "inquiries messages contact import export quotes price request buying" },
   { title: "Products", description: "Edit names, prices, stock and photos", href: "/admin/products", keywords: "catalogue catalog items price stock photos demo" },
   { title: "Add a product", description: "Create one product", href: "/admin/products/new", keywords: "new product create" },
   { title: "Import products", description: "Add or update many products from a CSV file", href: "/admin/products/import", keywords: "bulk upload csv spreadsheet excel" },
@@ -50,7 +49,6 @@ export type AdminSearchResults = {
     total: number;
     rows: { id: string; orderNo: string; customerName: string; mobile: string; totalPaisa: number; status: OrderStatus; createdAt: string }[];
   };
-  quotes: { total: number; rows: LeadHit[] };
   enquiries: { total: number; rows: (LeadHit & { type: InquiryType })[] };
 };
 
@@ -66,13 +64,11 @@ export async function findExactRecord(q: string): Promise<string | null> {
   if (!/^[a-z]+-\d{4}-\d{2}-\d{3,}$/i.test(text)) return null;
   await connectDb();
   const re = new RegExp(`^${escapeRegex(text)}$`, "i");
-  const [order, quote, inquiry] = await Promise.all([
+  const [order, inquiry] = await Promise.all([
     OrderModel.findOne({ orderNo: re }).select("_id").lean(),
-    QuoteRequestModel.findOne({ refNo: re }).select("_id").lean(),
     InquiryModel.findOne({ refNo: re }).select("_id").lean(),
   ]);
   if (order) return `/admin/orders/${order._id.toString()}`;
-  if (quote) return `/admin/quotes/${quote._id.toString()}`;
   if (inquiry) return `/admin/enquiries/${inquiry._id.toString()}`;
   return null;
 }
@@ -83,7 +79,6 @@ const EMPTY: AdminSearchResults = {
   products: { total: 0, rows: [] },
   categories: [],
   orders: { total: 0, rows: [] },
-  quotes: { total: 0, rows: [] },
   enquiries: { total: 0, rows: [] },
 };
 
@@ -110,7 +105,7 @@ export async function searchAdmin(query: string, perGroup = PER_GROUP): Promise<
     regexes.length > 0 ? { $and: regexes.map((re) => ({ $or: [{ nameEn: re }, { nameNe: re }, { slug: re }] })) } : null;
 
   const newest = { createdAt: -1 as const, _id: -1 as const };
-  const [productTotal, productDocs, allCategories, categoryDocs, orderTotal, orderDocs, quoteTotal, quoteDocs, enquiryTotal, enquiryDocs] =
+  const [productTotal, productDocs, allCategories, categoryDocs, orderTotal, orderDocs, enquiryTotal, enquiryDocs] =
     await Promise.all([
       ProductModel.countDocuments(productQuery),
       ProductModel.find(productQuery)
@@ -122,14 +117,12 @@ export async function searchAdmin(query: string, perGroup = PER_GROUP): Promise<
       categoryQuery ? CategoryModel.find(categoryQuery).sort({ sortOrder: 1 }).limit(perGroup).select("nameEn nameNe").lean() : [],
       OrderModel.countDocuments(orderQuery),
       OrderModel.find(orderQuery).sort(newest).limit(perGroup).select("orderNo customerName mobile totalPaisa status createdAt").lean(),
-      QuoteRequestModel.countDocuments(leadQuery),
-      QuoteRequestModel.find(leadQuery).sort(newest).limit(perGroup).select("refNo name businessName mobile status createdAt").lean(),
       InquiryModel.countDocuments(leadQuery),
       InquiryModel.find(leadQuery).sort(newest).limit(perGroup).select("refNo type name businessName mobile status createdAt").lean(),
     ]);
 
   const categoryName = new Map(allCategories.map((c) => [c._id.toString(), c.nameEn]));
-  type LeadDoc = Pick<(typeof quoteDocs)[number], "_id" | "refNo" | "name" | "businessName" | "mobile" | "status" | "createdAt">;
+  type LeadDoc = Pick<(typeof enquiryDocs)[number], "_id" | "refNo" | "name" | "businessName" | "mobile" | "status" | "createdAt">;
   const lead = (d: LeadDoc): LeadHit => ({
     id: d._id.toString(),
     refNo: d.refNo,
@@ -167,7 +160,6 @@ export async function searchAdmin(query: string, perGroup = PER_GROUP): Promise<
         createdAt: o.createdAt.toISOString(),
       })),
     },
-    quotes: { total: quoteTotal, rows: quoteDocs.map(lead) },
     enquiries: { total: enquiryTotal, rows: enquiryDocs.map((d) => ({ ...lead(d), type: d.type })) },
   };
 }

@@ -6,7 +6,7 @@ import { photoUrl } from "@/lib/cloudinary";
 import { searchTerms, termRegex } from "@/lib/search";
 import type { ProductPhoto } from "@/lib/product-photos";
 import { DEMO_PRODUCT_SLUGS } from "@/lib/demo-products";
-import { AdminUserModel, CategoryModel, InquiryModel, PriceChangeModel, ProductModel, PRODUCT_STATUSES, QuoteRequestModel } from "@/models";
+import { AdminUserModel, CategoryModel, InquiryModel, PriceChangeModel, ProductModel, PRODUCT_STATUSES } from "@/models";
 
 // Admin reads are never cached: staff must see what is in the database right now.
 // Each export checks the session itself, so it is safe wherever it is called from.
@@ -186,18 +186,17 @@ export async function getPriceHistory(productId: string, limit = 20): Promise<Pr
 export async function getDashboardCounts() {
   await requireAdmin();
   await connectDb();
-  const [published, drafts, unpriced, outOfStock, newQuotes, newInquiries] = await Promise.all([
+  const [published, drafts, unpriced, outOfStock, newInquiries] = await Promise.all([
     ProductModel.countDocuments({ status: "PUBLISHED" }),
     ProductModel.countDocuments({ status: "DRAFT" }),
     ProductModel.countDocuments({ status: "PUBLISHED", estimatedPricePaisa: null }),
     ProductModel.countDocuments({ status: "PUBLISHED", inStock: false }),
-    QuoteRequestModel.countDocuments({ status: "NEW" }),
     InquiryModel.countDocuments({ status: "NEW" }),
   ]);
-  return { published, drafts, unpriced, outOfStock, newQuotes, newInquiries };
+  return { published, drafts, unpriced, outOfStock, newInquiries };
 }
 
-/** Which of these product ids still exist, so order and quote items only link to live products. */
+/** Which of these product ids still exist, so order items only link to live products. */
 export async function existingProductIds(ids: (Types.ObjectId | null | undefined)[]): Promise<Set<string>> {
   const wanted = ids.filter((id): id is Types.ObjectId => Boolean(id));
   if (wanted.length === 0) return new Set();
