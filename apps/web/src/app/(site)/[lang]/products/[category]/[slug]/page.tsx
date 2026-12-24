@@ -15,6 +15,7 @@ import { AddToCart } from "@/components/cart/AddToCart";
 import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
 import { QuoteBanner } from "@/components/product/QuoteBanner";
 import { pageMetadata, siteUrl, snippet } from "@/lib/seo";
+import { productShareText } from "@/lib/share-text";
 import { productJsonLd } from "@/lib/structured-data";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { CategoryIcon } from "@/components/product/CategoryIcon";
@@ -34,16 +35,18 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props) {
   const { category, slug } = await params;
-  const product = await getProduct(category, slug, await getLocale());
+  const locale = await getLocale();
+  const product = await getProduct(category, slug, locale);
   // Here, before the page streams, so search engines get a real 404 rather than a 200.
   if (!product) notFound();
-  const photo = product.photos[0];
+  const photo = product.sharePhoto;
   return pageMetadata({
     path: `/products/${category}/${slug}`,
     title: product.name,
-    description: product.description ? snippet(product.description) : undefined,
-    // A product with a photo shares the photo; one without falls back to the site card.
-    image: photo && { url: photo.url, width: photo.width, height: photo.height, alt: product.name },
+    // Price and minimum order first: it's what a buyer looks at in a shared WhatsApp link.
+    description: snippet(productShareText(product, locale, (await getDictionary()).products)),
+    // A product with a photo shares it, sized for previews; one without uses the site card.
+    image: photo ? { ...photo, alt: product.name } : undefined,
   });
 }
 

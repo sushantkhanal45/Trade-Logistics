@@ -80,6 +80,7 @@ const rice: ProductDetail = {
   exportAllowed: false,
   imageUrl: "https://res.cloudinary.com/x/rice-1.jpg",
   description: "Long-grain basmati, aged one year.",
+  sharePhoto: { url: "https://res.cloudinary.com/x/rice-1-share.jpg", width: 600, height: 600 },
   photos: [
     { url: "https://res.cloudinary.com/x/rice-1.jpg", width: 1200, height: 1200 },
     { url: "https://res.cloudinary.com/x/rice-2.jpg", width: 1200, height: 900 },
