@@ -10,7 +10,7 @@ import { clickUntilAdded } from "./helpers";
 
 test.use({ viewport: { width: 360, height: 780 } });
 
-const fab = (page: Page) => page.getByRole("complementary", { name: en.whatsapp.label }).getByRole("link");
+const fab = (page: Page) => page.getByRole("complementary", { name: en.whatsapp.title }).getByRole("button", { name: en.whatsapp.open });
 
 test("every response forbids framing and sniffing and trims the referrer", async ({ request }) => {
   for (const path of ["/en", "/admin/login"]) {
@@ -31,7 +31,7 @@ test("the WhatsApp button fades while an Add to cart button is under it", async 
 
   // Scroll the first Add to cart button that lines up with it to its height.
   const scrolled = await page.evaluate((label) => {
-    const box = () => document.querySelector(`aside[aria-label="${label}"] a`)!.getBoundingClientRect();
+    const box = () => document.querySelector(`aside[aria-label="${label}"] button[aria-controls]`)!.getBoundingClientRect();
     const f = box();
     const centre = f.top + f.height / 2;
     const target = [...document.querySelectorAll<HTMLElement>("button[data-fab-avoid]")]
@@ -40,14 +40,14 @@ test("the WhatsApp button fades while an Add to cart button is under it", async 
     if (!target) return false;
     window.scrollBy(0, target.top + target.height / 2 - centre);
     return true;
-  }, en.whatsapp.label);
+  }, en.whatsapp.title);
   expect(scrolled).toBe(true);
   await expect(fab(page)).toHaveCSS("opacity", "0");
   // A tap there reaches the shop's button, not the faded link.
   const under = await page.evaluate((label) => {
-    const r = document.querySelector(`aside[aria-label="${label}"] a`)!.getBoundingClientRect();
+    const r = document.querySelector(`aside[aria-label="${label}"] button[aria-controls]`)!.getBoundingClientRect();
     return Boolean(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest("[data-fab-avoid]"));
-  }, en.whatsapp.label);
+  }, en.whatsapp.title);
   expect(under).toBe(true);
 
   // Back at the top nothing is under it, and it returns.
@@ -86,7 +86,7 @@ test("the cart link's spoken name includes what is on screen", async ({ page }) 
   const header = page.getByRole("banner");
   await expect(header.getByRole("link", { name: en.nav.cart, exact: true })).toBeVisible();
   await clickUntilAdded(page, en.products.add, en.products.added);
-  await expect(header.getByRole("link", { name: `${en.nav.cart}, 1 ${en.nav.cartItemOne}`, exact: true })).toBeVisible();
+  await expect(header.getByRole("link", { name: `${en.nav.cart} 1 ${en.nav.cartItemOne}`, exact: true })).toBeVisible();
 });
 
 test("Nepali pages show the unit in Nepali", async ({ page }) => {

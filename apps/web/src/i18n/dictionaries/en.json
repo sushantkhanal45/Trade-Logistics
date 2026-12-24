@@ -177,6 +177,12 @@
     "followUs": "Follow us"
   },
   "whatsapp": {
+    "open": "Contact us",
+    "close": "Close",
+    "title": "Quick contact",
+    "chat": "Chat on WhatsApp",
+    "call": "Call us",
+    "contact": "Send a message",
     "label": "Chat with us on WhatsApp",
     "greeting": "Hello, I would like to ask about your products."
   },

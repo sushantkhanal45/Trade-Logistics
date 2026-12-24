@@ -106,7 +106,7 @@ export function FormAlert({ children }: { children: React.ReactNode }) {
 
 /**
  * `accent` (amber) is only for Place Order, per the design system; every other form is `primary`.
- * `data-fab-avoid`: the floating WhatsApp button fades while it would cover the button.
+ * `data-fab-avoid`: the floating chat button fades while it would cover the button.
  */
 export function SubmitButton({
   pending,
