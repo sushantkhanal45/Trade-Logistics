@@ -9,6 +9,16 @@ export const site = {
     ne: "पवन इन्टरनेशनल ट्रेड एण्ड लजिस्टिक्स",
   },
   shortName: "Pawan Trade",
+  /**
+   * Registered address in parts, for search engines (structured data). The footer and
+   * contact page show the one-line version from the dictionaries (footer.address).
+   */
+  address: {
+    street: { en: "Yasodhara Rural Municipality-5", ne: "यसोधरा गाउँपालिका-५" },
+    locality: { en: "Kapilvastu", ne: "कपिलवस्तु" },
+    region: { en: "Lumbini Province", ne: "लुम्बिनी प्रदेश" },
+    country: "NP",
+  },
   /** Business email; hidden on the site until set (PRD: TBD). */
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "",
   /**
