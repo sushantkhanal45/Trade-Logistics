@@ -202,6 +202,7 @@ export function CartView({
                 <div className="hidden w-28 text-right sm:block">{amount}</div>
                 <button
                   type="button"
+                  data-fab-avoid
                   onClick={() => remove(item.productId)}
                   aria-label={`${t.remove}: ${product?.name ?? ""}`}
                   className="-mr-2 grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors duration-200 hover:bg-destructive/5 hover:text-destructive sm:size-10"
@@ -218,7 +219,7 @@ export function CartView({
         </p>
       </section>
 
-      <aside className="lg:sticky lg:top-[calc(var(--header-h,8rem)+1rem)] lg:transition-[top] lg:duration-200">
+      <aside aria-labelledby="estimate-title" className="lg:sticky lg:top-[calc(var(--header-h,8rem)+1rem)] lg:transition-[top] lg:duration-200">
         <EstimateCard
           estimate={estimate}
           labels={t}

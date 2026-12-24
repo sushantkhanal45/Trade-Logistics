@@ -26,6 +26,7 @@ export function CardAddToCart({
   return (
     <button
       type="button"
+      data-fab-avoid
       onClick={() => {
         add(productId, quantity);
         setAdded(true);

@@ -89,7 +89,7 @@ export function LeadSearch({
 }) {
   return (
     <>
-      <form method="get" role="search" className="mt-5 flex flex-wrap gap-3">
+      <form method="get" role="search" aria-label={label} className="mt-5 flex flex-wrap gap-3">
         {Object.entries(keep).map(([name, value]) => value && <input key={name} type="hidden" name={name} value={value} />)}
         <label className="relative min-w-0 flex-1 basis-64">
           <span className="sr-only">{label}</span>

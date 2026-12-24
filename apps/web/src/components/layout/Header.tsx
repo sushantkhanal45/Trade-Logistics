@@ -117,7 +117,7 @@ export async function Header({ locale, dict, numbers }: { locale: Locale; dict: 
                 <LocaleSwitch locale={locale} label={dict.nav.switchLanguage} size="md" />
               </Suspense>
             </div>
-            <CartButton href={`/${locale}/cart`} label={dict.nav.cart} />
+            <CartButton href={`/${locale}/cart`} label={dict.nav.cart} itemLabels={{ one: dict.nav.cartItemOne, many: dict.nav.cartItemMany }} />
             <div className="lg:hidden">
               <Suspense fallback={<MobileMenuPanel {...menu} />}>
                 <MobileMenu {...menu} />

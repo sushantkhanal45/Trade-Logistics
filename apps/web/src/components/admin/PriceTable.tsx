@@ -223,6 +223,7 @@ export function PriceTable({
         key={`${filters.q}|${filters.category}`}
         onSubmit={applyFilters}
         role="search"
+        aria-label="Filter the price list"
         className="mt-6 grid grid-cols-[minmax(0,1fr)_auto] gap-3 sm:grid-cols-[minmax(0,1fr)_220px_auto]"
       >
         <label className="relative col-span-2 sm:col-span-1">

@@ -368,6 +368,7 @@ export function InvoiceLink({
       </div>
       <Link
         href={href}
+        data-fab-avoid
         className="btn btn-outline shrink-0 text-sm"
       >
         {dict.order.viewInvoice}
@@ -411,6 +412,7 @@ export async function WhatsAppButton({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      data-fab-avoid
       className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-whatsapp font-semibold text-foreground transition-opacity duration-200 hover:opacity-90"
     >
       <MessageCircle aria-hidden className="size-5" strokeWidth={1.75} />

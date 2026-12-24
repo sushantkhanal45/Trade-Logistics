@@ -20,7 +20,7 @@ export function QuantityStepper({
     (compact ? "size-11 sm:size-9 " : "size-11 ") +
     "grid place-items-center rounded-full text-foreground transition-colors duration-200 hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40";
   return (
-    <div className="inline-flex items-center rounded-full border border-border bg-card">
+    <div data-fab-avoid className="inline-flex items-center rounded-full border border-border bg-card">
       <button
         type="button"
         className={btn}

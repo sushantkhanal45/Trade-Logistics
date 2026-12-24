@@ -156,7 +156,7 @@ export function EstimateCard({
 
         {checkout && (
           <div className="mt-4">
-            <Link href={checkout.href} className="btn btn-accent btn-lg w-full">
+            <Link href={checkout.href} data-fab-avoid className="btn btn-accent btn-lg w-full">
               {checkout.label}
               <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
             </Link>

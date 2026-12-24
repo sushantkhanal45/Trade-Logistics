@@ -29,7 +29,7 @@
   --color-muted-foreground: #4d5a52;
   --color-border: #e3e6e1;
   --color-ring: #144224;
-  --color-destructive: #dc2626;
+  --color-destructive: #b91c1c; /* red-700: 5:1 or better as text, also on the tinted error panels over the page background */
   --color-whatsapp: #25d366;
 
   --font-sans: var(--font-jakarta, var(--font-mukta)), var(--font-mukta), system-ui, sans-serif;

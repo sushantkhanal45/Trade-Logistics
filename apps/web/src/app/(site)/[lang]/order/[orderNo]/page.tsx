@@ -105,7 +105,7 @@ async function OrderView({ params, searchParams, locale, dict }: Props & { local
           <NextStep order={order} token={t} locale={locale} dict={dict} overdue={overdue} />
           <Details order={order} locale={locale} dict={dict} />
         </div>
-        <aside className="space-y-4 lg:sticky lg:top-[calc(var(--header-h,8rem)+1rem)] lg:transition-[top] lg:duration-200">
+        <aside aria-label={dict.order.itemsTitle} className="space-y-4 lg:sticky lg:top-[calc(var(--header-h,8rem)+1rem)] lg:transition-[top] lg:duration-200">
           <Summary order={order} locale={locale} dict={dict} invoiced={Boolean(invoice)} />
           {invoice && (
             <InvoiceLink invoice={invoice} href={`/${locale}/order/${order.orderNo}/invoice?t=${encodeURIComponent(t)}`} dict={dict} />

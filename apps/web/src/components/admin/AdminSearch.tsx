@@ -30,7 +30,7 @@ export function AdminSearchBox({
 }) {
   const id = `admin-search-${variant}`;
   return (
-    <form action="/admin/search" role="search" className={cn("relative", className)}>
+    <form action="/admin/search" role="search" aria-label={variant === "page" ? "Search again" : "Search the admin"} className={cn("relative", className)}>
       <label htmlFor={id} className="sr-only">
         Search the admin
       </label>
