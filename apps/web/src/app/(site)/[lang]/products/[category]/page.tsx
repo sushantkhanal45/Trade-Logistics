@@ -168,6 +168,8 @@ async function CategoryContent({ params, searchParams }: Pick<Props, "params" | 
           </p>
         ) : (
           <>
+            {/* Product cards are h3s; this keeps the outline h1 > h2 > h3 for screen readers. */}
+            <h2 className="sr-only">{dict.products.title}</h2>
             <ProductGrid>
               {data.products.map((p) => (
                 <li key={p.id}>

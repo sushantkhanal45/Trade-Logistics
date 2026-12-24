@@ -6,6 +6,24 @@ Work performed each day. Newest day first.
 
 ## 2026-12-24 (Thu)
 
+### Code: Quick price table in the admin
+- New Prices tab beside Products and Categories: every product's price,
+  minimum order and stock in one table, grouped by category in shop order,
+  with search and a category filter
+- Changes are made in place and saved together; changed rows are marked
+  with what they were, each has its own Undo, and Enter moves down a row
+- A price that more than doubles or halves is flagged to check (a slipped
+  zero), and mistakes are marked and must be fixed before saving
+- One save writes the products, a price-history entry for each new price
+  and an audit entry; the website shows the new prices straight away
+- A row someone else changed meanwhile (product page, import, another
+  table) is not overwritten: it comes back with its latest values
+- Leaving the page with unsaved changes asks first
+- The save bar stays at the bottom of the screen; a message appearing in a
+  row never moves the rows below while staff click
+- Unit tests for the rules; browser test for saving, history, the shop
+  price, the leave warning and the overwrite guard
+
 ### Code: New-order alerts in the admin
 - The Orders menu item shows how many orders need action (totals to confirm
   and payments to verify), and the browser tab title starts with the same
