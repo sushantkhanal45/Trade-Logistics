@@ -6,9 +6,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { site } from "@/config/site";
 import { getCategories } from "@/lib/catalog";
 import { formatNumber } from "@/lib/format";
-import { displayNumber, mainCall, mainWhatsApp, type ContactNumber } from "@/lib/contact-numbers";
-import { whatsappLink } from "@/lib/whatsapp";
-import { WhatsAppIcon } from "./WhatsAppIcon";
+import { displayNumber, mainCall, type ContactNumber } from "@/lib/contact-numbers";
 import { LocaleSwitch, LocaleSwitchFallback } from "./LocaleSwitch";
 import { CartButton } from "./CartButton";
 import { CategoryMenu } from "./CategoryMenu";
@@ -53,7 +51,6 @@ export async function Header({ locale, dict, numbers }: { locale: Locale; dict: 
     button: dict.products.search,
   };
   const phone = mainCall(numbers);
-  const whatsapp = whatsappLink(mainWhatsApp(numbers), dict.whatsapp.greeting);
 
   return (
     <>
@@ -89,10 +86,13 @@ export async function Header({ locale, dict, numbers }: { locale: Locale; dict: 
                     {displayNumber(phone)}
                   </a>
                 )}
-                {/* Reads the URL, so it needs a boundary; the fallback links to the other language's home. */}
-                <Suspense fallback={<LocaleSwitchFallback locale={locale} label={dict.nav.switchLanguage} tone="dark" />}>
-                  <LocaleSwitch locale={locale} label={dict.nav.switchLanguage} tone="dark" />
-                </Suspense>
+                {/* Phones and tablets: the logo row has no room, so the language switch stays up here. */}
+                <div className="lg:hidden">
+                  {/* Reads the URL, so it needs a boundary; the fallback links to the other language's home. */}
+                  <Suspense fallback={<LocaleSwitchFallback locale={locale} label={dict.nav.switchLanguage} tone="dark" />}>
+                    <LocaleSwitch locale={locale} label={dict.nav.switchLanguage} tone="dark" />
+                  </Suspense>
+                </div>
               </div>
             </div>
           </div>
@@ -112,23 +112,11 @@ export async function Header({ locale, dict, numbers }: { locale: Locale; dict: 
                 <SearchBar locale={locale} suggest={dict.products.suggest} action={`/${locale}/products`} id="site-search-mobile" labels={search} />
               </MobileSearch>
             </div>
-            {/* Most buyers message before ordering. Until a WhatsApp number is set, this is the contact link. */}
-            {whatsapp ? (
-              <a
-                href={whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={dict.whatsapp.label}
-                className="btn hidden size-11 bg-whatsapp px-0 text-sm text-foreground hover:brightness-95 md:inline-flex xl:w-auto xl:px-5"
-              >
-                <WhatsAppIcon className="size-5 shrink-0" />
-                <span className="hidden xl:inline">{dict.nav.whatsapp}</span>
-              </a>
-            ) : (
-              <Link href={quote.href} className="btn btn-outline hidden text-sm xl:inline-flex">
-                {quote.label}
-              </Link>
-            )}
+            <div className="hidden lg:block">
+              <Suspense fallback={<LocaleSwitchFallback locale={locale} label={dict.nav.switchLanguage} size="md" />}>
+                <LocaleSwitch locale={locale} label={dict.nav.switchLanguage} size="md" />
+              </Suspense>
+            </div>
             <CartButton href={`/${locale}/cart`} label={dict.nav.cart} />
             <div className="lg:hidden">
               <Suspense fallback={<MobileMenuPanel {...menu} />}>
