@@ -43,6 +43,27 @@
   /* Soft lift for hover states and floating panels. */
   --shadow-lift: 0 18px 40px -24px rgb(17 26 20 / 0.35);
   --shadow-float: 0 24px 48px -20px rgb(17 26 20 / 0.3);
+
+  /* Home cover: the progress bar runs for one photo's time on screen (its end moves the
+     slideshow on), and the photos drift slowly. Both only when motion is allowed. */
+  --animate-cover-progress: cover-progress 7s linear forwards;
+  --animate-cover-drift: cover-drift 24s ease-in-out infinite alternate;
+  @keyframes cover-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes cover-drift {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.07);
+    }
+  }
 }
 
 @layer base {
@@ -134,8 +155,9 @@
   }
 
   /* Heading sizes: one scale for every page. */
+  /* Home cover headline, set over photos. */
   .heading-hero {
-    @apply text-[1.875rem] leading-[1.12] text-balance sm:text-[2.5rem] xl:text-[3.25rem];
+    @apply text-[clamp(1.75rem,8.6vw,2.125rem)] leading-[1.1] text-balance sm:text-5xl xl:text-[3.75rem];
   }
   .heading-page {
     @apply text-[1.75rem] leading-tight text-balance md:text-4xl;
@@ -180,6 +202,27 @@
   }
   .btn-glass {
     @apply bg-white/10 text-white ring-1 ring-white/40 ring-inset backdrop-blur-sm hover:bg-white/20 hover:ring-white;
+  }
+
+  /* Shade over the home cover photos so white text reads on any photo: even all over
+     (deeper on phones, where text runs the full width), darker behind the centred text
+     and along the bottom, where the slideshow controls sit. */
+  .cover-shade {
+    --cover-base: 62%;
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 46%, color-mix(in oklab, var(--color-primary-hover) 55%, transparent), transparent),
+      linear-gradient(to top, color-mix(in oklab, var(--color-primary-hover) 90%, transparent), transparent 35%),
+      color-mix(in oklab, var(--color-primary-hover) var(--cover-base), transparent);
+  }
+  @media (width >= 64rem) {
+    .cover-shade {
+      --cover-base: 42%;
+    }
+  }
+
+  /* Anything set on dark photos (the home cover): the focus ring turns white to show. */
+  .on-photo :focus-visible {
+    outline-color: var(--color-card);
   }
 
   /* Arrow text link, e.g. "View all products". */

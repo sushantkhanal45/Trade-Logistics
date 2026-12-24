@@ -4,7 +4,77 @@ Work performed each day. Newest day first.
 
 ---
 
+## 2026-12-24 (Thu)
+
+### Code: Quote requests section removed from the admin
+- Price requests have come in through the contact form ("Buying products")
+  since the forms were merged, so the admin Quotes list, its menu item, its
+  dashboard count and its search results were always empty; all removed
+- The quote request model, its owner email and its sheet row went with it
+  (the shared database held no quote requests and no pending jobs)
+- Old /admin/quotes links now open Enquiries
+- Admin search lists "price request" and "quote" under Enquiries
+
+### Design: Home cover
+- The home page opens on a full-width photo cover with the headline, the two
+  buttons and the buyer facts centred over it, on phones as well
+- Four photos of the Terai and its trade change every few seconds: Terai
+  farmland in Kapilvastu, paddy planting, carrying sacks across the fields, and
+  goods trucks; each shows its caption and photo credit, and the paddy and
+  truck captions open Grocery & Grains and Delivery & Pickup
+- Progress bars to pick a photo and a pause button; nothing moves on its own
+  for visitors who turn motion off
+- Photos load one ahead of the one on screen, and phones get a smaller copy
+- Demo photos from Wikimedia Commons, to be replaced with the firm's own
+
+### Review: PRD check
+- Every PRD requirement compared with the code; results in docs/PRD_CHECK.md
+- Order Status lookup page (order no. + mobile) dropped by decision: buyers
+  use their private order link, and staff send a new one if it is lost
+
+### Code: Emails held back while email is not set up
+- No email is queued unless the email settings are all in place, so nothing
+  piles up waiting to send
+- One stale owner alert left in the live queue was removed
+
+### Code: Details for search engines (structured data)
+- Home page: the business (name in English and Nepali, logo, registered
+  address), with the phone numbers and social pages from Admin → Settings
+- Product pages: products ready to order, with the NPR price per unit,
+  minimum order and stock status
+- Breadcrumbs on the About, Products, category and product pages
+
 ## 2026-12-23 (Wed)
+
+### Code: Social links set in the admin
+- Admin → Settings takes Facebook, Instagram, Threads, TikTok and YouTube
+  links; the footer and contact page show only the ones that are set
+
+### Code: Phone numbers typed in Nepali digits
+- Mobile numbers written with Nepali digits (९८…) are accepted in every
+  form and stored with Latin digits
+
+### Design: Language switcher
+- Redesigned as "English | नेपाली" in the header
+
+### Code: WhatsApp orders entered by staff (FR-04)
+- Admin → Orders → "Add WhatsApp order": buyer (name, mobile, country,
+  email, language), items from the catalogue or typed in by hand, agreed
+  prices, delivery or pickup, delivery/freight charge, preferred date, notes
+- Checked with the same buyer rules as website checkout (shared code), on
+  the page and again on the server
+- The order gets an order number, a sheet row and the buyer's order page;
+  in Nepal it waits for payment by QR, abroad it waits for freight unless a
+  charge was already agreed
+- After saving, the buyer's link is shown once, with Copy and "Send to buyer
+  on WhatsApp" (a message in the buyer's language with the total and link)
+- Order page shows "WhatsApp order, entered" and who entered it; the sheet's
+  Notes column says so too
+- "New link for the buyer" on any open order: makes a fresh link when the
+  buyer lost theirs (only a hash is stored); the old link stops working
+- Tests: unit tests for the order rules and link message; browser tests for
+  a Nepal order through payment and invoice, a replaced link, and an order
+  from India waiting for freight
 
 ### Code: Expired payment notice (FR-14)
 - Past the payment deadline the buyer's order page withdraws the QR and says

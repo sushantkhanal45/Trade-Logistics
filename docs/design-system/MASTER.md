@@ -64,7 +64,7 @@ Note: the tool recommended Rubik + Nunito Sans, but neither has Devanagari; Mukt
 - Container: `shell` — full width with 16px sides on phones, 24px on tablets, 32px from laptop, capped at 1440px.
 - Header: dark info bar (location, phone, language); then logo, search and cart (sticky); then the "All categories" menu and page links (desktop, sticky). On phones the search sits under the header and scrolls away.
 - Header row 2 (categories menu and links) from 1024px; the "pay by QR" note only from 1280px, so nothing wraps on a laptop. The cart shows its label from 1024px.
-- Home hero: full-width banner; two side cards beside it from 1024px, in a row under it on tablets, hidden on phones. Headline 30px phone / 40px tablet / 52px wide (`heading-hero`).
+- Home cover: full-bleed photo slideshow straight under the header, about one screen tall, text centred over it. Photos cross-fade every 7s with a slow drift; progress bars and a pause button sit centred at the bottom with the caption and credit, clear of the WhatsApp button. With reduced motion nothing moves on its own. Shade is `cover-shade`; focus rings turn white inside `on-photo`. Headline 28–34px phone / 48px tablet / 60px wide (`heading-hero`), white; eyebrow and ticks in brass-light; buttons `btn-light` + `btn-glass`.
 - Product pages: category sidebar from 1024px (240px, 272px from 1280px); category chips that scroll sideways below that.
 - Breakpoints checked: 390, 768, 1024, 1280, 1440.
 - Mobile first. Tap targets ≥ 44×44px, ≥ 8px apart.
@@ -78,7 +78,7 @@ Note: the tool recommended Rubik + Nunito Sans, but neither has Devanagari; Mukt
 
 ## Components
 
-- **Classes in globals.css:** `shell`, `page-stack`, `surface` (white rounded card), `lift` (hover lift), `heading-hero` / `heading-page` / `heading-section`, `eyebrow`, `icon-well`, `btn` with `btn-primary` / `btn-accent` / `btn-outline` / `btn-light` / `btn-glass` and `btn-lg` / `btn-sm`, `link-more`, `chip` / `chip-active`, `field`, `scroll-row`.
+- **Classes in globals.css:** `shell`, `page-stack`, `surface` (white rounded card), `lift` (hover lift), `heading-hero` / `heading-page` / `heading-section`, `eyebrow`, `cover-shade`, `on-photo`, `icon-well`, `btn` with `btn-primary` / `btn-accent` / `btn-outline` / `btn-light` / `btn-glass` and `btn-lg` / `btn-sm`, `link-more`, `chip` / `chip-active`, `field`, `scroll-row`.
 - **Buttons:** pill-shaped (`btn`). Primary (green), accent (amber, cart/order only), outline, light and glass (on photos). Height 44px, 48px with `btn-lg`; label always visible.
 - **Price tag:** "Estimated price" label above the NPR amount; unpriced products show "Ask for price".
 - **Floating WhatsApp button:** bottom-right, 56px circle, `aria-label`; on mobile it sits above the sticky cart bar so it never covers cart/checkout/pay buttons.
