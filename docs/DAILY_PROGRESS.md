@@ -6,6 +6,39 @@ Work performed each day. Newest day first.
 
 ## 2026-12-24 (Thu)
 
+### Review: Whole site, as a buyer and as the owner
+- Every public page of the live site, in English and Nepali, on a phone and
+  a laptop: automated accessibility checks, keyboard use, load speed on
+  simulated 4G, page weight and response headers (read only)
+- A full walkthrough on a throwaway test database: a Nepal order with
+  payment, a Nepali pickup order, an India order with freight confirmed by
+  the owner, a contact message, then the owner confirming, recording the
+  payment and issuing the invoice, on a phone and a laptop
+- Findings ranked must fix / should fix / nice to have; left for later by
+  decision: no VAT or PAN on the invoice for now, the payment QR when the
+  client sends it, and the "sushant" label on a live contact number
+
+### Code: Fixes from the review
+- Error text darker red, and the About page's step numbers in full brass,
+  so both pass the contrast minimum
+- Demo photos from Wikimedia load at the sizes Wikimedia offers, so phones
+  get a small copy instead of the 1,920 px original
+- The floating WhatsApp button fades while Add to cart, a quantity stepper,
+  a checkout, order or payment button is under it, and comes back once it
+  has passed; it still works from the keyboard
+- With the phone menu open, the page behind it can't be reached with Tab or
+  by screen readers; Escape closes it and returns to the Menu button
+- Products have a Nepali unit (admin form and `unit_ne` import column); the
+  Nepali site shows it, e.g. "२५ केजी बोरा", and demo products have one
+- Admin Orders on a phone scrolls the chosen tab into view; the line above
+  the tabs now reads "Nothing needs your action right now"
+- Screen readers: the cart link's name matches what is on screen ("Cart,
+  1 item"), side panels and admin search forms have names
+- Every page now tells browsers not to show it inside another site, not to
+  guess file types, and to pass only the site name in links to other sites
+- Browser test for these on a phone; unit tests for Nepali units in
+  quantities and in the import
+
 ### Code: Quick price table in the admin
 - New Prices tab beside Products and Categories: every product's price,
   minimum order and stock in one table, grouped by category in shop order,
