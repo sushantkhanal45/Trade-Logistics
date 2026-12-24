@@ -15,7 +15,11 @@ const nextConfig: NextConfig = {
   // Request a Quote is now the "Buying products" topic of the contact form. The visitor's
   // query (?product=…, ?from=cart) is passed through to the contact page.
   async redirects() {
-    return [{ source: "/:lang(en|ne)/quote", destination: "/:lang/contact?topic=buying", permanent: true }];
+    return [
+      { source: "/:lang(en|ne)/quote", destination: "/:lang/contact?topic=buying", permanent: true },
+      // Price requests arrive as enquiries ("Buying products") since the forms were merged.
+      { source: "/admin/quotes/:path*", destination: "/admin/enquiries", permanent: false },
+    ];
   },
   turbopack: {
     rules: {

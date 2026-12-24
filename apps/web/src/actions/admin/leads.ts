@@ -8,7 +8,7 @@ import { connectDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/dal";
 import { deliverOutbox, enqueueSheetSync } from "@/lib/outbox";
 import type { LeadEntity } from "@/lib/admin/leads";
-import { AuditLogModel, InquiryModel, LEAD_STATUSES, QuoteRequestModel } from "@/models";
+import { AuditLogModel, InquiryModel, LEAD_STATUSES } from "@/models";
 import { LEAD_STATUS_LABELS, type LeadStatus } from "@/models/enums";
 
 export type LeadStatusState =
@@ -28,12 +28,11 @@ const input = z.object({
 
 
 const TARGETS: Record<LeadEntity, { model: Model<{ status: LeadStatus }>; action: string; noun: string }> = {
-  QuoteRequest: { model: QuoteRequestModel as Model<{ status: LeadStatus }>, action: "quote", noun: "request" },
   Inquiry: { model: InquiryModel as Model<{ status: LeadStatus }>, action: "inquiry", noun: "enquiry" },
 };
 
 /**
- * Moves a quote request or inquiry to another status and/or records a note for the team.
+ * Moves an inquiry to another status and/or records a note for the team.
  * Both are written to the audit log, which is the lead's activity history.
  */
 export async function updateLeadStatus(

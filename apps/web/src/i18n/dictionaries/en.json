@@ -147,7 +147,13 @@
     "contactUs": "Contact us",
     "heroActions": "What do you need?",
     "findTitle": "Search the catalogue",
-    "slides": ["Container port, Singapore", "Nepal–India border, Sonauli", "Wholesale market"],
+    "slides": {
+      "terai": "Terai farmland, Kapilvastu",
+      "paddy": "Paddy planting in the Terai",
+      "harvest": "Carrying sacks across the fields, Terai",
+      "trucks": "Goods trucks, Nepal",
+      "border": "Nepal–India border, Sonauli"
+    },
     "slidePhoto": "Photo {n} of {total}: {caption}",
     "slidePause": "Pause the slideshow",
     "slidePlay": "Play the slideshow",

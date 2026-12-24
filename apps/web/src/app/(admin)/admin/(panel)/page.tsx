@@ -47,7 +47,6 @@ async function Overview() {
   const waiting: Stat[] = [
     // Orders to confirm (from abroad) or payments to verify; /admin/orders opens on exactly these.
     { label: "Orders needing action", value: ordersNeedingAction, href: "/admin/orders" },
-    { label: "New quote requests", value: counts.newQuotes, href: "/admin/quotes" },
     { label: "New enquiries", value: counts.newInquiries, href: "/admin/enquiries" },
   ];
   const catalogue: Stat[] = [

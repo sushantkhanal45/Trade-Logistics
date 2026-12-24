@@ -44,7 +44,7 @@ async function Results({ searchParams }: Pick<PageProps<"/admin/search">, "searc
       <AdminSearchBox variant="page" q={q} autoFocus={!q} className="mt-6 max-w-2xl" />
       {!r ? (
         <p className="mt-4 max-w-2xl text-muted-foreground">
-          Find products, categories, orders, quote requests and enquiries by name, phone number, order number or
+          Find products, categories, orders and enquiries by name, phone number, order number or
           reference, or jump to an admin page such as “import” or “settings”. Press <Kbd>/</Kbd> anywhere in the admin
           to search.
         </p>
@@ -78,19 +78,6 @@ async function Results({ searchParams }: Pick<PageProps<"/admin/search">, "searc
             </Group>
           )}
 
-          {r.quotes.total > 0 && (
-            <Group title="Quote requests" count={r.quotes.total} more={more(r.quotes, `/admin/quotes?status=ALL&q=${enc(r.q)}`)}>
-              {r.quotes.rows.map((d) => (
-                <Row key={d.id} aside={<LeadStatusBadge status={d.status} />}>
-                  <RowLink href={`/admin/quotes/${d.id}`}>{d.name}</RowLink>
-                  <Meta>
-                    <span className="font-mono">{d.refNo}</span>
-                    {d.businessName && ` · ${d.businessName}`} · {d.mobile} · {formatDateTime(d.createdAt)}
-                  </Meta>
-                </Row>
-              ))}
-            </Group>
-          )}
 
           {r.enquiries.total > 0 && (
             <Group title="Enquiries" count={r.enquiries.total} more={more(r.enquiries, `/admin/enquiries?status=ALL&q=${enc(r.q)}`)}>
@@ -148,7 +135,7 @@ async function Results({ searchParams }: Pick<PageProps<"/admin/search">, "searc
 const enc = encodeURIComponent;
 
 function countFound(r: AdminSearchResults) {
-  return r.pages.length + r.orders.total + r.quotes.total + r.enquiries.total + r.products.total + r.categories.length;
+  return r.pages.length + r.orders.total + r.enquiries.total + r.products.total + r.categories.length;
 }
 
 /** "See all" only when the group shows fewer rows than it found. */

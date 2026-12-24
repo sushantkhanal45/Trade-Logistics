@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { isValidObjectId, type Types } from "mongoose";
 import { connectDb } from "./db";
-import { photoUrl } from "./cloudinary";
+import { photoUrl, sharePhotoUrl, SHARE_PHOTO_SIZE } from "./cloudinary";
 import { rankMatches, searchTerms, termRegex, wordStartRegex } from "./search";
 import { CategoryModel, ProductModel } from "@/models";
 import type { Locale } from "@/i18n/config";
@@ -35,6 +35,8 @@ export type ProductDetail = ProductSummary & {
   categoryName: string;
   /** Every photo in display order; the first is imageUrl. */
   photos: { url: string; width: number; height: number }[];
+  /** The cover photo sized for link previews, or null when there is no photo. */
+  sharePhoto: { url: string; width: number; height: number } | null;
 };
 
 export type CategorySummary = {
@@ -207,7 +209,19 @@ export async function getProduct(
       const url = photoUrl(publicId);
       return url ? [{ url, width, height }] : [];
     }),
+    sharePhoto: sharePhoto(p.images[0]),
   };
+}
+
+function sharePhoto(cover: { publicId: string; width: number; height: number } | undefined) {
+  if (!cover) return null;
+  const url = sharePhotoUrl(cover.publicId);
+  if (!url) return null;
+  // Demo photos are served as they are, so they keep their own size.
+  const square = url.startsWith("https://res.cloudinary.com/");
+  return square
+    ? { url, width: SHARE_PHOTO_SIZE, height: SHARE_PHOTO_SIZE }
+    : { url, width: cover.width, height: cover.height };
 }
 
 /** Every published category as route params for prerendering. */

@@ -5,7 +5,7 @@ import "server-only";
  *
  *   RESEND_API_KEY  from the Resend dashboard
  *   EMAIL_FROM      a sender on a domain verified in Resend, e.g. "Pawan Trade <orders@example.com>"
- *   OWNER_EMAIL     where new orders, payments, quote requests and enquiries are reported
+ *   OWNER_EMAIL     where new orders, payments and enquiries are reported
  *
  * Until all three are set, no email is queued or sent (see enqueueEmail in lib/outbox.ts).
  * Emails start with the first order, enquiry or payment after they are set.

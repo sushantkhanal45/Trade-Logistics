@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, CornerDownRight, ImageOff, Inbox, LayoutGrid, MessagesSquare, Search, ShoppingBag } from "lucide-react";
+import { ArrowUpRight, CornerDownRight, ImageOff, LayoutGrid, MessagesSquare, Search, ShoppingBag } from "lucide-react";
 import type { AdminSearchResults } from "@/lib/admin/search";
 import { inputClass } from "@/components/admin/form";
 import { SuggestCombobox, type SuggestOption } from "@/components/search/SuggestCombobox";
@@ -112,7 +112,7 @@ function Line({ title, detail, mono }: { title: string; detail?: string | null; 
 }
 
 function suggestionGroups(r: AdminSearchResults) {
-  const lead = (path: string, Icon: typeof Inbox) => (d: AdminSearchResults["quotes"]["rows"][number]): SuggestOption => ({
+  const lead = (path: string, Icon: typeof MessagesSquare) => (d: AdminSearchResults["enquiries"]["rows"][number]): SuggestOption => ({
     key: `${path}:${d.id}`,
     href: `/admin/${path}/${d.id}`,
     content: (
@@ -149,7 +149,6 @@ function suggestionGroups(r: AdminSearchResults) {
         ),
       })),
     },
-    { label: "Quote requests", options: r.quotes.rows.map(lead("quotes", Inbox)) },
     { label: "Enquiries", options: r.enquiries.rows.map(lead("enquiries", MessagesSquare)) },
     {
       label: "Products",

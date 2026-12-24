@@ -1,6 +1,6 @@
 import "server-only";
 import { isValidObjectId } from "mongoose";
-import { InquiryModel, InvoiceModel, OrderModel, QuoteRequestModel } from "@/models";
+import { InquiryModel, InvoiceModel, OrderModel } from "@/models";
 import { open } from "@/lib/secret-box";
 import { site } from "@/config/site";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -16,7 +16,6 @@ import { formatDay } from "@/lib/calendar-day";
 export const EMAIL_TEMPLATES = [
   "owner.order",
   "owner.payment",
-  "owner.quote",
   "owner.inquiry",
   "buyer.order",
   "buyer.invoice",
@@ -76,27 +75,6 @@ const OWNER_FOOTER = "Sent by the website. Open the admin to act on it.";
  */
 export async function buildEmail(template: EmailTemplate, id: string, payload: BuyerOrderPayload | null): Promise<EmailMessage | null> {
   if (!isValidObjectId(id)) return null;
-
-  if (template === "owner.quote") {
-    const q = await QuoteRequestModel.findById(id).lean();
-    if (!q) return null;
-    const { html, text } = layout({
-      lang: "en",
-      heading: `New quote request ${q.refNo}`,
-      rows: [
-        ["Name", q.name],
-        ["Business", q.businessName],
-        ["Mobile", q.mobile],
-        ["Email", q.email],
-        ["Deliver to", q.deliveryLocation],
-        ["Message", q.message],
-      ],
-      list: q.items.map((i) => `${i.name}: ${quantity(i.quantity, i.unit)}`),
-      button: { label: "Open in admin", href: absolute(`/admin/quotes/${id}`) },
-      footer: OWNER_FOOTER,
-    });
-    return { to: ownerEmail(), subject: `Quote request ${q.refNo} from ${q.name}`, html, text, replyTo: q.email ?? undefined };
-  }
 
   if (template === "owner.inquiry") {
     const e = await InquiryModel.findById(id).lean();

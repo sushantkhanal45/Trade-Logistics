@@ -1,6 +1,6 @@
 import "server-only";
 import { isValidObjectId } from "mongoose";
-import { AdminUserModel, InquiryModel, InvoiceModel, OrderModel, QuoteRequestModel } from "@/models";
+import { AdminUserModel, InquiryModel, InvoiceModel, OrderModel } from "@/models";
 import { formatQuantity } from "@/lib/admin/format";
 import { ORDER_STATUS_LABELS } from "@/lib/admin/order-workflow";
 import { LEAD_STATUS_LABELS } from "@/models/enums";
@@ -58,7 +58,7 @@ export const CONTACT_SHEET_HEADERS = [
 
 type Column = (typeof SHEET_HEADERS)[number];
 type ContactColumn = (typeof CONTACT_SHEET_HEADERS)[number];
-export type SheetEntity = "QuoteRequest" | "Inquiry" | "Order";
+export type SheetEntity = "Inquiry" | "Order";
 export type SheetRecord = { tab: string; refNo: string; headers: readonly string[]; row: (string | number)[] };
 
 /** The contact form's topic as the owner reads it. */
@@ -95,29 +95,6 @@ const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, ""
 /** The row for one record, or null if it no longer exists (nothing to write). */
 export async function sheetRecord(entity: SheetEntity, id: string): Promise<SheetRecord | null> {
   if (!isValidObjectId(id)) return null;
-
-  if (entity === "QuoteRequest") {
-    const q = await QuoteRequestModel.findById(id).lean();
-    if (!q) return null;
-    return {
-      tab: tabFor(q.refNo),
-      refNo: q.refNo,
-      headers: SHEET_HEADERS,
-      row: toRow({
-        "Record type": "Contact: Buying products",
-        "Reference no.": q.refNo,
-        "Date and time": stamp(q.createdAt),
-        Name: q.name,
-        Mobile: q.mobile,
-        Email: q.email,
-        "Business name": q.businessName,
-        "Products and quantities": q.items.map((i) => `${i.name}: ${formatQuantity(i.quantity, i.unit)}`).join("; "),
-        Address: q.deliveryLocation,
-        Status: LEAD_STATUS_LABELS[q.status],
-        Notes: q.message,
-      }),
-    };
-  }
 
   if (entity === "Inquiry") {
     const i = await InquiryModel.findById(id).lean();
@@ -195,7 +172,6 @@ export async function sheetRecord(entity: SheetEntity, id: string): Promise<Shee
 /** Marks the record as written to the sheet (shown in the admin). */
 export async function markSynced(entity: SheetEntity, id: string): Promise<void> {
   const update = { $set: { sheetSyncedAt: new Date() } };
-  if (entity === "QuoteRequest") await QuoteRequestModel.updateOne({ _id: id }, update);
-  else if (entity === "Inquiry") await InquiryModel.updateOne({ _id: id }, update);
+  if (entity === "Inquiry") await InquiryModel.updateOne({ _id: id }, update);
   else await OrderModel.updateOne({ _id: id }, update, { timestamps: false });
 }

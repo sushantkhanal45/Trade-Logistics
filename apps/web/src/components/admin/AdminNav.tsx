@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Inbox, LayoutDashboard, MessagesSquare, Package, ShoppingBag, type LucideIcon } from "lucide-react";
+import { LayoutDashboard, MessagesSquare, Package, ShoppingBag, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -13,7 +13,6 @@ const items: { href: string; label: string; short?: string; icon: LucideIcon; al
   // Work that comes in from customers first, then the catalogue.
   { href: "/admin", label: "Dashboard", short: "Home", icon: LayoutDashboard },
   { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
-  { href: "/admin/quotes", label: "Quote requests", short: "Quotes", icon: Inbox },
   { href: "/admin/enquiries", label: "Enquiries", icon: MessagesSquare },
   // Categories sit under Products (CatalogTabs) to keep five items on phones.
   { href: "/admin/products", label: "Products", icon: Package, also: ["/admin/categories"] },

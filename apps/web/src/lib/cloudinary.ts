@@ -61,6 +61,23 @@ export function photoUrl(publicId: string): string | null {
   return c ? `https://res.cloudinary.com/${c.cloudName}/image/upload/${SQUARE}/${publicId}` : null;
 }
 
+/** Side of the square share image, in pixels. */
+export const SHARE_PHOTO_SIZE = 600;
+
+/**
+ * A product photo for link previews (WhatsApp, Facebook, Messenger): a 600 × 600 JPEG.
+ * The plain delivery URL is the full uploaded file, often several MB from a phone camera,
+ * and WhatsApp shows no picture at all for an image that large. JPEG, not WebP or
+ * f_auto, because some link-preview crawlers can't read anything else.
+ */
+export function sharePhotoUrl(publicId: string): string | null {
+  if (DEMO_PHOTO_URL.test(publicId)) return publicId;
+  const c = credentials();
+  return c
+    ? `https://res.cloudinary.com/${c.cloudName}/image/upload/${SQUARE},w_${SHARE_PHOTO_SIZE}/f_jpg,q_auto/${publicId}`
+    : null;
+}
+
 /**
  * Deletes photos from Cloudinary. Best effort: a failure leaves an unused file behind
  * (logged), never a broken product, so callers run it after the database change.
