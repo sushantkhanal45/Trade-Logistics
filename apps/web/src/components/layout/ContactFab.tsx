@@ -119,9 +119,11 @@ export function ContactFab({
   );
 
   return (
+    // The box itself lets taps through: it spans the closed (invisible) menu above the
+    // button, and the faded button's spot, where a shop button may lie underneath.
     <div
       ref={root}
-      className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-end gap-3 md:right-8 md:bottom-8 print:hidden inert:hidden"
+      className="pointer-events-none fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-end gap-3 md:right-8 md:bottom-8 print:hidden inert:hidden"
     >
       <ul
         id={menuId}
@@ -130,7 +132,7 @@ export function ContactFab({
         inert={!open}
         className={cn(
           "flex flex-col items-end gap-2.5 transition-[opacity,transform,visibility] duration-200 motion-reduce:transition-none",
-          open ? "visible translate-y-0 opacity-100" : "pointer-events-none invisible translate-y-3 opacity-0",
+          open ? "pointer-events-auto visible translate-y-0 opacity-100" : "pointer-events-none invisible translate-y-3 opacity-0",
         )}
       >
         {call && (
@@ -165,7 +167,7 @@ export function ContactFab({
         aria-label={open ? labels.close : labels.open}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "grid size-14 place-items-center rounded-full bg-primary text-on-primary shadow-xl shadow-black/25 ring-2 ring-brass-light/70 transition-[opacity,scale,transform,background-color] duration-200 hover:bg-primary-hover active:scale-95",
+          "pointer-events-auto grid size-14 place-items-center rounded-full bg-primary text-on-primary shadow-xl shadow-black/25 ring-2 ring-brass-light/70 transition-[opacity,scale,transform,background-color] duration-200 hover:bg-primary-hover active:scale-95",
           faded &&
             "pointer-events-none scale-90 opacity-0 focus-visible:pointer-events-auto focus-visible:scale-100 focus-visible:opacity-100",
         )}
