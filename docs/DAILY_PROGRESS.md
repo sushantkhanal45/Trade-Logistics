@@ -39,6 +39,15 @@ Work performed each day. Newest day first.
 - Browser test for these on a phone; unit tests for Nepali units in
   quantities and in the import
 
+### Code: Leftover quote wording removed
+- The old quote form's wording and the unused home-page quote lines are
+  gone from both language files; "Request a quote" buttons stay and open
+  the contact form
+- Admin text no longer mentions quotes: the Settings note on WhatsApp
+  buttons, the product delete warning
+- Asking for a price on the Nepali site names the product with its Nepali
+  unit, with a browser test
+
 ### Code: Quick price table in the admin
 - New Prices tab beside Products and Categories: every product's price,
   minimum order and stock in one table, grouped by category in shop order,

@@ -111,8 +111,6 @@
         "text": "Send your order summary to us in one tap."
       }
     ],
-    "quoteTitle": "Buying in bulk?",
-    "quoteText": "Tell us what you need and where to deliver. We will reply with a quote.",
     "contactTitle": "Talk to us",
     "contactText": "Questions about a product, an order or a trade inquiry? Get in touch.",
     "heroPoints": [
@@ -128,11 +126,6 @@
     "tradeText": "We are registered to import from India and overseas and to export goods from Nepal. Suppliers, buyers and trading partners can send us an inquiry.",
     "tradeCta": "Send a trade inquiry",
     "waysText": "Order online, ask for a bulk price, or talk to us about a trade.",
-    "quotePoints": [
-      "Send your list of goods and quantities",
-      "We reply with availability and price",
-      "Order once the price suits you"
-    ],
     "tradePoints": [
       "Import from India and overseas",
       "Export from Nepal",
@@ -144,7 +137,6 @@
     "processTitle": "How a trade order moves",
     "processText": "One process for every order, from the first inquiry to the goods at your door.",
     "process": [{"title": "Inquiry and spec review", "text": "Send the goods, grade and quantity you need. We check the specifications with you."}, {"title": "Sourcing and verification", "text": "We source the goods and confirm quality, quantity and price before anything moves."}, {"title": "Dispatch coordination", "text": "We arrange loading and transport to your location, or pickup from our store."}, {"title": "Billing and handover", "text": "The goods are handed over with an invoice for your records."}],
-    "whatsappQuote": "Hello, I would like a quote for:",
     "contactUs": "Contact us",
     "heroActions": "What do you need?",
     "findTitle": "Search the catalogue",
@@ -303,69 +295,6 @@
     "waIntro": "Hello, I would like to buy these products (estimate from your website):",
     "waTotal": "Estimated total",
     "waNote": "Prices are estimates. Please confirm the final price."
-  },
-  "quote": {
-    "title": "Request a quote",
-    "intro": "Tell us what you need and where it should go. We reply with prices and delivery details.",
-    "contactSection": "Your details",
-    "itemsSection": "What you need",
-    "deliverySection": "Delivery",
-    "name": "Full name",
-    "mobile": "Mobile number",
-    "mobileHint": "10 digits, e.g. 98XXXXXXXX. We reply by phone or WhatsApp.",
-    "email": "Email",
-    "businessName": "Business name",
-    "optional": "optional",
-    "requiredNote": "Fields marked * are required.",
-    "product": "Product",
-    "productHint": "Pick from our list or type anything we don't list.",
-    "quantity": "Quantity",
-    "unit": "Unit",
-    "unitPlaceholder": "kg, bag, piece…",
-    "addItem": "Add another item",
-    "removeItem": "Remove item",
-    "deliveryLocation": "Delivery location",
-    "deliveryHint": "Village / municipality, ward and district, or \"pickup\".",
-    "message": "Anything else?",
-    "messagePlaceholder": "Brand, grade, size, preferred delivery date…",
-    "submit": "Send request",
-    "submitting": "Sending…",
-    "fromCart": "Items from your cart were added below.",
-    "errors": {
-      "required": "Required.",
-      "tooLong": "Too long.",
-      "mobile": "Enter a 10-digit Nepal mobile number starting with 96, 97 or 98.",
-      "email": "Enter a valid email or leave it empty.",
-      "quantity": "Enter a quantity above 0.",
-      "items": "Add at least one item.",
-      "summary": "Please fix the highlighted fields.",
-      "server": "We couldn't send your request. Please try again, or contact us directly.",
-      "phone": "Enter a Nepal mobile (98XXXXXXXX) or a number starting with + and the country code.",
-      "country": "Choose a country.",
-      "consent": "Please tick this box to continue.",
-      "date": "Choose a date from today up to a year ahead."
-    },
-    "successTitle": "Request received",
-    "successText": "Your reference number is",
-    "successNext": "Keep this number. We will contact you on the mobile number you gave.",
-    "successWhatsApp": "Send the reference on WhatsApp",
-    "newRequest": "Send another request",
-    "nextTitle": "What happens next",
-    "next": [
-      {
-        "title": "We check your list",
-        "text": "Availability, brands and the best price for your quantity."
-      },
-      {
-        "title": "We reply with a quote",
-        "text": "Price and delivery details by phone or WhatsApp."
-      },
-      {
-        "title": "You confirm",
-        "text": "Pay by scanning our business QR code. We confirm once payment is checked."
-      }
-    ],
-    "whatsappMessage": "Hello, I sent a quote request. Reference: {ref}"
   },
   "contact": {
     "title": "Contact us",

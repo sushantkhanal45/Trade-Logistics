@@ -19,7 +19,7 @@ const toRow = (n: ContactNumber, key: number): Row => ({
 
 /**
  * The business's numbers. The main one gets every pre-filled WhatsApp message on the
- * site (floating button, product, quote, order); the rest are listed on the contact page.
+ * site (chat button, product, cart, contact, order); the rest are listed on the contact page.
  * Checked here for a quick answer, and again on the server.
  */
 export function ContactNumbersForm({

@@ -84,8 +84,8 @@ async function EditProduct({ params, searchParams }: Pick<PageProps<"/admin/prod
             title="Delete product"
             description={
               <p>
-                Removes it from the website and deletes its photos and price history. Past orders and quotes keep their own
-                copy of it. This can&apos;t be undone; to take it off the website for now, set it to Draft instead.
+                Removes it from the website and deletes its photos and price history. Past orders keep their own copy of
+                it. This can&apos;t be undone; to take it off the website for now, set it to Draft instead.
               </p>
             }
             button="Delete product"

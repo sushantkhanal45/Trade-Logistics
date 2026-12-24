@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import en from "../../src/i18n/dictionaries/en.json" with { type: "json" };
+import ne from "../../src/i18n/dictionaries/ne.json" with { type: "json" };
 import { clickUntilAdded } from "./helpers";
 
 /*
@@ -96,4 +97,9 @@ test("Nepali pages show the unit in Nepali", async ({ page }) => {
   await expect(main).toContainText("रु. ३,२००/ २५ केजी बोरा");
   await expect(main).toContainText("१ × २५ केजी बोरा"); // a pack size: "1 × 25 kg bag", not "1 25 kg bag"
   await expect(main).not.toContainText("/ 25 kg bag");
+
+  // Asking for a price from the product page names it with its Nepali unit too.
+  await page.goto("/ne/contact?product=basmati-rice-25kg");
+  const message = page.getByRole("main").getByRole("textbox", { name: ne.contact.message, exact: true });
+  await expect(message).toHaveValue(/\(२५ केजी बोरा\)/);
 });
