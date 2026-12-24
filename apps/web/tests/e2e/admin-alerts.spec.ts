@@ -126,6 +126,9 @@ test("counts orders to act on and notifies staff of new orders and payments", as
   // The buyer reports their payment from their order page.
   const buyer = await browser.newPage();
   await buyer.goto(nepal.url);
+  // On a freshly started test server this page may still be compiling, and a form sent
+  // before it is ready is refused ("Invalid Server Actions request"): wait for it to settle.
+  await buyer.waitForLoadState("networkidle");
   await buyer.getByLabel(en.order.refLabel).fill("E2E-ALERT-TXN");
   await buyer.getByRole("button", { name: en.order.refSubmit }).click();
   await expect(buyer.getByText(en.order.status.PAYMENT_SUBMITTED).first()).toBeVisible();

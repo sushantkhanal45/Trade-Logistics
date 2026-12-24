@@ -3,11 +3,12 @@ import { cn } from "@/lib/utils";
 
 const TABS = [
   { key: "products", href: "/admin/products", label: "Products" },
+  { key: "prices", href: "/admin/products/prices", label: "Prices" },
   { key: "categories", href: "/admin/categories", label: "Categories" },
 ] as const;
 
 /**
- * Products and categories are one section of the admin (one entry in the main menu,
+ * Products, the quick price table and categories are one section of the admin (one entry in the main menu,
  * which has room for five on phones); these tabs switch between them.
  */
 export function CatalogTabs({ current }: { current: (typeof TABS)[number]["key"] }) {

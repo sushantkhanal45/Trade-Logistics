@@ -6,6 +6,7 @@ import { photoUrl } from "@/lib/cloudinary";
 import { searchTerms, termRegex } from "@/lib/search";
 import type { ProductPhoto } from "@/lib/product-photos";
 import { DEMO_PRODUCT_SLUGS } from "@/lib/demo-products";
+import { PRICE_TABLE_LIMIT, type PriceRow } from "./price-table";
 import { AdminUserModel, CategoryModel, InquiryModel, PriceChangeModel, ProductModel, PRODUCT_STATUSES } from "@/models";
 
 // Admin reads are never cached: staff must see what is in the database right now.
@@ -131,6 +132,46 @@ export async function listProducts(filters: ProductFilters, requestedPage = 1): 
     };
   });
   return { rows, total, page, pageCount };
+}
+
+export type PriceTable = { rows: PriceRow[]; total: number };
+
+/**
+ * Products for the quick price table, drafts included (prices can be ready before a product
+ * goes live), in the shop's order: by category, then each product's display order. At most
+ * PRICE_TABLE_LIMIT rows; `total` says how many matched.
+ */
+export async function getPriceTable(filters: Pick<ProductFilters, "q" | "category">): Promise<PriceTable> {
+  await requireAdmin();
+  await connectDb();
+
+  const query: Record<string, unknown> = productTextQuery(filters.q);
+  if (filters.category && isValidObjectId(filters.category)) query.categoryId = filters.category;
+
+  const [products, categories] = await Promise.all([
+    ProductModel.find(query)
+      .select("nameEn nameNe unit categoryId status estimatedPricePaisa minOrderQty inStock sortOrder")
+      .lean(),
+    CategoryModel.find().sort({ sortOrder: 1, nameEn: 1 }).select("nameEn").lean(),
+  ]);
+  const place = new Map(categories.map((c, i) => [c._id.toString(), { i, name: c.nameEn }]));
+  const at = (id: Types.ObjectId) => place.get(id.toString())?.i ?? categories.length;
+
+  const rows = products
+    .sort((a, b) => at(a.categoryId) - at(b.categoryId) || a.sortOrder - b.sortOrder || a.nameEn.localeCompare(b.nameEn))
+    .slice(0, PRICE_TABLE_LIMIT)
+    .map((p) => ({
+      id: p._id.toString(),
+      nameEn: p.nameEn,
+      nameNe: p.nameNe ?? null,
+      unit: p.unit,
+      categoryName: place.get(p.categoryId.toString())?.name ?? "No category",
+      status: p.status,
+      pricePaisa: p.estimatedPricePaisa ?? null,
+      minOrderQty: p.minOrderQty ?? null,
+      inStock: p.inStock,
+    }));
+  return { rows, total: products.length };
 }
 
 export async function getProductForEdit(id: string): Promise<ProductEditData | null> {
