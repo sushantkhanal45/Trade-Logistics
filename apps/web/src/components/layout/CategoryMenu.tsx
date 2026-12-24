@@ -1,14 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowRight, ChevronDown, LayoutGrid } from "lucide-react";
 import { CategoryIcon } from "@/components/product/CategoryIcon";
 import { cn } from "@/lib/utils";
 
 export type MenuCategory = { href: string; name: string; icon: string; count: string };
 
-/** "All categories" button in the header's second row, opening a panel of every category. */
+/**
+ * "All categories" button in the header's second row, opening a panel of every category.
+ * With a mouse it also opens on hover and closes shortly after the pointer leaves; click,
+ * keyboard and touch work as before.
+ */
 export function CategoryMenu({
   label,
   categories,
@@ -22,6 +26,21 @@ export function CategoryMenu({
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const panelId = useId();
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const lastPointer = useRef<string>("");
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
+
+  const hoverOpen = (e: ReactPointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    clearTimeout(closeTimer.current);
+    setOpen(true);
+  };
+  // A short delay lets the pointer cross the gap between the button and the panel.
+  const hoverClose = (e: ReactPointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpen(false), 200);
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -43,13 +62,21 @@ export function CategoryMenu({
   }, [open]);
 
   return (
-    <div ref={root} className="relative">
+    <div ref={root} className="relative" onPointerEnter={hoverOpen} onPointerLeave={hoverClose}>
       <button
         ref={button}
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        onClick={() => setOpen((o) => !o)}
+        onPointerDown={(e) => {
+          lastPointer.current = e.pointerType;
+        }}
+        // A mouse click while the hover has opened it keeps it open; keyboard and touch toggle.
+        onClick={() => {
+          if (lastPointer.current === "mouse") setOpen(true);
+          else setOpen((o) => !o);
+          lastPointer.current = "";
+        }}
         className="btn btn-primary btn-sm shrink-0 pr-3.5"
       >
         <LayoutGrid aria-hidden className="size-4" strokeWidth={2} />

@@ -36,19 +36,19 @@ export function ProductCard({
           </div>
         )}
       </div>
-      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
-        <h3 className="line-clamp-2 font-semibold leading-snug transition-colors duration-200 group-hover:text-primary">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <h3 className="line-clamp-2 text-sm font-semibold leading-snug sm:text-base transition-colors duration-200 group-hover:text-primary">
           <Link href={href} className="outline-none after:absolute after:inset-0 after:content-['']">
             {product.name}
           </Link>
         </h3>
         {/* Wholesale buyers check the minimum before opening the page. */}
         {product.minQty && product.minQty > 1 && (
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
             {t.minOrder}: {formatQuantity(product.minQty, product.unit, locale)}
           </p>
         )}
-        <div className="mt-auto pt-4">
+        <div className="mt-auto pt-3 sm:pt-4">
           <PriceTag
             price={product.price}
             unit={product.unit}
@@ -56,7 +56,7 @@ export function ProductCard({
             labels={{ estimated: t.estimatedPrice, askForPrice: t.askForPrice, per: t.per }}
           />
         </div>
-        <div className="mt-3">
+        <div className="mt-2.5 sm:mt-3">
           {product.cartAllowed ? (
             <div className="relative z-10">
               <CardAddToCart
@@ -69,7 +69,7 @@ export function ProductCard({
             // Not orderable from the list (no price, out of stock or quote only): the card opens the product.
             <span
               aria-hidden
-              className="btn btn-outline btn-sm h-auto min-h-11 w-full whitespace-normal px-3 text-center leading-tight group-hover:border-primary group-hover:text-primary"
+              className="btn btn-outline btn-sm h-auto min-h-11 w-full gap-1.5 px-2 text-center text-[13px] leading-tight whitespace-normal sm:gap-2 sm:px-3 sm:text-[15px] group-hover:border-primary group-hover:text-primary"
             >
               {t.details}
               <ArrowRight className="hidden size-4 shrink-0 sm:block" strokeWidth={1.75} />

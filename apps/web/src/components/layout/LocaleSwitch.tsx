@@ -6,36 +6,40 @@ import { locales, type Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 
 type Tone = "light" | "dark";
+type Size = "sm" | "md";
 
-/** Each language named in itself, so a visitor finds theirs whichever page they are on. */
+/** Short codes on screen; each language's own name for screen readers and the tooltip. */
+const CODES: Record<Locale, string> = { en: "EN", ne: "NE" };
 const NAMES: Record<Locale, string> = { en: "English", ne: "नेपाली" };
 
 /**
- * Both languages side by side, the current one highlighted: visible at a glance, unlike a
- * lone icon. Switching keeps the page and its query ("/en/products?q=rice" → "/ne/…").
+ * Both languages side by side (EN / NE), the current one highlighted: visible at a glance,
+ * unlike a lone icon. Switching keeps the page and its query ("/en/products?q=rice" → "/ne/…").
  */
-export function LocaleSwitch({ locale, label, tone = "light" }: { locale: Locale; label: string; tone?: Tone }) {
+export function LocaleSwitch({ locale, label, tone = "light", size = "sm" }: { locale: Locale; label: string; tone?: Tone; size?: Size }) {
   const pathname = usePathname() ?? `/${locale}`;
   const query = useSearchParams()?.toString();
   const hrefFor = (target: Locale) =>
     pathname.replace(new RegExp(`^/${locale}(?=/|$)`), `/${target}`) + (query ? `?${query}` : "");
-  return <Switch locale={locale} label={label} tone={tone} hrefFor={hrefFor} />;
+  return <Switch locale={locale} label={label} tone={tone} size={size} hrefFor={hrefFor} />;
 }
 
 /** Static version for the prerendered shell: links to each language's home page. */
-export function LocaleSwitchFallback({ locale, label, tone = "light" }: { locale: Locale; label: string; tone?: Tone }) {
-  return <Switch locale={locale} label={label} tone={tone} hrefFor={(target) => `/${target}`} />;
+export function LocaleSwitchFallback({ locale, label, tone = "light", size = "sm" }: { locale: Locale; label: string; tone?: Tone; size?: Size }) {
+  return <Switch locale={locale} label={label} tone={tone} size={size} hrefFor={(target) => `/${target}`} />;
 }
 
 function Switch({
   locale,
   label,
   tone,
+  size,
   hrefFor,
 }: {
   locale: Locale;
   label: string;
   tone: Tone;
+  size: Size;
   hrefFor: (target: Locale) => string;
 }) {
   const dark = tone === "dark";
@@ -43,14 +47,15 @@ function Switch({
     <nav aria-label={label}>
       <ul
         className={cn(
-          "flex items-center rounded-full p-0.5 text-xs font-semibold sm:text-sm",
+          "flex items-center rounded-full font-semibold", size === "md" ? "p-1 text-sm" : "p-0.5 text-xs sm:text-sm",
           dark ? "bg-white/10 ring-1 ring-white/25" : "bg-muted ring-1 ring-border",
         )}
       >
         {locales.map((l) => {
           const current = l === locale;
           const item = cn(
-            "flex h-8 min-w-11 items-center justify-center rounded-full px-3 leading-none transition-colors duration-200",
+            "flex min-w-11 items-center justify-center rounded-full px-3 leading-none transition-colors duration-200",
+            size === "md" ? "h-9" : "h-8",
             current
               ? dark
                 ? "bg-white text-primary shadow-sm"
@@ -62,21 +67,25 @@ function Switch({
           return (
             <li key={l}>
               {current ? (
-                <span aria-current="true" lang={l} className={item}>
-                  {NAMES[l]}
+                <span aria-current="true" lang={l} aria-label={NAMES[l]} title={NAMES[l]} className={item}>
+                  {CODES[l]}
                 </span>
               ) : (
                 <Link
                   href={hrefFor(l)}
+                  // Same page in the other language: stay at the same spot instead of jumping to the top.
+                  scroll={false}
                   hrefLang={l}
                   lang={l}
+                  aria-label={NAMES[l]}
+                  title={NAMES[l]}
                   className={cn(
                     item,
                     "focus-visible:outline-2 focus-visible:outline-offset-2",
                     dark ? "focus-visible:outline-white" : "focus-visible:outline-ring",
                   )}
                 >
-                  {NAMES[l]}
+                  {CODES[l]}
                 </Link>
               )}
             </li>

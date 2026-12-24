@@ -33,7 +33,7 @@ export function CardAddToCart({
         timer.current = setTimeout(() => setAdded(false), 2000);
       }}
       className={cn(
-        "btn btn-sm h-auto min-h-11 w-full whitespace-normal px-3 text-center leading-tight",
+        "btn btn-sm h-auto min-h-11 w-full gap-1.5 px-2 text-center text-[13px] leading-tight whitespace-normal sm:gap-2 sm:px-3 sm:text-[15px]",
         added ? "btn-primary" : "btn-accent",
       )}
     >

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { MapPin, Phone, ShieldCheck } from "lucide-react";
+import { MapPin, Phone } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { site } from "@/config/site";
@@ -25,12 +25,12 @@ export async function Header({ locale, dict, numbers }: { locale: Locale; dict: 
   const categories = await getCategories(locale);
   const products = { href: `/${locale}/products`, label: dict.nav.products };
   const importExport = { href: `/${locale}/import-export`, label: dict.nav.importExport };
-  const delivery = { href: `/${locale}/delivery`, label: dict.nav.delivery };
   const about = { href: `/${locale}/about`, label: dict.nav.about };
   const contact = { href: `/${locale}/contact`, label: dict.nav.contact };
   const quote = { href: `/${locale}/contact?topic=buying`, label: dict.nav.quote };
 
-  const links = [products, importExport, delivery, about, contact];
+  // Delivery & Pickup is in the footer and explained on the cart and checkout pages.
+  const links = [products, importExport, about, contact];
   const count = (n: number) =>
     (n === 1 ? dict.products.productOne : dict.products.productMany).replace("{n}", formatNumber(n, locale));
   const menuCategories = categories.map((c) => ({
@@ -86,10 +86,13 @@ export async function Header({ locale, dict, numbers }: { locale: Locale; dict: 
                     {displayNumber(phone)}
                   </a>
                 )}
-                {/* Reads the URL, so it needs a boundary; the fallback links to the other language's home. */}
-                <Suspense fallback={<LocaleSwitchFallback locale={locale} label={dict.nav.switchLanguage} tone="dark" />}>
-                  <LocaleSwitch locale={locale} label={dict.nav.switchLanguage} tone="dark" />
-                </Suspense>
+                {/* Phones and tablets: the logo row has no room, so the language switch stays up here. */}
+                <div className="lg:hidden">
+                  {/* Reads the URL, so it needs a boundary; the fallback links to the other language's home. */}
+                  <Suspense fallback={<LocaleSwitchFallback locale={locale} label={dict.nav.switchLanguage} tone="dark" />}>
+                    <LocaleSwitch locale={locale} label={dict.nav.switchLanguage} tone="dark" />
+                  </Suspense>
+                </div>
               </div>
             </div>
           </div>
@@ -109,12 +112,11 @@ export async function Header({ locale, dict, numbers }: { locale: Locale; dict: 
                 <SearchBar locale={locale} suggest={dict.products.suggest} action={`/${locale}/products`} id="site-search-mobile" labels={search} />
               </MobileSearch>
             </div>
-            <Link
-              href={quote.href}
-              className="btn btn-outline hidden text-sm xl:inline-flex"
-            >
-              {quote.label}
-            </Link>
+            <div className="hidden lg:block">
+              <Suspense fallback={<LocaleSwitchFallback locale={locale} label={dict.nav.switchLanguage} size="md" />}>
+                <LocaleSwitch locale={locale} label={dict.nav.switchLanguage} size="md" />
+              </Suspense>
+            </div>
             <CartButton href={`/${locale}/cart`} label={dict.nav.cart} />
             <div className="lg:hidden">
               <Suspense fallback={<MobileMenuPanel {...menu} />}>
@@ -127,7 +129,7 @@ export async function Header({ locale, dict, numbers }: { locale: Locale; dict: 
         {/* ── Category menu and page links (desktop): slides away while scrolling down ── */}
         <div className="hidden grid-rows-[1fr] transition-[grid-template-rows] duration-200 motion-reduce:transition-none lg:grid group-data-[nav-hidden=true]/header:grid-rows-[0fr]">
           <div className="min-h-0 border-t border-border group-data-[clip=true]/header:overflow-hidden group-data-[nav-hidden=true]/header:invisible">
-            <div className="shell flex h-14 items-center gap-3 xl:gap-6">
+            <div className="shell flex h-14 items-center justify-center gap-3 xl:gap-6">
               {categories.length > 0 && (
                 <CategoryMenu label={dict.nav.allCategories} categories={menuCategories} viewAll={{ href: products.href, label: dict.home.viewAll }} />
               )}
@@ -137,10 +139,6 @@ export async function Header({ locale, dict, numbers }: { locale: Locale; dict: 
                   <DesktopNav links={links} />
                 </Suspense>
               </nav>
-              <p className="ml-auto hidden items-center gap-2 text-sm font-medium whitespace-nowrap text-muted-foreground xl:flex">
-                <ShieldCheck aria-hidden className="size-4 text-primary" strokeWidth={2} />
-                {dict.nav.payNote}
-              </p>
             </div>
           </div>
         </div>
