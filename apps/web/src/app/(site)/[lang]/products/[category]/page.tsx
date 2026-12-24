@@ -10,6 +10,7 @@ import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
 import { Pagination } from "@/components/product/Pagination";
 import { QuoteBanner } from "@/components/product/QuoteBanner";
 import { CategoryIcon } from "@/components/product/CategoryIcon";
+import { CategorySheet } from "@/components/product/CategorySheet";
 import { pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -121,10 +122,25 @@ async function CategoryContent({ params, searchParams }: Pick<Props, "params" | 
             </div>
           </div>
 
-          {/* Jump between categories without going back. Scrolls sideways on phones. */}
+          {/* Jump between categories without going back: a picker sheet on phones, chips from tablet width. */}
           {categories.length > 1 && (
-            <nav aria-label={t.allCategories} className="mt-8">
-              <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-5 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 md:pb-6 [&::-webkit-scrollbar]:hidden">
+            <div className="mt-6 pb-5 md:hidden">
+              <CategorySheet
+                allHref={`/${locale}/products`}
+                categories={categories.map((c) => ({
+                  href: `/${locale}/products/${c.slug}`,
+                  name: c.name,
+                  icon: c.icon,
+                  count: (c.productCount === 1 ? t.productOne : t.productMany).replace("{n}", num(c.productCount)),
+                  current: c.slug === category,
+                }))}
+                labels={{ category: t.category, title: t.browseByCategory, all: t.allCategories, close: dict.whatsapp.close }}
+              />
+            </div>
+          )}
+          {categories.length > 1 && (
+            <nav aria-label={t.allCategories} className="mt-8 hidden md:block">
+              <ul className="flex flex-wrap gap-2 pb-6">
                 <li className="shrink-0">
                   <Link
                     href={`/${locale}/products`}
