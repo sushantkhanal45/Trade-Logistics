@@ -174,7 +174,7 @@ export function CartView({
                   {product ? (
                     <Link
                       href={`/${locale}/products/${product.categorySlug}/${product.slug}`}
-                      className="line-clamp-2 font-medium leading-snug hover:text-primary sm:line-clamp-1"
+                      className="line-clamp-2 py-0.5 font-medium leading-snug hover:text-primary sm:line-clamp-1"
                     >
                       {product.name}
                     </Link>
@@ -218,7 +218,7 @@ export function CartView({
         </p>
       </section>
 
-      <aside className="lg:sticky lg:top-24">
+      <aside className="lg:sticky lg:top-[calc(var(--header-h,8rem)+1rem)] lg:transition-[top] lg:duration-200">
         <EstimateCard
           estimate={estimate}
           labels={t}

@@ -12,11 +12,14 @@ import { CartButton } from "./CartButton";
 import { CategoryMenu } from "./CategoryMenu";
 import { Logo } from "./Logo";
 import { SearchBar } from "./SearchBar";
+import { HeaderShell } from "./HeaderShell";
+import { MobileSearch } from "./MobileSearch";
 import { DesktopNav, DesktopNavLinks, MobileMenu, MobileMenuPanel } from "./SiteNav";
 
 /**
  * Three rows, after the Framo Megastore layout: a slim info bar, the logo with search and cart,
- * and (on desktop) the category menu with the page links. Only the last two stick on scroll.
+ * and (on desktop) the category menu with the page links. Only the last two stick, and while
+ * the page is scrolled they slim down (see HeaderShell). Phones search from a button in the logo row.
  */
 export async function Header({ locale, dict, numbers }: { locale: Locale; dict: Dictionary; numbers: ContactNumber[] }) {
   const categories = await getCategories(locale);
@@ -51,50 +54,61 @@ export async function Header({ locale, dict, numbers }: { locale: Locale; dict: 
 
   return (
     <>
-      {/* ── Info bar ───────────────────────────────────────── */}
-      <div className="bg-primary-hover text-[13px] text-white/85 print:hidden">
-        <div className="shell flex h-10 items-center justify-between gap-4">
-          <p className="flex min-w-0 items-center gap-2">
-            <MapPin aria-hidden className="size-3.5 shrink-0 text-olive-light" strokeWidth={2} />
-            <span className="truncate">
-              {dict.home.eyebrow}
-              <span className="hidden sm:inline">
-                <span aria-hidden className="px-2 text-white/40">
-                  ·
+      {/* Solid background on purpose: a backdrop-filter would trap the menu's fixed overlay inside the header.
+          Spacer = info bar 2.5rem + logo row 4rem (4.5rem on desktop) + desktop nav row 3.5rem, plus borders. */}
+      <HeaderShell
+        spacerClassName="h-[calc(6.5rem+1px)] lg:h-[calc(10.5rem+2px)] print:hidden"
+        className="fixed inset-x-0 top-0 z-40 border-b border-border bg-card transition-shadow duration-200 data-[compact=true]:shadow-sm print:hidden"
+      >
+        {/* ── Info bar: folds away once the page is scrolled ── */}
+        <div className="grid grid-rows-[1fr] bg-primary-hover text-[13px] text-white/85 transition-[grid-template-rows] duration-200 motion-reduce:transition-none group-data-[compact=true]/header:grid-rows-[0fr]">
+          <div className="min-h-0 overflow-hidden group-data-[compact=true]/header:invisible">
+            <div className="shell flex h-10 items-center justify-between gap-4">
+              <p className="flex min-w-0 items-center gap-2">
+                <MapPin aria-hidden className="size-3.5 shrink-0 text-olive-light" strokeWidth={2} />
+                <span className="truncate">
+                  {dict.home.eyebrow}
+                  <span className="hidden sm:inline">
+                    <span aria-hidden className="px-2 text-white/40">
+                      ·
+                    </span>
+                    {dict.home.heroTag}
+                  </span>
                 </span>
-                {dict.home.heroTag}
-              </span>
-            </span>
-          </p>
-          <div className="flex shrink-0 items-center gap-1">
-            {phone && (
-              <a
-                href={`tel:+${phone}`}
-                className="hidden h-10 items-center gap-1.5 px-2 tabular-nums transition-colors duration-200 hover:text-white md:flex"
-              >
-                <Phone aria-hidden className="size-3.5" strokeWidth={2} />
-                {displayNumber(phone)}
-              </a>
-            )}
-            {/* Reads the URL, so it needs a boundary; the fallback links to the other language's home. */}
-            <Suspense fallback={<LocaleSwitchFallback locale={locale} label={dict.nav.switchLanguage} tone="dark" />}>
-              <LocaleSwitch locale={locale} label={dict.nav.switchLanguage} tone="dark" />
-            </Suspense>
+              </p>
+              <div className="flex shrink-0 items-center gap-1">
+                {phone && (
+                  <a
+                    href={`tel:+${phone}`}
+                    className="hidden h-10 items-center gap-1.5 px-2 tabular-nums transition-colors duration-200 hover:text-white md:flex"
+                  >
+                    <Phone aria-hidden className="size-3.5" strokeWidth={2} />
+                    {displayNumber(phone)}
+                  </a>
+                )}
+                {/* Reads the URL, so it needs a boundary; the fallback links to the other language's home. */}
+                <Suspense fallback={<LocaleSwitchFallback locale={locale} label={dict.nav.switchLanguage} tone="dark" />}>
+                  <LocaleSwitch locale={locale} label={dict.nav.switchLanguage} tone="dark" />
+                </Suspense>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Solid background on purpose: a backdrop-filter would trap the menu's fixed overlay inside the header. */}
-      <header className="sticky top-0 z-40 border-b border-border bg-card print:hidden">
         {/* ── Logo, search, cart ─────────────────────────────── */}
-        <div className="shell flex h-16 items-center gap-3 lg:h-[72px] lg:gap-6 xl:gap-10">
+        <div className="shell flex h-16 items-center gap-2 transition-[height] duration-200 motion-reduce:transition-none sm:gap-3 lg:h-[72px] lg:gap-6 lg:group-data-[compact=true]/header:h-14 xl:gap-10">
           <Link href={`/${locale}`} aria-label={site.name[locale]} className="flex min-h-11 shrink-0 items-center rounded-md">
             <Logo name={site.name[locale]} />
           </Link>
 
           <SearchBar locale={locale} suggest={dict.products.suggest} action={`/${locale}/products`} id="site-search" labels={search} className="hidden max-w-3xl flex-1 md:flex" />
 
-          <div className="ml-auto flex items-center gap-1.5 md:ml-0">
+          <div className="ml-auto flex items-center gap-1 md:ml-0 md:gap-1.5">
+            <div className="md:hidden">
+              <MobileSearch inputId="site-search-mobile" labels={{ open: dict.nav.openSearch, close: dict.nav.closeSearch }}>
+                <SearchBar locale={locale} suggest={dict.products.suggest} action={`/${locale}/products`} id="site-search-mobile" labels={search} />
+              </MobileSearch>
+            </div>
             <Link
               href={quote.href}
               className="btn btn-outline hidden text-sm xl:inline-flex"
@@ -110,30 +124,27 @@ export async function Header({ locale, dict, numbers }: { locale: Locale; dict: 
           </div>
         </div>
 
-        {/* ── Category menu and page links (desktop) ─────────── */}
-        <div className="hidden border-t border-border lg:block">
-          <div className="shell flex h-14 items-center gap-3 xl:gap-6">
-            {categories.length > 0 && (
-              <CategoryMenu label={dict.nav.allCategories} categories={menuCategories} viewAll={{ href: products.href, label: dict.home.viewAll }} />
-            )}
-            <nav aria-label={dict.nav.menu}>
-              {/* The current-page mark reads the URL; the fallback is the same links without it. */}
-              <Suspense fallback={<DesktopNavLinks links={links} />}>
-                <DesktopNav links={links} />
-              </Suspense>
-            </nav>
-            <p className="ml-auto hidden items-center gap-2 text-sm font-medium whitespace-nowrap text-muted-foreground xl:flex">
-              <ShieldCheck aria-hidden className="size-4 text-primary" strokeWidth={2} />
-              {dict.nav.payNote}
-            </p>
+        {/* ── Category menu and page links (desktop): slides away while scrolling down ── */}
+        <div className="hidden grid-rows-[1fr] transition-[grid-template-rows] duration-200 motion-reduce:transition-none lg:grid group-data-[nav-hidden=true]/header:grid-rows-[0fr]">
+          <div className="min-h-0 border-t border-border group-data-[clip=true]/header:overflow-hidden group-data-[nav-hidden=true]/header:invisible">
+            <div className="shell flex h-14 items-center gap-3 xl:gap-6">
+              {categories.length > 0 && (
+                <CategoryMenu label={dict.nav.allCategories} categories={menuCategories} viewAll={{ href: products.href, label: dict.home.viewAll }} />
+              )}
+              <nav aria-label={dict.nav.menu}>
+                {/* The current-page mark reads the URL; the fallback is the same links without it. */}
+                <Suspense fallback={<DesktopNavLinks links={links} />}>
+                  <DesktopNav links={links} />
+                </Suspense>
+              </nav>
+              <p className="ml-auto hidden items-center gap-2 text-sm font-medium whitespace-nowrap text-muted-foreground xl:flex">
+                <ShieldCheck aria-hidden className="size-4 text-primary" strokeWidth={2} />
+                {dict.nav.payNote}
+              </p>
+            </div>
           </div>
         </div>
-      </header>
-
-      {/* Phone and tablet: search under the header, scrolling away with the page. */}
-      <div className="shell border-b border-border bg-card pb-3 md:hidden print:hidden">
-        <SearchBar locale={locale} suggest={dict.products.suggest} action={`/${locale}/products`} id="site-search-mobile" labels={search} />
-      </div>
+      </HeaderShell>
     </>
   );
 }

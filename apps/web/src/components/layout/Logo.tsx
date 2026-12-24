@@ -12,7 +12,7 @@ export function Logo({ name, className }: { name: string; className?: string }) 
   return (
     <span className={cn("flex items-center gap-2 sm:gap-2.5", className)}>
       <Image src={LOGO_SRC} alt="" width={256} height={256} preload className="size-10 shrink-0 sm:size-12" />
-      <span className="max-w-[11.5rem] text-balance text-[14px] sm:text-[15px] font-semibold leading-[1.2] tracking-tight text-foreground">
+      <span className="max-w-[8rem] text-balance text-[13px] sm:max-w-[11.5rem] sm:text-[15px] font-semibold leading-[1.2] tracking-tight text-foreground">
         {name}
       </span>
     </span>
