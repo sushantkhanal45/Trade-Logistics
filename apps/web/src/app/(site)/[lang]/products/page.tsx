@@ -63,8 +63,10 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[lang]/
               <h1 className={cn("mt-2 text-4xl font-bold md:text-5xl", headingType)}>{t.title}</h1>
               <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{t.intro}</p>
 
+              {/* Named after the page, so it is told apart from the header's search. */}
               <form
                 role="search"
+                aria-label={t.title}
                 action={`/${locale}/products`}
                 className="relative mt-8 flex max-w-2xl items-center gap-2 rounded-xl border border-border bg-background p-1.5 transition-[border-color,box-shadow] duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15"
               >

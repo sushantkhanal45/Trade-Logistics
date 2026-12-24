@@ -8,7 +8,11 @@ import { cn } from "@/lib/utils";
 type Tone = "light" | "dark";
 type Size = "sm" | "md";
 
-/** Short codes on screen; each language's own name for screen readers and the tooltip. */
+/**
+ * Short codes on screen; each language's own name follows as hidden text and in the
+ * tooltip. The spoken name ("NE नेपाली") starts with what is on screen, so a voice-control
+ * user can say "click NE" (WCAG 2.5.3, label in name).
+ */
 const CODES: Record<Locale, string> = { en: "EN", ne: "NE" };
 const NAMES: Record<Locale, string> = { en: "English", ne: "नेपाली" };
 
@@ -68,8 +72,9 @@ function Switch({
           return (
             <li key={l}>
               {current ? (
-                <span aria-current="true" lang={l} aria-label={NAMES[l]} title={NAMES[l]} className={item}>
+                <span aria-current="true" lang={l} title={NAMES[l]} className={item}>
                   {CODES[l]}
+                  <span className="sr-only"> {NAMES[l]}</span>
                 </span>
               ) : (
                 <Link
@@ -78,7 +83,6 @@ function Switch({
                   scroll={false}
                   hrefLang={l}
                   lang={l}
-                  aria-label={NAMES[l]}
                   title={NAMES[l]}
                   className={cn(
                     item,
@@ -87,6 +91,7 @@ function Switch({
                   )}
                 >
                   {CODES[l]}
+                  <span className="sr-only"> {NAMES[l]}</span>
                 </Link>
               )}
             </li>
