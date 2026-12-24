@@ -255,6 +255,10 @@
     "suggest": {"searches": "Searches", "categories": "Categories", "products": "Products", "seeAll": "See all results for “{q}”", "count": "{n} suggestions"}
   },
   "cart": {
+    "clearAll": "Clear cart",
+    "clearConfirm": "Remove all items from the cart?",
+    "clearYes": "Yes, clear",
+    "cancel": "Cancel",
     "steps": ["Cart", "Details", "Pay", "Confirm"],
     "stepsLabel": "Ordering steps",
     "summaryTitle": "Order summary",
