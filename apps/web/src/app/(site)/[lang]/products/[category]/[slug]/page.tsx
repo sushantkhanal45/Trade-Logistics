@@ -57,15 +57,15 @@ function ProductSkeleton() {
   return (
     <div className="shell py-8 md:py-12" aria-busy="true">
       <div className="h-4 w-64 rounded bg-muted" />
-      <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:gap-12">
-        <div className="aspect-square animate-pulse rounded-xl bg-muted lg:col-span-7" />
-        <div className="space-y-4 lg:col-span-5">
+      <div className="mt-6 grid gap-8 md:grid-cols-12 lg:gap-12">
+        <div className="aspect-square animate-pulse rounded-xl bg-muted md:col-span-6 lg:col-span-7" />
+        <div className="space-y-4 md:col-span-6 lg:col-span-5">
           <div className="h-6 w-32 rounded-full bg-muted" />
           <div className="h-10 w-3/4 rounded bg-muted" />
           <div className="h-40 rounded-xl bg-muted" />
           <div className="h-24 rounded-xl bg-muted" />
         </div>
-        <div className="h-48 rounded-xl bg-muted lg:col-span-7" />
+        <div className="h-48 rounded-xl bg-muted md:col-span-6 lg:col-span-7" />
       </div>
     </div>
   );
@@ -105,7 +105,7 @@ async function ProductContent({ params }: { params: Props["params"] }) {
     {
       label: t.category,
       value: (
-        <Link href={categoryHref} className="text-primary underline-offset-4 hover:underline">
+        <Link href={categoryHref} className="inline-flex min-h-6 items-center text-primary underline-offset-4 hover:underline">
           {product.categoryName}
         </Link>
       ),
@@ -118,7 +118,7 @@ async function ProductContent({ params }: { params: Props["params"] }) {
   ];
 
   const secondaryButton =
-    "inline-flex h-12 items-center justify-center gap-2 rounded-md border border-border bg-card px-5 font-semibold sm:flex-1 transition-colors duration-200 hover:border-primary hover:text-primary";
+    "inline-flex h-12 items-center justify-center gap-2 rounded-md border border-border bg-card px-5 font-semibold sm:flex-1 md:flex-none xl:flex-1 transition-colors duration-200 hover:border-primary hover:text-primary";
 
   return (
     <>
@@ -132,9 +132,9 @@ async function ProductContent({ params }: { params: Props["params"] }) {
           ]}
         />
 
-        <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-12">
+        <div className="mt-6 grid gap-8 md:grid-cols-12 md:gap-x-8 lg:gap-x-12 lg:gap-y-12">
           {/* Photos */}
-          <div className="lg:col-span-7 lg:row-start-1">
+          <div className="md:col-span-6 md:row-start-1 lg:col-span-7">
             <ProductGallery
               photos={product.photos}
               name={product.name}
@@ -144,8 +144,8 @@ async function ProductContent({ params }: { params: Props["params"] }) {
           </div>
 
           {/* Buying panel: stays in view beside the photos on wide screens. */}
-          <div className="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
-            <div className="lg:sticky lg:top-[calc(var(--header-h,8rem)+1rem)] lg:transition-[top] lg:duration-200">
+          <div className="md:col-span-6 md:col-start-7 md:row-span-2 md:row-start-1 lg:col-span-5 lg:col-start-8">
+            <div className="md:sticky md:top-[calc(var(--header-h,8rem)+1rem)] md:transition-[top] md:duration-200">
               <Link
                 href={categoryHref}
                 className="inline-flex min-h-9 items-center gap-2 rounded-full bg-primary/10 px-3 text-sm font-medium text-primary transition-colors duration-200 hover:bg-primary/15"
@@ -221,7 +221,7 @@ async function ProductContent({ params }: { params: Props["params"] }) {
                     )}
                   </div>
 
-                  <div className="flex flex-col gap-3 sm:flex-row">
+                  <div className="flex flex-col gap-3 sm:flex-row md:flex-col xl:flex-row">
                     <Link href={quoteHref} className={secondaryButton}>
                       <FileText aria-hidden className="size-4" strokeWidth={1.75} />
                       {t.requestQuote}
@@ -252,7 +252,7 @@ async function ProductContent({ params }: { params: Props["params"] }) {
           </div>
 
           {/* Details: under the photos on wide screens, after the buying panel on phones. */}
-          <section aria-labelledby="product-details" className="lg:col-span-7 lg:row-start-2">
+          <section aria-labelledby="product-details" className="md:col-span-6 md:row-start-2 lg:col-span-7">
             <h2 id="product-details" className={cn("text-2xl font-semibold", headingType)}>
               {t.details}
             </h2>

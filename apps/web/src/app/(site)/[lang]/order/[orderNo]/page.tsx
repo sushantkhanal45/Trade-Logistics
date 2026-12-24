@@ -61,9 +61,6 @@ function OrderSkeleton({ label }: { label: string }) {
   );
 }
 
-const fill = (template: string, values: Record<string, string>) =>
-  template.replace(/\{(\w+)\}/g, (_, k: string) => values[k] ?? "");
-
 async function OrderView({ params, searchParams, locale, dict }: Props & { locale: Locale; dict: Dictionary }) {
   // Private, per-request data (status changes, payment window): never part of a prerender.
   await io();
@@ -81,12 +78,17 @@ async function OrderView({ params, searchParams, locale, dict }: Props & { local
 
   return (
     <>
-      <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="text-sm text-muted-foreground">
             {o.placedOn} {placedOn}
           </p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight md:text-4xl">{fill(o.title, { orderNo: order.orderNo })}</h1>
+          {/* The order number never breaks across lines. */}
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
+            {o.title.split("{orderNo}")[0]}
+            <span className="whitespace-nowrap">{order.orderNo}</span>
+            {o.title.split("{orderNo}")[1]}
+          </h1>
           <p className="mt-3">
             <OrderStatusPill status={order.status} label={overdue ? o.statusOverdue : o.status[order.status]} />
           </p>

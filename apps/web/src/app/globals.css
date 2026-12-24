@@ -50,6 +50,13 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* Grid items may shrink below their longest unbreakable line (a truncated address, a long
+     word), so one of them can't push the page wider than a phone. Zero specificity: any
+     min-w-* class still wins. */
+  :where(.grid, .inline-grid) > * {
+    min-width: 0;
+  }
+
   body {
     background: var(--color-background);
     color: var(--color-foreground);

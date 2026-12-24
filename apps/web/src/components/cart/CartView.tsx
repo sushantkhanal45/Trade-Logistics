@@ -174,7 +174,7 @@ export function CartView({
                   {product ? (
                     <Link
                       href={`/${locale}/products/${product.categorySlug}/${product.slug}`}
-                      className="line-clamp-2 font-medium leading-snug hover:text-primary sm:line-clamp-1"
+                      className="line-clamp-2 py-0.5 font-medium leading-snug hover:text-primary sm:line-clamp-1"
                     >
                       {product.name}
                     </Link>

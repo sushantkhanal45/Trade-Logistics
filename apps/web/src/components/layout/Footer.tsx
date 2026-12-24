@@ -13,7 +13,7 @@ import { SocialLinks } from "./SocialLinks";
 const whyIcons: LucideIcon[] = [Layers, FileText, UserRound, MapPin];
 
 const linkClass =
-  "inline-flex min-h-11 items-center text-muted-foreground transition-colors duration-200 hover:text-foreground md:min-h-9";
+  "inline-flex min-h-11 min-w-6 items-center text-muted-foreground transition-colors duration-200 hover:text-foreground md:min-h-9";
 
 /** `numbers` and `social` come from Admin → Settings (loaded once in the site layout). */
 export function Footer({
@@ -151,12 +151,12 @@ export function Footer({
           </p>
           <ul className="flex gap-5">
             <li>
-              <Link href={`/${locale}/legal/privacy`} className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0">
+              <Link href={`/${locale}/legal/privacy`} className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-6">
                 {dict.footer.privacy}
               </Link>
             </li>
             <li>
-              <Link href={`/${locale}/legal/terms`} className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0">
+              <Link href={`/${locale}/legal/terms`} className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-6">
                 {dict.footer.terms}
               </Link>
             </li>
