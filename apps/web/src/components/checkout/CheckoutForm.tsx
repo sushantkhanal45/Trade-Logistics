@@ -25,6 +25,12 @@ type Labels = Dictionary["checkout"];
 
 const initialState: CheckoutState = { status: "idle" };
 const subscribe = () => () => {};
+/**
+ * Three h-44 placeholder blocks with two space-y-6 gaps: 3 × 11rem + 2 × 1.5rem. Tall
+ * enough that on a phone the footer starts below the screen, so the real form replacing
+ * the placeholder doesn't move anything in view either.
+ */
+const CHECKOUT_PLACEHOLDER_HEIGHT = "min-h-[36rem]";
 
 export function CheckoutForm({
   locale,
@@ -92,22 +98,30 @@ export function CheckoutForm({
     }
   }, [clientErrors, state]);
 
+  // The cart is only known in the browser, so the first paint is a placeholder. It is
+  // exactly as tall as the empty-cart card (CHECKOUT_PLACEHOLDER_HEIGHT) so that swapping
+  // one for the other doesn't move the footer.
   if (!hydrated || (items.length > 0 && products === null)) {
     return (
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_400px]" aria-busy="true">
+      <div className={cn("mt-8 grid gap-8 lg:grid-cols-[1fr_400px]", CHECKOUT_PLACEHOLDER_HEIGHT)} aria-busy="true">
         <p className="sr-only">{t.loading}</p>
         <div className="space-y-6">
           {[0, 1, 2].map((i) => (
             <div key={i} className="h-44 animate-pulse rounded-2xl border border-border bg-card" />
           ))}
         </div>
-        <div className="h-80 animate-pulse rounded-2xl border border-border bg-card" />
+        <div className="hidden h-80 animate-pulse rounded-2xl border border-border bg-card lg:block" />
       </div>
     );
   }
   if (items.length === 0 && state.status !== "success") {
     return (
-      <div className="mt-8 rounded-2xl border border-border bg-card px-6 py-14 text-center">
+      <div
+        className={cn(
+          "mt-8 flex flex-col items-center justify-center rounded-2xl border border-border bg-card px-6 py-14 text-center",
+          CHECKOUT_PLACEHOLDER_HEIGHT,
+        )}
+      >
         <p className="text-lg font-semibold">{t.empty}</p>
         <Link
           href={`/${locale}/products`}
