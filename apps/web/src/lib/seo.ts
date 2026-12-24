@@ -41,7 +41,9 @@ export async function pageMetadata({ path, title, description, image }: PageMeta
   const name = site.name[locale];
   const desc = description ?? dict.meta.description;
   return {
-    title,
+    // Left out when there is none (the home page), so the layout's default title applies;
+    // an explicit `title: undefined` would remove the <title> altogether.
+    ...(title && { title }),
     description: desc,
     alternates: { canonical: `/${locale}${path}`, languages: languageUrls(path) },
     openGraph: {

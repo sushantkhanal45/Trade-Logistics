@@ -23,7 +23,8 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/[lang]/products/[category]">) {
   const { category } = await params;
   const data = await getCategoryProducts(category, await getLocale());
-  if (!data) return {};
+  // Here, before the page streams, so search engines get a real 404 rather than a 200.
+  if (!data) notFound();
   return pageMetadata({ path: `/products/${category}`, title: data.name });
 }
 
