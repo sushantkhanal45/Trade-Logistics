@@ -18,6 +18,7 @@ export function CopyButton({
   return (
     <button
       type="button"
+      data-fab-avoid
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(value);

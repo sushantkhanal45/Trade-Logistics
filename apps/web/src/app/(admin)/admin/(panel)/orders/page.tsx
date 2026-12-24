@@ -13,6 +13,7 @@ import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
 import { FilterSelect } from "@/components/admin/FilterSelect";
 import { cn } from "@/lib/utils";
 import { Plus, X } from "lucide-react";
+import { TabStrip } from "@/components/admin/TabStrip";
 
 export const metadata = { title: "Orders | Admin" };
 
@@ -75,11 +76,11 @@ async function OrderInbox({ searchParams }: { searchParams: Promise<Record<strin
         {counts.ACTION === 0
           ? filtering
             ? "No orders in these filters need action."
-            : "No orders waiting for you."
+            : "Nothing needs your action right now."
           : `${counts.ACTION} ${counts.ACTION === 1 ? "order needs" : "orders need"} action${filtering ? " in these filters" : ""}.`}
       </p>
 
-      <nav aria-label="Filter orders" className="mt-8 overflow-x-auto">
+      <TabStrip label="Filter orders" className="mt-8 overflow-x-auto">
         <ul className="flex min-w-max gap-1 border-b border-border">
           {ORDER_TABS.map((t) => {
             const active = t === tab;
@@ -103,7 +104,7 @@ async function OrderInbox({ searchParams }: { searchParams: Promise<Record<strin
             );
           })}
         </ul>
-      </nav>
+      </TabStrip>
 
       <LeadSearch
         key={JSON.stringify({ q, tab, filters })}

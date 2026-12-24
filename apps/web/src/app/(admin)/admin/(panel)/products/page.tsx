@@ -90,6 +90,7 @@ async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, 
         method="get"
         className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_200px_160px_auto]"
         role="search"
+        aria-label="Filter products"
       >
         <label className="relative col-span-2 sm:col-span-3 lg:col-span-1">
           <span className="sr-only">Search products</span>

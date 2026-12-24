@@ -167,7 +167,7 @@ export default async function AboutPage() {
                 <li key={s.title} className="surface relative flex gap-4 p-5 md:block md:p-6">
                   <span
                     aria-hidden
-                    className="absolute top-4 right-5 text-2xl md:top-5 md:right-6 md:text-3xl font-semibold text-brass/60 tabular-nums"
+                    className="absolute top-4 right-5 text-2xl md:top-5 md:right-6 md:text-3xl font-semibold text-brass tabular-nums"
                   >
                     {formatNumber(i + 1, locale).padStart(2, formatNumber(0, locale))}
                   </span>

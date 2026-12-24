@@ -64,6 +64,7 @@ type ProductRow = {
   descriptionEn?: string | null;
   descriptionNe?: string | null;
   unit: string;
+  unitNe?: string | null;
   estimatedPricePaisa?: number | null;
   minOrderQty?: number | null;
   inStock: boolean;
@@ -74,7 +75,7 @@ type ProductRow = {
 
 const categoryFields = "slug nameEn nameNe icon cartBlocked";
 const productFields =
-  "slug categoryId nameEn nameNe unit estimatedPricePaisa minOrderQty inStock cartBlocked availableForExport images";
+  "slug categoryId nameEn nameNe unit unitNe estimatedPricePaisa minOrderQty inStock cartBlocked availableForExport images";
 
 const localName = (locale: Locale, en: string, ne?: string | null) => (locale === "ne" && ne) || en;
 
@@ -86,7 +87,7 @@ function toSummary(p: ProductRow, c: CategoryRow, locale: Locale): ProductSummar
     categorySlug: c.slug,
     categoryIcon: c.icon ?? "package",
     name: localName(locale, p.nameEn, p.nameNe),
-    unit: p.unit,
+    unit: localName(locale, p.unit, p.unitNe),
     price,
     minQty: p.minOrderQty ?? null,
     inStock: p.inStock,

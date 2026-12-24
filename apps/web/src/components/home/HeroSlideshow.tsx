@@ -4,7 +4,7 @@ import Image, { type ImageLoaderProps } from "next/image";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { ArrowUpRight, MapPin, Pause, Play } from "lucide-react";
-import imageLoader from "@/lib/image-loader";
+import imageLoader, { isWikimediaThumb } from "@/lib/image-loader";
 import { cn } from "@/lib/utils";
 
 export type CoverSlide = {
@@ -20,19 +20,15 @@ export type CoverSlide = {
 
 export type CoverLabels = { controls: string; pause: string; play: string; credit: string };
 
-const WIKIMEDIA_THUMB = /^(https:\/\/(?:thumb|upload)\.wikimedia\.org\/wikipedia\/commons\/thumb\/[^?]+\/)\d+px-([^/?]+)$/;
-
 /**
- * The photos fill the screen width. Wikimedia (the demo photos) serves only fixed widths and
- * refuses others, so a request is rounded to one of them; screens up to 1920 device pixels
- * get the 1280 copy, which looks the same under the shade at half the size of the 1920 one.
- * Anything else, such as the firm's own photos on Cloudinary, goes through the site loader.
+ * The photos fill the screen width. Screens from 961 to 1920 device pixels get the 1280 copy
+ * of a Wikimedia demo photo, which looks the same under the shade at half the size of the
+ * 1920 one; the site loader rounds every other width to one Wikimedia serves. The firm's own
+ * photos on Cloudinary go through the site loader unchanged.
  */
 function coverLoader(props: ImageLoaderProps): string {
-  const m = WIKIMEDIA_THUMB.exec(props.src);
-  if (!m) return imageLoader(props);
-  const width = props.width <= 500 ? 500 : props.width <= 960 ? 960 : props.width <= 1920 ? 1280 : 1920;
-  return `${m[1]}${width}px-${m[2]}`;
+  if (isWikimediaThumb(props.src) && props.width > 960 && props.width <= 1920) return imageLoader({ ...props, width: 1280 });
+  return imageLoader(props);
 }
 
 /**

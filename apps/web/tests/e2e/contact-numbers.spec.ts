@@ -22,11 +22,18 @@ async function signIn(page: Page) {
   await page.waitForURL("**/admin");
 }
 
-/** The floating WhatsApp button: rendered after the footer, which can have a link with the same name. */
-async function floatingButtonHref(page: Page, path: string) {
+/**
+ * The WhatsApp choice in the floating chat button's menu, or null while no WhatsApp number
+ * is set (the menu then offers only the contact form). The closed menu is inert, so it is
+ * read from the page rather than by role.
+ */
+async function chatWhatsAppHref(page: Page, path: string) {
   await page.goto(path);
-  const label = (path.startsWith("/ne") ? ne : en).whatsapp.label;
-  return page.getByRole("link", { name: label, exact: true }).last().getAttribute("href");
+  const t = (path.startsWith("/ne") ? ne : en).whatsapp;
+  const menu = page.locator(`aside[aria-label="${t.title}"] ul`);
+  await expect(menu.locator("a").last()).toHaveAttribute("href", `${path.slice(0, 3)}/contact`);
+  const whatsapp = menu.locator("a", { hasText: t.chat });
+  return (await whatsapp.count()) ? whatsapp.getAttribute("href") : null;
 }
 
 async function openSettings(page: Page) {
@@ -38,8 +45,8 @@ async function openSettings(page: Page) {
 }
 
 test("numbers: set in the admin, used across the site, then removed", async ({ page }) => {
-  // No number yet: the floating button falls back to the contact page.
-  expect(await floatingButtonHref(page, "/en")).toBe("/en/contact");
+  // No number yet: the chat button offers only the contact form.
+  expect(await chatWhatsAppHref(page, "/en")).toBeNull();
 
   await signIn(page);
   let form = await openSettings(page);
@@ -88,8 +95,8 @@ test("numbers: set in the admin, used across the site, then removed", async ({ p
   await expect(form.locator("fieldset").first().locator("legend")).toContainText("Main");
 
   // The floating button chats with the main number in both languages.
-  expect(await floatingButtonHref(page, "/en")).toMatch(/^https:\/\/wa\.me\/919876543210\?text=Hello/);
-  expect(await floatingButtonHref(page, "/ne")).toMatch(/^https:\/\/wa\.me\/919876543210\?text=/);
+  expect(await chatWhatsAppHref(page, "/en")).toMatch(/^https:\/\/wa\.me\/919876543210\?text=Hello/);
+  expect(await chatWhatsAppHref(page, "/ne")).toMatch(/^https:\/\/wa\.me\/919876543210\?text=/);
 
   // Contact page: both numbers with their labels; calls go to the one that takes them.
   await page.goto("/en/contact");
@@ -112,5 +119,5 @@ test("numbers: set in the admin, used across the site, then removed", async ({ p
   await form.getByRole("button", { name: "Remove number 1" }).click();
   await form.getByRole("button", { name: "Save numbers" }).click();
   await expect(form.getByText("Saved. The site uses the new numbers now.")).toBeVisible();
-  expect(await floatingButtonHref(page, "/en")).toBe("/en/contact");
+  expect(await chatWhatsAppHref(page, "/en")).toBeNull();
 });

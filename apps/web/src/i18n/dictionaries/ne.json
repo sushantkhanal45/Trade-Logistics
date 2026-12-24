@@ -23,7 +23,9 @@
     "switchLanguage": "भाषा परिवर्तन",
     "about": "हाम्रोबारे",
     "delivery": "ढुवानी र पिकअप",
-    "allCategories": "सबै वर्ग"
+    "allCategories": "सबै वर्ग",
+    "cartItemOne": "वटा सामान",
+    "cartItemMany": "वटा सामान"
   },
   "home": {
     "eyebrow": "कपिलवस्तु, नेपाल",

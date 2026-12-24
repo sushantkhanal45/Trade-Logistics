@@ -29,11 +29,12 @@ export function formatNumber(value: number, locale: Locale): string {
 
 /**
  * A quantity with its unit: "5 kg", "3 metre", but "2 × 25 kg bag" when the unit is itself a
- * pack size (starts with a number), where "2 25 kg bag" would be unreadable.
+ * pack size (starts with a number, Latin or Devanagari: "२५ केजी बोरा"), where "2 25 kg bag"
+ * would be unreadable.
  */
 export function formatQuantity(quantity: number, unit: string, locale: Locale): string {
   const q = formatNumber(quantity, locale);
-  return /^\d/.test(unit) ? `${q} × ${unit}` : `${q} ${unit}`;
+  return /^[0-9०-९]/.test(unit) ? `${q} × ${unit}` : `${q} ${unit}`;
 }
 
 /**

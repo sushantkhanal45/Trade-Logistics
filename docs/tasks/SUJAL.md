@@ -2,6 +2,24 @@
 
 Your part is how every screen looks and feels, on the public site and in the admin. Sushant handles the data, integrations and launch (see [SUSHANT.md](SUSHANT.md)). For who owns which files, see [../WORK_SPLIT.md](../WORK_SPLIT.md).
 
+## Changed in your files on 24 Dec (Sushant, from the site review): pull first
+
+Pull `main` before you edit these files, and keep the behaviour when you restyle:
+
+- **Floating chat button** (`layout/ContactFab.tsx`): It fades while a control marked `data-fab-avoid` is under it. Add to cart, quantity steppers, cart remove and checkout buttons, every `SubmitButton`, and the order page's WhatsApp, invoice and copy buttons carry the mark. Keep it when restyling, and add it to any new main button that can scroll under the corner.
+- **Phone menu** (`layout/SiteNav.tsx`): while it is open, the page behind it is `inert`, so Tab stays in the menu. The floating button hides with it (`inert:hidden`).
+- **Cart link** (`layout/CartButton.tsx`): no `aria-label` any more. Its spoken name comes from its own text: the word "Cart" (hidden on phones, shown from `lg`), a real space, then the count with a hidden " item" ("Cart 1 item"). Keep that text and the space if you change the look.
+- **Colours:** `--color-destructive` in `globals.css` is now `#b91c1c`, so error text passes 4.5:1 on the tinted alert panels. The About page's 01/02/03 numbers use `text-brass` (not `/60`) for contrast.
+- **Side panels** (`<aside>`) now have names: the quote banner, the cart estimate, the checkout summary and the order page column.
+- **Hero photos** (`home/HeroSlideshow.tsx`, `lib/image-loader.ts`): Wikimedia photos now load at the widths Wikimedia serves, so phones get much smaller files.
+- **Checked, no change:** the header focus ring is visible. It fades in over 200 ms with the button's colour transition.
+
+Also from the review, for you when you reach these screens:
+
+- The "View cart" link after Add to cart is 18 px tall; make it at least 24 px (44 px is better).
+- The admin invoice page has no `<main>` landmark.
+- For later, no action now: the "sushant" label on the live Contact page is data (Sushant fixes it in Settings); there will be no VAT or PAN on the invoice for now; the payment QR comes later.
+
 ## Before you start
 
 1. Pull `main` and create your branch: `git switch -c sujal origin/main`.

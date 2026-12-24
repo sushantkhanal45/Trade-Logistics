@@ -4,7 +4,7 @@ import { ArrowRight, FileText } from "lucide-react";
 /** Quote prompt at the end of product pages, leading to the quote form. */
 export function QuoteBanner({ href, title, text, cta }: { href: string; title: string; text: string; cta: string }) {
   return (
-    <aside className="relative isolate flex flex-col gap-6 overflow-hidden rounded-xl bg-primary-hover p-6 text-on-primary sm:flex-row sm:items-center sm:justify-between md:p-10">
+    <aside aria-label={title} className="relative isolate flex flex-col gap-6 overflow-hidden rounded-xl bg-primary-hover p-6 text-on-primary sm:flex-row sm:items-center sm:justify-between md:p-10">
       {/* A quiet ring in the corner so the panel isn't a flat block of colour. */}
       <span
         aria-hidden

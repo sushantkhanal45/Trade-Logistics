@@ -39,6 +39,7 @@ export type ProductEditData = {
   slug: string;
   categoryId: string;
   unit: string;
+  unitNe: string;
   descriptionEn: string;
   descriptionNe: string;
   pricePaisa: number | null;
@@ -188,6 +189,7 @@ export async function getProductForEdit(id: string): Promise<ProductEditData | n
     slug: p.slug,
     categoryId: p.categoryId.toString(),
     unit: p.unit,
+    unitNe: p.unitNe ?? "",
     descriptionEn: p.descriptionEn ?? "",
     descriptionNe: p.descriptionNe ?? "",
     pricePaisa: p.estimatedPricePaisa ?? null,

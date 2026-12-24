@@ -7,8 +7,8 @@
  * screen. Before launch, replace them with the client's own photos (uploaded to Cloudinary)
  * and set credit to "", which hides the credit line.
  *
- * Wikimedia links are given at 1920px; the cover asks for a smaller copy on smaller screens
- * (coverLoader in HeroSlideshow.tsx).
+ * Wikimedia links are given at 1920px, the largest copy wanted; wherever they are shown, the
+ * site's image loader (lib/image-loader.ts) asks for the smallest copy that fills the space.
  */
 export type HomePhotoId = "terai" | "paddy" | "harvest" | "trucks" | "border";
 

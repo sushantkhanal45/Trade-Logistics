@@ -47,6 +47,23 @@ export function DesktopNavLinks({ links, pathname = null }: { links: NavLink[]; 
 
 /* ── Phone and tablet ────────────────────────────────────── */
 
+/**
+ * Everything on the page except the header holding `from`: the siblings of the header and of
+ * each of its ancestors up to <body>. Skips what is already inert, and custom elements such as
+ * Next's route announcer, which must keep announcing the page the menu leads to.
+ */
+function pageOutside(from: Element | null): HTMLElement[] {
+  const found: HTMLElement[] = [];
+  for (let node = from?.closest("header") ?? null; node && node !== document.body; node = node.parentElement) {
+    for (const sibling of node.parentElement?.children ?? []) {
+      if (sibling !== node && sibling instanceof HTMLElement && !sibling.inert && !sibling.localName.includes("-")) {
+        found.push(sibling);
+      }
+    }
+  }
+  return found;
+}
+
 type MenuProps = {
   links: NavLink[];
   quote: NavLink;
@@ -88,10 +105,14 @@ export function MobileMenuPanel({ links, quote, categories = [], labels, pathnam
     const root = document.documentElement;
     const previous = root.style.overflow;
     root.style.overflow = "hidden";
+    // ...and out of reach: Tab stays in the header and the menu, and screen readers skip the page.
+    const behind = pageOutside(button.current);
+    for (const el of behind) el.inert = true;
     return () => {
       document.removeEventListener("keydown", onKey);
       desktop.removeEventListener("change", onResize);
       root.style.overflow = previous;
+      for (const el of behind) el.inert = false;
     };
   }, [open]);
 

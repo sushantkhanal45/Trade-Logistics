@@ -60,6 +60,7 @@ export const productSchema = z.object({
   slug: required(80, "URL name").regex(SLUG_PATTERN, "Use lowercase letters, numbers and single hyphens."),
   categoryId: z.string("Choose a category.").regex(/^[a-f\d]{24}$/i, "Choose a category."),
   unit: required(40, "Unit"),
+  unitNe: optional(40),
   descriptionEn: optional(2000),
   descriptionNe: optional(2000),
   /** NPR, converted to paisa on save. Empty = "Ask for price". */

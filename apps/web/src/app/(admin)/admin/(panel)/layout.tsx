@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 export default function PanelLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[240px_1fr]">
-      <aside className="flex flex-col gap-3 border-b border-border bg-card px-2 py-3 md:sticky md:top-0 md:h-dvh md:gap-6 md:border-r md:border-b-0 md:px-4 md:py-6">
+      <aside aria-label="Admin menu" className="flex flex-col gap-3 border-b border-border bg-card px-2 py-3 md:sticky md:top-0 md:h-dvh md:gap-6 md:border-r md:border-b-0 md:px-4 md:py-6">
         <div className="flex items-center justify-between px-3">
           <div className="flex items-center gap-2.5">
             <Image src={LOGO_SRC} alt="" width={256} height={256} preload className="size-10 shrink-0" />

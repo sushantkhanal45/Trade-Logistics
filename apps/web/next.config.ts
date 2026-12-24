@@ -12,6 +12,23 @@ const nextConfig: NextConfig = {
   // Product photos are resized and converted by Cloudinary, not by the Next.js server.
   images: { loader: "custom", loaderFile: "./src/lib/image-loader.ts" },
   partialPrefetching: true,
+  // On every response. No other site may show these pages in a frame (the admin, checkout and
+  // order pages could otherwise be overlaid to trick a click); files are used as the type they
+  // are sent as; and links to other sites carry only our origin, never a page address, so the
+  // private ?t= of an order link doesn't end up in another site's logs.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+    ];
+  },
   // Request a Quote is now the "Buying products" topic of the contact form. The visitor's
   // query (?product=…, ?from=cart) is passed through to the contact page.
   async redirects() {

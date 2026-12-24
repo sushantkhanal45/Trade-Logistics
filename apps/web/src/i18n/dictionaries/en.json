@@ -23,7 +23,9 @@
     "switchLanguage": "Switch language",
     "about": "About",
     "delivery": "Delivery & Pickup",
-    "allCategories": "All categories"
+    "allCategories": "All categories",
+    "cartItemOne": "item",
+    "cartItemMany": "items"
   },
   "home": {
     "eyebrow": "Kapilvastu, Nepal",
