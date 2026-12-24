@@ -5,10 +5,11 @@ import { locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { WhatsAppFab } from "@/components/layout/WhatsAppFab";
+import { ContactFab } from "@/components/layout/ContactFab";
 import { siteUrl } from "@/lib/seo";
 import { getContactNumbers, getSocialLinks } from "@/lib/contact";
-import { mainWhatsApp } from "@/lib/contact-numbers";
+import { mainCall, mainWhatsApp } from "@/lib/contact-numbers";
+import { whatsappLink } from "@/lib/whatsapp";
 
 export async function generateStaticParams() {
   return locales.map((l) => ({ lang: l }));
@@ -28,7 +29,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/[lang]">) {
   const locale = await getLocale();
   const dict = await getDictionary();
   const [numbers, social] = await Promise.all([getContactNumbers(), getSocialLinks()]);
-  const whatsappNumber = mainWhatsApp(numbers);
+  const phone = mainCall(numbers);
 
   return (
     <html
@@ -47,9 +48,21 @@ export default async function SiteLayout({ children }: LayoutProps<"/[lang]">) {
           {children}
         </main>
         <Footer locale={locale} dict={dict} numbers={numbers} social={social} />
-        {/* In a landmark of its own, so screen readers find it outside the main content. */}
-        <aside aria-label={dict.whatsapp.label}>
-          <WhatsAppFab locale={locale} number={whatsappNumber} label={dict.whatsapp.label} greeting={dict.whatsapp.greeting} />
+        {/* Chat button: call, WhatsApp or the contact form. In a landmark of its own, so screen readers find it outside the main content. */}
+        <aside aria-label={dict.whatsapp.title}>
+          <ContactFab
+            call={phone ? `tel:+${phone}` : null}
+            whatsapp={whatsappLink(mainWhatsApp(numbers), dict.whatsapp.greeting)}
+            contact={`/${locale}/contact`}
+            labels={{
+              open: dict.whatsapp.open,
+              close: dict.whatsapp.close,
+              title: dict.whatsapp.title,
+              call: dict.whatsapp.call,
+              whatsapp: dict.whatsapp.chat,
+              contact: dict.whatsapp.contact,
+            }}
+          />
         </aside>
       </body>
     </html>
