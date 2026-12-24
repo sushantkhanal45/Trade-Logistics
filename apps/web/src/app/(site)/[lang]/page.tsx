@@ -21,8 +21,11 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/seo";
 import { formatNumber } from "@/lib/format";
 import { whatsappLink } from "@/lib/whatsapp";
-import { getContactNumbers } from "@/lib/contact";
-import { mainWhatsApp } from "@/lib/contact-numbers";
+import { getContactNumbers, getSocialLinks } from "@/lib/contact";
+import { mainCall, mainWhatsApp } from "@/lib/contact-numbers";
+import { siteUrl } from "@/lib/site-url";
+import { businessJsonLd } from "@/lib/structured-data";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { cn } from "@/lib/utils";
 
 const tradeIcons: LucideIcon[] = [ArrowDownLeft, ArrowUpRight, Warehouse];
@@ -60,7 +63,8 @@ export default async function HomePage() {
   // Full rows only: 4 or 8.
   const featuredShown = featured.slice(0, featured.length >= 8 ? 8 : 4);
 
-  const mainNumber = mainWhatsApp(await getContactNumbers());
+  const [numbers, social] = await Promise.all([getContactNumbers(), getSocialLinks()]);
+  const mainNumber = mainWhatsApp(numbers);
   const whatsapp = whatsappLink(mainNumber, dict.whatsapp.greeting);
   const count = (n: number) => (n === 1 ? t.productOne : t.productMany).replace("{n}", formatNumber(n, locale));
   const hero = HERO_SLIDES[0];
@@ -68,6 +72,8 @@ export default async function HomePage() {
 
   return (
     <div className="page-stack">
+      {/* For search engines: the business, its address, phone and social pages. */}
+      <JsonLd data={businessJsonLd({ locale, origin: siteUrl, phone: mainCall(numbers), social })} />
       {/* ── Hero: banner, with two side cards from tablet width ─ */}
       <section className={cn(container, "grid gap-3 md:gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_22rem]")}>
         <div className="relative isolate flex flex-col justify-between overflow-hidden rounded-2xl bg-primary-hover p-5 text-white sm:p-8 lg:min-h-[27rem] xl:min-h-[30rem] xl:p-12">
