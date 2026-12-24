@@ -346,7 +346,7 @@ export function CheckoutForm({
         </FormSection>
       </div>
 
-      <aside className="rounded-2xl border border-border bg-card p-5 md:p-6 lg:sticky lg:top-24">
+      <aside className="rounded-2xl border border-border bg-card p-5 md:p-6 lg:sticky lg:top-[calc(var(--header-h,8rem)+1rem)] lg:transition-[top] lg:duration-200">
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="text-lg font-semibold">{t.summaryTitle}</h2>
           <Link href={`/${locale}/cart`} className="-my-3 py-3 text-sm font-medium text-primary hover:underline">

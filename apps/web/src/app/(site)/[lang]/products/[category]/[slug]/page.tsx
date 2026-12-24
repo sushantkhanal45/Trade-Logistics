@@ -145,7 +145,7 @@ async function ProductContent({ params }: { params: Props["params"] }) {
 
           {/* Buying panel: stays in view beside the photos on wide screens. */}
           <div className="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
-            <div className="lg:sticky lg:top-24">
+            <div className="lg:sticky lg:top-[calc(var(--header-h,8rem)+1rem)] lg:transition-[top] lg:duration-200">
               <Link
                 href={categoryHref}
                 className="inline-flex min-h-9 items-center gap-2 rounded-full bg-primary/10 px-3 text-sm font-medium text-primary transition-colors duration-200 hover:bg-primary/15"

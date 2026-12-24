@@ -218,7 +218,7 @@ export function CartView({
         </p>
       </section>
 
-      <aside className="lg:sticky lg:top-24">
+      <aside className="lg:sticky lg:top-[calc(var(--header-h,8rem)+1rem)] lg:transition-[top] lg:duration-200">
         <EstimateCard
           estimate={estimate}
           labels={t}

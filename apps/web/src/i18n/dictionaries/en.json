@@ -11,6 +11,8 @@
     "cart": "Cart",
     "menu": "Menu",
     "closeMenu": "Close menu",
+    "openSearch": "Search products",
+    "closeSearch": "Close search",
     "skip": "Skip to content",
     "switchLanguage": "Switch language",
     "about": "About",
