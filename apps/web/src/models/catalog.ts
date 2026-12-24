@@ -41,6 +41,8 @@ const productSchema = new Schema(
     descriptionNe: String,
     /** kg, bag, piece, box, litre... */
     unit: { type: String, required: true },
+    /** The unit in Nepali (केजी, बोरा, थान…), shown on the Nepali site; falls back to `unit`. */
+    unitNe: String,
     minOrderQty: Number,
     /** Estimated price per unit in paisa. Null = "Ask for price", not sellable via cart. */
     estimatedPricePaisa: { type: Number, default: null },

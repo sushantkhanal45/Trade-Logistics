@@ -25,6 +25,7 @@ const fieldLabels: Record<ProductField, string> = {
   nameNe: "Name (Nepali)",
   categoryId: "Category",
   unit: "Unit",
+  unitNe: "Unit (Nepali)",
   slug: "URL name",
   descriptionEn: "Description (English)",
   descriptionNe: "Description (Nepali)",
@@ -133,6 +134,9 @@ export function ProductForm({ action, categories, product, publicHref }: Props) 
           </Field>
           <Field label="Unit" htmlFor={fid("unit")} error={err("unit").error} hint="What one quantity means: kg, 25 kg bag, piece, box, metre…">
             <input id={fid("unit")} name="unit" defaultValue={product?.unit} className={inputClass} {...err("unit").props} />
+          </Field>
+          <Field label="Unit (Nepali)" htmlFor={fid("unitNe")} optional error={err("unitNe").error} hint="Shown on the Nepali site, e.g. केजी, २५ केजी बोरा, थान. Falls back to English.">
+            <input id={fid("unitNe")} name="unitNe" lang="ne" defaultValue={product?.unitNe} className={inputClass} {...err("unitNe").props} />
           </Field>
           <Field
             className="sm:col-span-2"

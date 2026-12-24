@@ -61,4 +61,8 @@ describe("formatQuantity", () => {
     expect(formatQuantity(5, "kg", "ne")).toBe("५ kg");
     expect(formatQuantity(12, "25 kg bag", "ne")).toBe("१२ × 25 kg bag");
   });
+  it("writes Nepali units, with × for Nepali pack sizes too", () => {
+    expect(formatQuantity(5, "केजी", "ne")).toBe("५ केजी");
+    expect(formatQuantity(2, "२५ केजी बोरा", "ne")).toBe("२ × २५ केजी बोरा");
+  });
 });

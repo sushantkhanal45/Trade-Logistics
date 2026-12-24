@@ -90,6 +90,7 @@ async function main() {
           nameNe: p.nameNe,
           descriptionEn: p.descriptionEn,
           unit: p.unit,
+          unitNe: p.unitNe,
           estimatedPricePaisa: p.price != null ? p.price * 100 : null,
           minOrderQty: p.minQty ?? null,
           inStock: p.inStock ?? true,

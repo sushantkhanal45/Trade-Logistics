@@ -113,11 +113,11 @@ describe("bulk import", () => {
   });
 
   it("adds new products as drafts, with the slug made from the name and the category found by name", async () => {
-    const file = "name_en,name_ne,category,unit,price_npr\nHex Bolt M10,बोल्ट,\"Machinery, Tools & Parts\",piece,12\n";
+    const file = "name_en,name_ne,category,unit,unit_ne,price_npr\nHex Bolt M10,बोल्ट,\"Machinery, Tools & Parts\",piece,थान,12\n";
     expect(await applyImport(bytes(file), ADMIN.id, "new.csv")).toEqual({ ok: true, created: 1, updated: 0 });
 
     const bolt = await ProductModel.findOne({ slug: "hex-bolt-m10" }).lean();
-    expect(bolt).toMatchObject({ nameNe: "बोल्ट", unit: "piece", status: "DRAFT", inStock: true, estimatedPricePaisa: 1200 });
+    expect(bolt).toMatchObject({ nameNe: "बोल्ट", unit: "piece", unitNe: "थान", status: "DRAFT", inStock: true, estimatedPricePaisa: 1200 });
     expect(await PriceChangeModel.countDocuments({ productId: bolt!._id })).toBe(1);
   });
 

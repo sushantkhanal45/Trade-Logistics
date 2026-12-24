@@ -28,6 +28,7 @@ const COLUMNS = [
   { key: "name_ne", label: "Nepali name" },
   { key: "category", label: "Category" },
   { key: "unit", label: "Unit" },
+  { key: "unit_ne", label: "Nepali unit" },
   { key: "price_npr", label: "Price" },
   { key: "min_order", label: "Minimum order" },
   { key: "description_en", label: "English description" },
@@ -50,6 +51,7 @@ type ProductFields = {
   nameNe: string | null;
   categoryId: Types.ObjectId;
   unit: string;
+  unitNe: string | null;
   estimatedPricePaisa: number | null;
   minOrderQty: number | null;
   descriptionEn: string | null;
@@ -170,7 +172,7 @@ async function buildPlan(bytes: ArrayBuffer): Promise<{ plan: ImportPlan; writes
     return { ...r, slug: given || (has("name_en") ? slugify(cell(r.cells, "name_en")) : "") };
   });
   const existing = await ProductModel.find({ slug: { $in: keyed.map((r) => r.slug).filter(Boolean) } })
-    .select("slug nameEn nameNe categoryId unit estimatedPricePaisa minOrderQty descriptionEn descriptionNe inStock cartBlocked availableForExport status sortOrder")
+    .select("slug nameEn nameNe categoryId unit unitNe estimatedPricePaisa minOrderQty descriptionEn descriptionNe inStock cartBlocked availableForExport status sortOrder")
     .lean();
   const bySlug = new Map(existing.map((p) => [p.slug, p]));
 
@@ -201,7 +203,7 @@ async function buildPlan(bytes: ArrayBuffer): Promise<{ plan: ImportPlan; writes
       set.slug = r.slug;
     }
 
-    const text = (c: Column, field: "nameEn" | "nameNe" | "unit" | "descriptionEn" | "descriptionNe") => {
+    const text = (c: Column, field: "nameEn" | "nameNe" | "unit" | "unitNe" | "descriptionEn" | "descriptionNe") => {
       if (!has(c)) return;
       const v = check<string | null>(field, cell(r.cells, c));
       if ("error" in v) errors.push(labelled(c, v.error));
@@ -211,6 +213,7 @@ async function buildPlan(bytes: ArrayBuffer): Promise<{ plan: ImportPlan; writes
     text("name_en", "nameEn");
     text("name_ne", "nameNe");
     text("unit", "unit");
+    text("unit_ne", "unitNe");
     text("description_en", "descriptionEn");
     text("description_ne", "descriptionNe");
 
@@ -275,6 +278,7 @@ async function buildPlan(bytes: ArrayBuffer): Promise<{ plan: ImportPlan; writes
       nameNe: current.nameNe ?? "",
       categoryId: categorySlugById.get(current.categoryId.toString()) ?? "",
       unit: current.unit,
+      unitNe: current.unitNe ?? "",
       estimatedPricePaisa: priceText(current.estimatedPricePaisa ?? null),
       minOrderQty: qtyText(current.minOrderQty),
       descriptionEn: current.descriptionEn ?? "",
@@ -303,6 +307,7 @@ async function buildPlan(bytes: ArrayBuffer): Promise<{ plan: ImportPlan; writes
       nameNe: LABEL.name_ne,
       categoryId: LABEL.category,
       unit: LABEL.unit,
+      unitNe: LABEL.unit_ne,
       estimatedPricePaisa: LABEL.price_npr,
       minOrderQty: LABEL.min_order,
       descriptionEn: LABEL.description_en,
@@ -417,6 +422,7 @@ export async function exportProductsCsv(): Promise<string> {
     p.nameNe ?? "",
     category.get(p.categoryId.toString())?.slug ?? "",
     p.unit,
+    p.unitNe ?? "",
     priceText(p.estimatedPricePaisa ?? null),
     qtyText(p.minOrderQty),
     p.descriptionEn ?? "",
@@ -434,6 +440,6 @@ export async function exportProductsCsv(): Promise<string> {
 export function templateCsv(): string {
   return toCsv([
     [...COLUMN_KEYS],
-    ["basmati-rice-25kg", "Basmati Rice 25 kg", "बासमती चामल २५ केजी", "grocery", "bag", "3250", "10", "Long-grain aged basmati.", "", "yes", "no", "no", "draft", "10"],
+    ["basmati-rice-25kg", "Basmati Rice 25 kg", "बासमती चामल २५ केजी", "grocery", "bag", "बोरा", "3250", "10", "Long-grain aged basmati.", "", "yes", "no", "no", "draft", "10"],
   ]);
 }

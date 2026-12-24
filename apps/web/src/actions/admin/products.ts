@@ -28,6 +28,7 @@ function toDocument(data: ProductInput) {
     slug: data.slug,
     categoryId: data.categoryId,
     unit: data.unit,
+    unitNe: data.unitNe,
     descriptionEn: data.descriptionEn,
     descriptionNe: data.descriptionNe,
     estimatedPricePaisa: toPaisa(data.price),
