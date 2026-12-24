@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { businessJsonLd, jsonLdString } from "@/lib/structured-data";
+import { breadcrumbJsonLd, businessJsonLd, jsonLdString, productJsonLd } from "@/lib/structured-data";
+import type { ProductDetail } from "@/lib/catalog";
 
 const origin = new URL("https://pawantrade.example");
 type Node = Record<string, unknown>;
@@ -61,5 +62,86 @@ describe("jsonLdString", () => {
     const out = jsonLdString({ url: "https://x.example/</script><script>alert(1)</script>" });
     expect(out).not.toContain("</script>");
     expect(JSON.parse(out)).toEqual({ url: "https://x.example/</script><script>alert(1)</script>" });
+  });
+});
+
+const rice: ProductDetail = {
+  id: "p1",
+  slug: "basmati-rice",
+  categorySlug: "grocery",
+  categoryIcon: "wheat",
+  categoryName: "Grocery",
+  name: "Basmati Rice",
+  unit: "25 kg bag",
+  price: 3200,
+  minQty: 2,
+  inStock: true,
+  cartAllowed: true,
+  exportAllowed: false,
+  imageUrl: "https://res.cloudinary.com/x/rice-1.jpg",
+  description: "Long-grain basmati, aged one year.",
+  photos: [
+    { url: "https://res.cloudinary.com/x/rice-1.jpg", width: 1200, height: 1200 },
+    { url: "https://res.cloudinary.com/x/rice-2.jpg", width: 1200, height: 900 },
+  ],
+};
+const url = "https://pawantrade.example/en/products/grocery/basmati-rice";
+
+describe("productJsonLd", () => {
+  it("gives a product ready to order an NPR offer per selling unit", () => {
+    const data = productJsonLd({ product: rice, url, origin, locale: "en" })!;
+    expect(data).toMatchObject({
+      "@type": "Product",
+      name: "Basmati Rice",
+      url,
+      description: "Long-grain basmati, aged one year.",
+      image: ["https://res.cloudinary.com/x/rice-1.jpg", "https://res.cloudinary.com/x/rice-2.jpg"],
+      category: "Grocery",
+      offers: {
+        "@type": "Offer",
+        price: 3200,
+        priceCurrency: "NPR",
+        availability: "https://schema.org/InStock",
+        priceSpecification: { unitText: "25 kg bag" },
+        eligibleQuantity: { minValue: 2 },
+        seller: { name: "Pawan International Trade and Logistics" },
+      },
+    });
+    // The firm resells other makers' goods: no made-up brand.
+    expect(data).not.toHaveProperty("brand");
+  });
+
+  it("leaves out the minimum order and photos when there are none", () => {
+    const data = productJsonLd({ product: { ...rice, minQty: null, photos: [], imageUrl: null }, url, origin, locale: "en" })!;
+    expect(data).not.toHaveProperty("image");
+    expect(data.offers).not.toHaveProperty("eligibleQuantity");
+  });
+
+  it("gives nothing for a product that is not ready to order", () => {
+    // No price, out of stock, or quote-only: each turns cartAllowed off.
+    expect(productJsonLd({ product: { ...rice, price: null, cartAllowed: false }, url, origin, locale: "en" })).toBeNull();
+    expect(productJsonLd({ product: { ...rice, inStock: false, cartAllowed: false }, url, origin, locale: "en" })).toBeNull();
+    expect(productJsonLd({ product: { ...rice, cartAllowed: false }, url, origin, locale: "en" })).toBeNull();
+  });
+});
+
+describe("breadcrumbJsonLd", () => {
+  it("lists the trail in order with absolute links, the current page last and unlinked", () => {
+    const data = breadcrumbJsonLd(
+      [
+        { label: "Home", href: "/en" },
+        { label: "Products", href: "/en/products" },
+        { label: "Grocery", href: "/en/products/grocery" },
+        { label: "Basmati Rice" },
+      ],
+      origin,
+    );
+    expect(data["@type"]).toBe("BreadcrumbList");
+    expect(data.itemListElement).toEqual([
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://pawantrade.example/en" },
+      { "@type": "ListItem", position: 2, name: "Products", item: "https://pawantrade.example/en/products" },
+      { "@type": "ListItem", position: 3, name: "Grocery", item: "https://pawantrade.example/en/products/grocery" },
+      { "@type": "ListItem", position: 4, name: "Basmati Rice" },
+    ]);
   });
 });

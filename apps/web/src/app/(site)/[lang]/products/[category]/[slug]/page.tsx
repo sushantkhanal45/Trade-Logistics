@@ -14,7 +14,9 @@ import { PriceTag } from "@/components/product/PriceTag";
 import { AddToCart } from "@/components/cart/AddToCart";
 import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
 import { QuoteBanner } from "@/components/product/QuoteBanner";
-import { pageMetadata, snippet } from "@/lib/seo";
+import { pageMetadata, siteUrl, snippet } from "@/lib/seo";
+import { productJsonLd } from "@/lib/structured-data";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { CategoryIcon } from "@/components/product/CategoryIcon";
 import { cn } from "@/lib/utils";
 
@@ -85,8 +87,9 @@ async function ProductContent({ params }: { params: Props["params"] }) {
   if (!product) notFound();
   const related = (categoryPage?.products ?? []).filter((p) => p.id !== product.id).slice(0, 4);
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "";
-  const pageUrl = `${siteUrl}/${locale}/products/${category}/${slug}`;
+  const pageUrl = new URL(`/${locale}/products/${category}/${slug}`, siteUrl).toString();
+  // For search engines; only products ready to order get it (see productJsonLd).
+  const productData = productJsonLd({ product, url: pageUrl, origin: siteUrl, locale });
   // PRD FR-04: pre-filled WhatsApp message with product name and page URL.
   const waHref = whatsappLink(
     mainWhatsApp(numbers),
@@ -123,6 +126,7 @@ async function ProductContent({ params }: { params: Props["params"] }) {
   return (
     <>
       <div className="shell py-8 md:py-12">
+        {productData && <JsonLd data={productData} />}
         <Breadcrumbs
           items={[
             { label: t.home, href: `/${locale}` },

@@ -1,6 +1,7 @@
 import { locales, type Locale } from "@/i18n/config";
 import { site } from "@/config/site";
 import { socialList, type SocialLinks } from "./social";
+import type { ProductDetail } from "./catalog";
 
 /*
  * Structured data (schema.org JSON-LD) for search engines: who the business is, where it
@@ -59,6 +60,57 @@ export function businessJsonLd({ locale, origin, phone, social }: Input) {
   };
 
   return { "@context": "https://schema.org", "@graph": [business, website] };
+}
+
+/**
+ * A product page for Google: name, photos, description, category, and an offer.
+ *
+ * Prices on the site are estimates, and Google expects an offer price the business stands
+ * behind. So the offer (price in NPR, in stock) is given only for products ready to order
+ * from the cart; a quote-only, unpriced or out-of-stock product gets no product data at
+ * all, which Google treats as "no product result" rather than an error.
+ */
+export function productJsonLd({ product, url, origin, locale }: { product: ProductDetail; url: string; origin: URL; locale: Locale }) {
+  if (!product.cartAllowed || product.price === null) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    url,
+    ...(product.description && { description: product.description }),
+    ...(product.photos.length > 0 && { image: product.photos.map((p) => p.url) }),
+    category: product.categoryName,
+    // No brand: the firm trades other makers' goods, and the catalogue does not record the maker.
+    offers: {
+      "@type": "Offer",
+      url,
+      price: product.price,
+      priceCurrency: "NPR",
+      availability: "https://schema.org/InStock",
+      itemCondition: "https://schema.org/NewCondition",
+      // Price per selling unit ("25 kg bag", "kg"), and the smallest order if there is one.
+      priceSpecification: { "@type": "UnitPriceSpecification", price: product.price, priceCurrency: "NPR", unitText: product.unit },
+      ...(product.minQty && { eligibleQuantity: { "@type": "QuantitativeValue", minValue: product.minQty, unitText: product.unit } }),
+      seller: { "@type": "Organization", "@id": abs("/#business", origin), name: site.name[locale] },
+    },
+  };
+}
+
+/**
+ * The breadcrumb trail for Google, which shows it in place of the plain URL. The last
+ * item is the page itself and has no link, as schema.org allows.
+ */
+export function breadcrumbJsonLd(items: { label: string; href?: string }[], origin: URL) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.label,
+      ...(item.href && { item: abs(item.href, origin) }),
+    })),
+  };
 }
 
 /**
