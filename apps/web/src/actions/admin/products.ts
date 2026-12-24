@@ -162,8 +162,7 @@ export type DeleteProductState = { status: "idle" } | { status: "error"; message
 
 /**
  * Deletes a product with its price history; the audit log keeps a record of it.
- * Orders and quotes are not affected: each keeps its own copy of the name, unit and
- * price. Photos are deleted from Cloudinary once the delete has committed.
+ * Orders are not affected: each keeps its own copy of the name, unit and price. Photos are deleted from Cloudinary once the delete has committed.
  */
 export async function deleteProduct(productId: string): Promise<DeleteProductState> {
   const admin = await requireAdmin();

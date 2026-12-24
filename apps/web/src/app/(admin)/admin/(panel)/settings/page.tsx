@@ -37,8 +37,8 @@ async function ContactSettings() {
     <div className="mt-8">
       <Section title="Phone and WhatsApp numbers">
         <p className="mb-5 text-sm text-muted-foreground">
-          All numbers are listed on the contact page. Every WhatsApp button on the site (floating button, product, quote
-          and order messages) opens a chat with the <span className="font-medium text-foreground">main</span> number, so
+          All numbers are listed on the contact page. Every WhatsApp button on the site (chat button, product, cart,
+          contact and order messages) opens a chat with the <span className="font-medium text-foreground">main</span> number, so
           orders and payment messages arrive in one place.
         </p>
         <ContactNumbersForm action={saveContactNumbers} current={numbers} />

@@ -7,7 +7,7 @@ import { buttonClass, inputClass } from "@/components/admin/form";
 import { LEAD_STATUS_LABELS } from "@/models/enums";
 import { cn } from "@/lib/utils";
 
-// Building blocks shared by the quote request and inquiry screens.
+// Building blocks shared by the enquiry, order, search and settings screens.
 
 const TABS: { tab: LeadTab; label: string }[] = [
   { tab: "NEW", label: "New" },
