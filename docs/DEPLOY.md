@@ -96,13 +96,12 @@ The schedule in `vercel.json` calls `/api/cron/outbox` once a day (03:00 UTC; th
 - [ ] The admin dashboard shows no warning about the sheet or email.
 - [ ] Share a product link on WhatsApp: the preview shows the title and photo.
 - [ ] Vercel > Cron Jobs shows `/api/cron/outbox` running once a day (the Hobby plan's limit; every 15 minutes needs Pro).
-- [ ] Clear the test records before the site is announced, so real numbering starts at 00001. In Atlas > Browse Collections > `pitl`, delete every document in:
-  - `orders`, `invoices`, `quoterequests`, `inquiries`
-  - `outboxjobs`
-  - `counters`: this resets the order, invoice, quote and enquiry numbers
-  - and delete the test rows from the Google Sheet.
+- [ ] Clear the test records before the site is announced, so real numbering starts at 00001:
+  1. `npm run launch:reset -w @pitl/web` lists the orders, invoices, enquiries, queued sheet jobs and number counters it would delete, and changes nothing. Check that no real order is on the list.
+  2. Run it again with `-- --apply --confirm pitl` (the database name it showed) to delete them.
+  3. Delete the test rows from the Google Sheet by hand.
 
-  Delete the demo products once the real ones are in. Leave `categories`, the real `products`, `settings`, `adminusers` and `auditlogs` alone.
+  It keeps `categories`, `products`, `settings`, `adminusers` and `auditlogs`. Remove the demo products separately, once the real ones are in: Admin > Products > Import / export.
 
 ## If something goes wrong
 

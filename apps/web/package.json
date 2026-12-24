@@ -10,6 +10,7 @@
     "typecheck": "node ../../node_modules/next/dist/bin/next typegen && node ../../node_modules/typescript/bin/tsc --noEmit",
     "db:seed": "node --import tsx scripts/seed.ts",
     "admin:create": "node --import tsx scripts/create-admin.ts",
+    "launch:reset": "node --import tsx scripts/launch-reset.ts",
     "og:cards": "node --import tsx scripts/og/build-cards.mjs",
     "env:check": "node --import tsx scripts/check-env.ts",
     "test": "node ../../node_modules/vitest/vitest.mjs run",

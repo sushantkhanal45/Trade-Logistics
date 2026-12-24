@@ -48,6 +48,6 @@ The browser tests start their own throwaway MongoDB and a dev server on port 330
 
 GitHub Actions (`.github/workflows/ci.yml`) runs typecheck, lint, the unit tests and the browser tests (in Chromium) on every pull request into `main` and every push to `main`. Merge only when both checks are green.
 
-Going live: follow [docs/DEPLOY.md](docs/DEPLOY.md). `npm run env:check -w @pitl/web -- --launch` checks the environment variables without printing them. Who works on what: [docs/WORK_SPLIT.md](docs/WORK_SPLIT.md).
+Going live: follow [docs/DEPLOY.md](docs/DEPLOY.md); `npm run launch:reset -w @pitl/web` clears the test orders and restarts numbering at 00001 (it shows what it would delete first). `npm run env:check -w @pitl/web -- --launch` checks the environment variables without printing them. Who works on what: [docs/WORK_SPLIT.md](docs/WORK_SPLIT.md).
 
 > The npm scripts call Node directly because the folder name contains `&`, which breaks Windows command shims.
