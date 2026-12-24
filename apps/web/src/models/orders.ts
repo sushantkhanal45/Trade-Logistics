@@ -62,6 +62,8 @@ const orderSchema = new Schema(
     deliveryConfirmed: { type: Boolean, default: false },
     totalPaisa: { type: Number, required: true },
     transactionId: String,
+    /** When the buyer last reported a payment, so the open admin can announce it once. */
+    paymentReportedAt: Date,
     /** Private Google Drive link, never public. */
     screenshotUrl: String,
     whatsappConsent: { type: Boolean, default: false },
@@ -85,6 +87,9 @@ const orderSchema = new Schema(
 );
 orderSchema.index({ status: 1, createdAt: -1 });
 orderSchema.index({ country: 1, status: 1, createdAt: -1 });
+// The open admin's alert check (lib/admin/order-alerts.ts) runs these every 30 seconds.
+orderSchema.index({ source: 1, createdAt: -1 });
+orderSchema.index({ paymentReportedAt: -1 }, { sparse: true });
 
 export const INVOICE_STATUSES = ["ISSUED", "CANCELLED"] as const;
 
