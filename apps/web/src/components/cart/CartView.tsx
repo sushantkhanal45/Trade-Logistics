@@ -42,6 +42,10 @@ type Labels = EstimateText & {
   itemOne: string;
   itemMany: string;
   continueShopping: string;
+  clearAll: string;
+  clearConfirm: string;
+  clearYes: string;
+  cancel: string;
   noAccount: string;
   per: string;
   decrease: string;
@@ -67,6 +71,9 @@ export function CartView({
   const items = useCart((s) => s.items);
   const setQuantity = useCart((s) => s.setQuantity);
   const remove = useCart((s) => s.remove);
+  const clear = useCart((s) => s.clear);
+  // Clearing asks once, inline, so a stray tap does not empty the cart.
+  const [confirmClear, setConfirmClear] = useState(false);
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
 
   const ids = useMemo(() => items.map((i) => i.productId).sort().join(","), [items]);
@@ -212,6 +219,39 @@ export function CartView({
             );
           })}
         </ul>
+
+        <div className="flex min-h-14 flex-wrap items-center justify-end gap-2 border-t border-border px-4 py-2 sm:px-5">
+          {confirmClear ? (
+            <>
+              <p role="status" className="mr-auto text-sm font-medium">
+                {t.clearConfirm}
+              </p>
+              <button type="button" onClick={() => setConfirmClear(false)} className="btn btn-outline btn-sm">
+                {t.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  clear();
+                  setConfirmClear(false);
+                }}
+                className="btn btn-sm bg-destructive text-white hover:bg-destructive/90"
+              >
+                <Trash2 aria-hidden className="size-4" strokeWidth={2} />
+                {t.clearYes}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmClear(true)}
+              className="-mr-2 inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors duration-200 hover:bg-destructive/5 hover:text-destructive"
+            >
+              <Trash2 aria-hidden className="size-4" strokeWidth={1.75} />
+              {t.clearAll}
+            </button>
+          )}
+        </div>
 
         <p className="border-t border-border bg-muted/50 px-4 py-3 text-xs text-muted-foreground sm:px-5">
           {t.deliveryNote} {t.estimateNote}
