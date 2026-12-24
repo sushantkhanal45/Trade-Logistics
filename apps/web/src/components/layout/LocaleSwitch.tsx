@@ -47,15 +47,16 @@ function Switch({
     <nav aria-label={label}>
       <ul
         className={cn(
-          "flex items-center rounded-full font-semibold", size === "md" ? "p-1 text-sm" : "p-0.5 text-xs sm:text-sm",
+          "flex items-center rounded-full font-semibold", size === "md" ? "p-1 text-sm" : "p-0.5 text-[11px] sm:text-sm",
           dark ? "bg-white/10 ring-1 ring-white/25" : "bg-muted ring-1 ring-border",
         )}
       >
         {locales.map((l) => {
           const current = l === locale;
           const item = cn(
-            "flex min-w-11 items-center justify-center rounded-full px-3 leading-none transition-colors duration-200",
-            size === "md" ? "h-9" : "h-8",
+            "flex items-center justify-center rounded-full leading-none transition-colors duration-200",
+            // Smaller on phones, where it sits in the slim top bar.
+            size === "md" ? "h-9 min-w-11 px-3" : "h-6 min-w-8 px-2 sm:h-8 sm:min-w-11 sm:px-3",
             current
               ? dark
                 ? "bg-white text-primary shadow-sm"
