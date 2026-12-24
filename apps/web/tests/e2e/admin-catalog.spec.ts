@@ -2,6 +2,7 @@ import { writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import en from "../../src/i18n/dictionaries/en.json" with { type: "json" };
 
 /*
  * Catalogue admin in the browser, on a phone-sized screen (the owner works from a
@@ -77,7 +78,7 @@ test("product: add one on a phone, then delete it", async ({ page }) => {
   await expect(visible(page, "[role=status]").first()).toHaveText("Product deleted.");
 
   const gone = await page.request.get("/en/products/grocery/test-sugar-50-kg");
-  expect(await gone.text()).toContain("could not be found");
+  expect(await gone.text()).toContain(en.notFound.title);
 });
 
 test("import: preview shows errors first, then imports a fixed file", async ({ page }) => {

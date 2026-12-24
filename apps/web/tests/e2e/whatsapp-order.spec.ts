@@ -106,7 +106,7 @@ test("a WhatsApp order gets an order page, QR payment and an invoice", async ({ 
 
   // The page streams, so the status is already sent; the old link shows "not found" instead of the order.
   await page.goto(buyerPath);
-  await expect(page.getByText("This page could not be found.")).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("heading", { level: 1, name: ne.notFound.title })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText(orderNo)).toHaveCount(0);
   await page.goto(new URL(fresh).pathname + new URL(fresh).search);
   await expect(page.getByText(ne.order.status.PAYMENT_VERIFIED).first()).toBeVisible({ timeout: 60_000 });

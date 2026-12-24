@@ -1,4 +1,10 @@
 {
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you were looking for doesn't exist or has moved. Search for a product, or browse the catalogue.",
+    "products": "Browse products",
+    "home": "Go to the home page"
+  },
   "meta": {
     "title": "Pawan International Trade and Logistics",
     "description": "Wholesale and retail supply, import and export from Kapilvastu, Nepal. Browse products, order online and pay by QR."
