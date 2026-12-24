@@ -163,14 +163,18 @@ export default async function ContactPage({ searchParams }: PageProps<"/[lang]/c
   );
 }
 
+/**
+ * One term and its details. A <dl> group may hold only <dt> and <dd>, so the icon sits
+ * inside the <dt>, placed in the left gutter, rather than in a wrapper of its own.
+ */
 function DetailRow({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
   return (
-    <div className="flex gap-3">
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">{icon}</span>
-      <div>
-        <dt className="text-sm text-muted-foreground">{label}</dt>
-        <dd className="mt-0.5">{children}</dd>
-      </div>
+    <div className="relative min-h-10 pl-13">
+      <dt className="text-sm text-muted-foreground">
+        <span className="absolute top-0 left-0 grid size-10 place-items-center rounded-full bg-primary/10 text-primary">{icon}</span>
+        {label}
+      </dt>
+      <dd className="mt-0.5">{children}</dd>
     </div>
   );
 }

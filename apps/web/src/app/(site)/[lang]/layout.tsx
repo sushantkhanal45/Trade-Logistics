@@ -47,7 +47,10 @@ export default async function SiteLayout({ children }: LayoutProps<"/[lang]">) {
           {children}
         </main>
         <Footer locale={locale} dict={dict} numbers={numbers} social={social} />
-        <WhatsAppFab locale={locale} number={whatsappNumber} label={dict.whatsapp.label} greeting={dict.whatsapp.greeting} />
+        {/* In a landmark of its own, so screen readers find it outside the main content. */}
+        <aside aria-label={dict.whatsapp.label}>
+          <WhatsAppFab locale={locale} number={whatsappNumber} label={dict.whatsapp.label} greeting={dict.whatsapp.greeting} />
+        </aside>
       </body>
     </html>
   );
