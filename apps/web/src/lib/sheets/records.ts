@@ -148,8 +148,9 @@ export async function sheetRecord(entity: SheetEntity, id: string): Promise<Shee
 
   const o = await OrderModel.findById(id).lean();
   if (!o) return null;
-  const [verifier, invoice] = await Promise.all([
+  const [verifier, creator, invoice] = await Promise.all([
     o.verifiedById ? AdminUserModel.findById(o.verifiedById).select("name").lean() : null,
+    o.createdById ? AdminUserModel.findById(o.createdById).select("name").lean() : null,
     InvoiceModel.findOne({ orderId: o._id, status: "ISSUED" }).select("invoiceNo").lean(),
   ]);
   const address = [o.address, o.city, o.region, o.postalCode].filter(Boolean).join(", ");
@@ -180,6 +181,7 @@ export async function sheetRecord(entity: SheetEntity, id: string): Promise<Shee
       "Invoice link": invoice && siteUrl() ? `${siteUrl()}/admin/orders/${o._id.toString()}/invoice` : "",
       "Bill no.": o.manualBillNo,
       Notes: [
+        o.source === "WHATSAPP" && `WhatsApp order, entered by ${creator?.name ?? "staff"}`,
         o.preferredDate && `Preferred date: ${formatDay(o.preferredDate)}`,
         o.notes,
         o.rejectionReason && `Payment rejected: ${o.rejectionReason}`,

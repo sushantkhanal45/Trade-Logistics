@@ -13,7 +13,7 @@ export type LineChange =
   | { name: string; unit: string; quantity?: [number, number]; unitPricePaisa?: [number, number] };
 
 export const MAX_QUANTITY = 1_000_000;
-const MAX_PRICE_PAISA = 100_000_000_00; // NPR 10 crore a unit is far beyond anything sold here
+export const MAX_PRICE_PAISA = 100_000_000_00; // NPR 10 crore a unit is far beyond anything sold here
 
 /** One line as the form sends it: quantity, and the unit price in paisa. */
 export const lineEditSchema = z.object({
