@@ -30,7 +30,9 @@ export function PageHero({
   children?: ReactNode;
 }) {
   return (
-    <section className="relative isolate overflow-hidden bg-primary-hover text-on-primary">
+    // No overflow-hidden here: the Products search box's suggestion list hangs below the banner.
+    // z-10 keeps that list above the page content that follows.
+    <section className="relative isolate z-10 bg-primary-hover text-on-primary">
       {/* Faint dot grid on the green side (laptops and up; the photo covers it on smaller screens). */}
       <span
         aria-hidden
