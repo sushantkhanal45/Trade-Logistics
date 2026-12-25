@@ -8,6 +8,7 @@ import { displayNumber, mainCall, mainWhatsApp, type ContactNumber } from "@/lib
 import type { SocialLinks as Links } from "@/lib/social";
 import { Logo } from "./Logo";
 import { SocialLinks } from "./SocialLinks";
+import { WhatsAppIcon } from "./WhatsAppIcon";
 
 /** One icon per "why buy from us" point, in dictionary order. */
 const whyIcons: LucideIcon[] = [Layers, FileText, UserRound, MapPin];
@@ -51,25 +52,25 @@ export function Footer({
   return (
     <footer className="mt-12 md:mt-20 border-t border-border bg-card print:hidden">
       {/* Why buy from us: four short points above the links. */}
-      <ul className="shell grid grid-cols-1 gap-x-8 gap-y-6 border-b border-border py-10 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="shell grid grid-cols-2 gap-x-4 gap-y-6 border-b border-border py-8 sm:gap-x-8 sm:py-10 lg:grid-cols-4">
         {dict.home.why.map((point, i) => {
           const Icon = whyIcons[i] ?? Layers;
           return (
-            <li key={point.title} className="flex items-start gap-3.5">
-              <span className="icon-well size-11">
-                <Icon aria-hidden className="size-5" strokeWidth={1.75} />
+            <li key={point.title} className="flex flex-col items-start gap-2.5 sm:flex-row sm:gap-3.5">
+              <span className="icon-well size-9 sm:size-11">
+                <Icon aria-hidden className="size-4 sm:size-5" strokeWidth={1.75} />
               </span>
               <span>
-                <span className="block font-semibold">{point.title}</span>
-                <span className="mt-0.5 block text-sm text-muted-foreground">{point.text}</span>
+                <span className="block text-sm font-semibold sm:text-base">{point.title}</span>
+                <span className="mt-0.5 block text-xs leading-snug text-muted-foreground sm:text-sm sm:leading-normal">{point.text}</span>
               </span>
             </li>
           );
         })}
       </ul>
 
-      <div className="shell grid gap-10 py-12 sm:grid-cols-2 md:py-14 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr] lg:gap-12">
-        <div className="sm:col-span-2 lg:col-span-1">
+      <div className="shell grid grid-cols-2 gap-x-6 gap-y-8 py-10 sm:gap-10 md:py-14 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr] lg:gap-12">
+        <div className="col-span-2 lg:col-span-1">
           <Link href={`/${locale}`} aria-label={site.name[locale]} className="inline-flex min-h-11 items-center rounded-md">
             <Logo name={site.name[locale]} />
           </Link>
@@ -101,7 +102,7 @@ export function Footer({
           </nav>
         ))}
 
-        <div>
+        <div className="col-span-2 sm:col-span-1">
           <h2 className="text-sm font-semibold">{dict.footer.getInTouch}</h2>
           <ul className="mt-2 space-y-1 text-sm text-muted-foreground md:mt-3">
             <li className="flex items-start gap-2.5 py-2">
@@ -110,7 +111,7 @@ export function Footer({
             </li>
             {/* Phone, WhatsApp and email appear only once the client supplies them (PRD: TBD). */}
             {phone && (
-              <li>
+              <li className="hidden sm:block">
                 <a href={`tel:+${phone}`} className={`${linkClass} gap-2.5`}>
                   <Phone aria-hidden className="size-4 shrink-0" strokeWidth={1.5} />
                   <span className="tabular-nums">{displayNumber(phone)}</span>
@@ -118,7 +119,7 @@ export function Footer({
               </li>
             )}
             {whatsapp && (
-              <li>
+              <li className="hidden sm:block">
                 <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={`${linkClass} gap-2.5`}>
                   <MessageCircle aria-hidden className="size-4 shrink-0" strokeWidth={1.5} />
                   {dict.whatsapp.label}
@@ -134,10 +135,31 @@ export function Footer({
               </li>
             )}
           </ul>
-          <Link
-            href={`/${locale}/contact`}
-            className="btn btn-outline mt-4 text-sm"
-          >
+          {/* Phones: call and WhatsApp as two big buttons. */}
+          {(phone || whatsapp) && (
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:hidden">
+              {phone && (
+                <a href={`tel:+${phone}`} className="btn btn-outline btn-sm h-11 gap-2">
+                  <Phone aria-hidden className="size-4 shrink-0" strokeWidth={2} />
+                  {dict.whatsapp.call}
+                </a>
+              )}
+              {whatsapp && (
+                <a
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={dict.whatsapp.label}
+                  className="btn btn-sm h-11 gap-2 bg-whatsapp text-primary-hover hover:brightness-95"
+                >
+                  <WhatsAppIcon className="size-4 shrink-0" />
+                  WhatsApp
+                </a>
+              )}
+            </div>
+          )}
+          {/* The Company column already links to Contact on phones. */}
+          <Link href={`/${locale}/contact`} className="btn btn-outline mt-4 hidden text-sm sm:inline-flex">
             {dict.footer.contactPage}
           </Link>
         </div>
@@ -145,7 +167,7 @@ export function Footer({
 
       {/* Extra bottom room on phones so the floating WhatsApp button never sits on these links. */}
       <div className="border-t border-border bg-muted/60">
-        <div className="shell flex flex-col gap-2 pb-24 pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between md:pb-5">
+        <div className="shell flex flex-col items-center gap-1 pb-24 pt-5 text-center text-xs text-muted-foreground sm:flex-row sm:justify-between sm:gap-2 sm:text-left md:pb-5">
           <p>
             © {site.name[locale]}. {dict.footer.rights}
           </p>
