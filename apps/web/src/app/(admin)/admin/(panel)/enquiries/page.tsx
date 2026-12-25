@@ -88,7 +88,7 @@ async function EnquiryInbox({ searchParams }: Pick<PageProps<"/admin/enquiries">
         label="Search enquiries"
         clearHref={href({ q: null, page: 1 })}
       >
-        <label className="min-w-0 flex-1 sm:flex-none">
+        <label className="min-w-40 flex-1 sm:min-w-0 sm:flex-none">
           <span className="sr-only">Type</span>
           <FilterSelect name="type" defaultValue={type ?? ""} className={cn(inputClass, "sm:w-48")}>
             <option value="">All types</option>
