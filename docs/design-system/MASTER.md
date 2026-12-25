@@ -85,6 +85,14 @@ Note: the tool recommended Rubik + Nunito Sans, but neither has Devanagari; Mukt
 - **Floating WhatsApp button:** bottom-right, 56px circle, `aria-label`; on mobile it sits above the sticky cart bar so it never covers cart/checkout/pay buttons.
 - **Forms:** visible labels (never placeholder-only), errors under the field, helper text for mobile number format.
 
+## Toasts
+
+- `<Toaster>` (`components/ui/Toaster.tsx`, Sonner) sits once in each root layout; call `toast.success/error/info` from client code.
+- For quick results: added to cart, removed or cleared (with Undo, 8 s), estimate downloaded, copy failed, payment details sent, admin saves, deletes and new orders.
+- Not for form mistakes (they stay by the field), order or enquiry confirmations, or results that list several items (bulk prices, import): those stay on the page.
+- Admin forms wrap their action in `withSavedToast` (`lib/toast.ts`). After a redirect, use `<FlashToast param message>`.
+- Bottom right on laptops, bottom centre on phones, always above the chat button. White card, green tick; text from the dictionaries on the site.
+
 ## Accessibility checklist
 
 - [ ] Text contrast ≥ 4.5:1

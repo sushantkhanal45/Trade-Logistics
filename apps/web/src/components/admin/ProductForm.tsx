@@ -7,6 +7,7 @@ import type { CategoryOption, ProductEditData } from "@/lib/admin/products";
 import { slugify, type ProductField } from "@/lib/validation/product";
 import { ProductPhotos } from "./ProductPhotos";
 import { buttonClass, Checkbox, errorProps, Field, inputClass, Section, textareaClass } from "./form";
+import { withSavedToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -40,7 +41,7 @@ const fieldLabels: Record<ProductField, string> = {
 };
 
 export function ProductForm({ action, categories, product, publicHref }: Props) {
-  const [state, dispatch, pending] = useActionState(action, { status: "idle" });
+  const [state, dispatch, pending] = useActionState(withSavedToast(action, "Product saved"), { status: "idle" });
   const errors: Partial<Record<ProductField, string>> = state.status === "invalid" ? state.errors : {};
   // Ids are unique per form instance: Next keeps the previous page mounted (hidden) during
   // navigation, so a fixed id like "price" could make a label point at the hidden copy.
@@ -241,7 +242,7 @@ export function ProductForm({ action, categories, product, publicHref }: Props) 
         <Link href="/admin/products" className={buttonClass.outline}>
           {product ? "Back to products" : "Cancel"}
         </Link>
-        <p aria-live="polite" className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {state.status === "saved" && `Saved at ${timeFormat.format(state.at)}.`}
         </p>
         {publicHref && (

@@ -154,7 +154,7 @@ export async function NextStep({
 
   const qr = await getPaymentQr();
   const firm = site.name[locale];
-  const copyLabels = { copy: o.copy, copied: o.copied };
+  const copyLabels = { copy: o.copy, copied: o.copied, failed: o.copyFailed };
   const steps = [
     o.payScan,
     fill(o.payFirm, { firm }),

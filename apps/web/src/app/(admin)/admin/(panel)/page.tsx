@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/auth/dal";
 import { getDashboardCounts } from "@/lib/admin/products";
 import { countOrdersNeedingAction } from "@/lib/admin/orders";
 import { outboxHealth } from "@/lib/outbox";
-import { retryOutbox } from "@/actions/admin/outbox";
+import { RetryOutboxButton } from "@/components/admin/RetryOutboxButton";
 import { buttonClass } from "@/components/admin/form";
 import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
 import { cn } from "@/lib/utils";
@@ -124,11 +124,7 @@ function OutboxStatus({
         )}
       </div>
       {failed > 0 && (
-        <form action={retryOutbox}>
-          <button type="submit" className={buttonClass.outline}>
-            Try again
-          </button>
-        </form>
+        <RetryOutboxButton />
       )}
     </div>
   );

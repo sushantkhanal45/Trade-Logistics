@@ -75,7 +75,7 @@ test("product: add one on a phone, then delete it", async ({ page }) => {
   await aside.getByRole("button", { name: "Delete product" }).click();
   await aside.getByRole("button", { name: "Yes, delete it" }).click();
   await page.waitForURL("**/admin/products?deleted=1");
-  await expect(visible(page, "[role=status]").first()).toHaveText("Product deleted.");
+  await expect(page.getByRole("region", { name: /^Notifications/ }).getByText("Product deleted")).toBeVisible();
 
   const gone = await page.request.get("/en/products/grocery/test-sugar-50-kg");
   expect(await gone.text()).toContain(en.notFound.title);

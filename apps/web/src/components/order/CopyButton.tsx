@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 /** Copies a value (order number, account number) so the buyer can paste it into their payment app. */
@@ -11,7 +12,7 @@ export function CopyButton({
   className,
 }: {
   value: string;
-  labels: { copy: string; copied: string };
+  labels: { copy: string; copied: string; failed: string };
   className?: string;
 }) {
   const [copied, setCopied] = useState(false);
@@ -26,6 +27,7 @@ export function CopyButton({
           setTimeout(() => setCopied(false), 2000);
         } catch {
           // Clipboard blocked (e.g. insecure context): the value is still on screen to select by hand.
+          toast.error(labels.failed);
         }
       }}
       className={cn(

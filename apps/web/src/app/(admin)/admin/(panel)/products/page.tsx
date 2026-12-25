@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { FileSpreadsheet, ImageOff, Plus, Search, X } from "lucide-react";
 import { formatNpr } from "@/lib/format";
 import { getCategoryOptions, listProducts, PRODUCTS_PAGE_SIZE, type ProductFilters, type ProductRow } from "@/lib/admin/products";
+import { FlashToast } from "@/components/admin/FlashToast";
 import { CatalogTabs } from "@/components/admin/CatalogTabs";
 import { buttonClass, inputClass } from "@/components/admin/form";
 import { StatusBadge } from "@/components/admin/StatusBadge";
@@ -52,9 +53,9 @@ async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, 
   const removedDemo = Number(pick("demoRemoved"));
   const notice =
     pick("deleted") === "1"
-      ? "Product deleted."
+      ? "Product deleted"
       : Number.isInteger(removedDemo) && removedDemo >= 0 && pick("demoRemoved") !== undefined
-        ? `Removed ${removedDemo === 1 ? "1 demo product" : `${removedDemo} demo products`}.`
+        ? `Removed ${removedDemo === 1 ? "1 demo product" : `${removedDemo} demo products`}`
         : null;
 
   /** Same filters, another page. */
@@ -67,11 +68,7 @@ async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, 
 
   return (
     <>
-      {notice && (
-        <p role="status" className="mt-4 rounded-md border border-primary/30 bg-primary/5 px-4 py-3 text-sm text-primary">
-          {notice}
-        </p>
-      )}
+      {notice && <FlashToast param={pick("deleted") === "1" ? "deleted" : "demoRemoved"} message={notice} />}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
         <p className="text-muted-foreground">
           {total} {total === 1 ? "product" : "products"}

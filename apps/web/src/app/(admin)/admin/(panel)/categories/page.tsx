@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Plus } from "lucide-react";
 import { listCategories, type CategoryRow } from "@/lib/admin/categories";
+import { FlashToast } from "@/components/admin/FlashToast";
 import { buttonClass } from "@/components/admin/form";
 import { CatalogTabs } from "@/components/admin/CatalogTabs";
 import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
@@ -32,11 +33,7 @@ async function CategoryList({ searchParams }: Pick<PageProps<"/admin/categories"
 
   return (
     <>
-      {deleted === "1" && (
-        <p role="status" className="mt-6 rounded-md border border-primary/30 bg-primary/5 px-4 py-3 text-sm text-primary">
-          Category deleted.
-        </p>
-      )}
+      {deleted === "1" && <FlashToast param="deleted" message="Category deleted" />}
       <p className="mt-6 text-muted-foreground">
         Listed in the order the website shows them. Hidden categories, and their products, are not on the website.
       </p>

@@ -23,7 +23,7 @@ export function BuyerLinkButton({ action }: { action: () => Promise<BuyerLinkSta
         </label>
         <input id="new-buyer-link" readOnly value={state.link} onFocus={(e) => e.currentTarget.select()} className={cn(inputClass, "font-mono text-sm")} />
         <div className="flex flex-wrap gap-2">
-          <CopyButton value={state.link} labels={{ copy: "Copy link", copied: "Copied" }} />
+          <CopyButton value={state.link} labels={{ copy: "Copy link", copied: "Copied", failed: "Couldn't copy. Select the link and copy it by hand." }} />
           <a href={state.whatsappHref} target="_blank" rel="noopener noreferrer" className={buttonClass.primary}>
             <MessageCircle aria-hidden className="size-5" strokeWidth={1.75} />
             Send on WhatsApp

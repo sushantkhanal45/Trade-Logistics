@@ -5,6 +5,7 @@ import { startTransition, useActionState, useEffect, useId, useRef, useState, ty
 import type { PaymentQrState } from "@/actions/admin/settings";
 import { QR_MAX_BYTES } from "@/lib/validation/payment-qr";
 import { buttonClass, errorProps, Field, inputClass } from "@/components/admin/form";
+import { withSavedToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 type Current = { imageUrl: string | null; bankName: string; accountName: string; accountNumber: string };
@@ -21,7 +22,7 @@ export function PaymentQrForm({
   current: Current;
 }) {
   const id = useId();
-  const [state, dispatch, pending] = useActionState(action, { status: "idle" });
+  const [state, dispatch, pending] = useActionState(withSavedToast(action, "Payment details saved"), { status: "idle" });
   const [preview, setPreview] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [remove, setRemove] = useState(false);
@@ -128,7 +129,7 @@ export function PaymentQrForm({
         <button type="submit" disabled={pending} className={buttonClass.primary}>
           {pending ? "Saving…" : "Save"}
         </button>
-        <p aria-live="polite" className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {state.status === "saved" && !pending && "Saved. Buyers see it on their order page now."}
         </p>
       </div>

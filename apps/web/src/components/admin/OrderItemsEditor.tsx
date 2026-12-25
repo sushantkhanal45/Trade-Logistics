@@ -6,6 +6,7 @@ import type { OrderActionState } from "@/actions/admin/orders";
 import { lineTotal, MAX_QUANTITY, rupeesToPaisa } from "@/lib/admin/order-edit";
 import type { OrderStatus } from "@/lib/admin/order-workflow";
 import { buttonClass, errorProps, Field, inputClass, textareaClass } from "@/components/admin/form";
+import { withSavedToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 type Line = { lineId: string; name: string; unit: string; quantity: number; unitPricePaisa: number };
@@ -43,7 +44,7 @@ export function OrderItemsEditor({
   paymentReported: boolean;
 }) {
   const id = useId();
-  const [state, dispatch, pending] = useActionState(action, { status: "idle" });
+  const [state, dispatch, pending] = useActionState(withSavedToast(action, (s) => s.message), { status: "idle" });
   const [open, setOpen] = useState(false);
   const [rows, setRows] = useState<Row[]>(() => toRows(lines));
   const [showErrors, setShowErrors] = useState(false);
@@ -114,9 +115,6 @@ export function OrderItemsEditor({
           <Pencil aria-hidden className="size-4" strokeWidth={1.75} />
           Correct items
         </button>
-        <p aria-live="polite" className="text-sm text-primary">
-          {state.status === "saved" && !pending ? state.message : ""}
-        </p>
       </div>
     );
   }

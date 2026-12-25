@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "../../globals.css";
 import { mukta } from "../../fonts";
+import { Toaster } from "@/components/ui/Toaster";
 
 export const metadata: Metadata = {
   title: "Admin | Pawan International Trade and Logistics",
@@ -18,7 +19,10 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
       lang="en"
       className={`${mukta.variable} h-full scroll-pb-28 antialiased [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
     >
-      <body className="min-h-full bg-muted">{children}</body>
+      <body className="min-h-full bg-muted">
+        {children}
+        <Toaster label="Notifications" />
+      </body>
     </html>
   );
 }
