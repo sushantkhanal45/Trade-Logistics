@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import type { HomePhoto } from "@/components/home/heroSlides";
+import type { SitePhoto } from "@/components/content/sitePhotos";
 import { cn } from "@/lib/utils";
 
 /**
@@ -15,16 +15,13 @@ import { cn } from "@/lib/utils";
  */
 export function PageHero({
   photo,
-  caption,
   breadcrumbs,
   eyebrow,
   title,
   intro,
   children,
 }: {
-  photo: HomePhoto;
-  /** What the photo shows and its credit, e.g. "Goods trucks, Nepal · Photo: …"; left out for the client's own photos. */
-  caption?: string;
+  photo: SitePhoto;
   breadcrumbs: { label: string; href?: string }[];
   eyebrow?: ReactNode;
   title: string;
@@ -53,7 +50,7 @@ export function PageHero({
         className="absolute inset-y-0 left-[46%] -z-10 hidden w-[7.56%] bg-[linear-gradient(to_bottom_right,transparent_calc(50%_-_1px),var(--color-brass)_calc(50%_-_1px),var(--color-brass)_calc(50%_+_1px),transparent_calc(50%_+_1px))] lg:block"
       />
 
-      <div className="shell flex min-h-[15rem] flex-col justify-center pt-7 pb-14 sm:pb-12 md:min-h-[17rem] lg:min-h-[19rem] lg:py-12">
+      <div className="shell flex min-h-[15rem] flex-col justify-center pt-7 pb-10 md:min-h-[17rem] lg:min-h-[19rem] lg:py-12">
         {/* From lg the text stays left of the photo, whatever the screen width. */}
         <div className="max-w-2xl lg:max-w-[min(40rem,calc(46vw_-_4rem_-_max(0px,(100vw_-_90rem)/2)))]">
           <div className="[&_a]:text-white/75 [&_a:hover]:text-white [&_li]:text-white/75 [&_span[aria-current]]:text-white">
@@ -71,14 +68,6 @@ export function PageHero({
         </div>
       </div>
 
-      {caption && (
-        <p className="absolute inset-x-4 bottom-2.5 text-right text-[11px] text-white/70 sm:left-auto sm:right-3">{caption}</p>
-      )}
     </section>
   );
-}
-
-/** Caption for a demo photo: what it shows and its credit. Empty for the client's own photos. */
-export function photoCaption(photo: HomePhoto, slides: Record<string, string>, creditLabel: string): string | undefined {
-  return photo.credit ? `${slides[photo.id]} · ${creditLabel}: ${photo.credit}` : undefined;
 }

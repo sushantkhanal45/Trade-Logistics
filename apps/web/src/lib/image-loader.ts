@@ -18,7 +18,8 @@ export function isWikimediaThumb(src: string): boolean {
 /**
  * next/image loader (images.loaderFile). Cloudinary photos are resized and converted
  * (WebP/AVIF) by Cloudinary itself, so the site never stores or processes images.
- * Wikimedia thumbnails are swapped for the copy nearest the width asked for. Anything
+ * Wikimedia thumbnails are swapped for the copy nearest the width asked for; Pexels
+ * photos (the demo banners) are resized and compressed by Pexels. Anything
  * else is served as it is; data: and blob: URLs never reach a loader.
  */
 export default function imageLoader({ src, width, quality }: ImageLoaderProps): string {
@@ -33,6 +34,9 @@ export default function imageLoader({ src, width, quality }: ImageLoaderProps): 
     const [first, ...others] = rest.split("/");
     if (/^ar_[\d.:]+,c_fill/.test(first)) return `${head}${first},${delivery}/${others.join("/")}`;
     return `${head}c_limit,${delivery}/${rest}`;
+  }
+  if (src.startsWith("https://images.pexels.com/photos/")) {
+    return `${src.split("?")[0]}?auto=compress&cs=tinysrgb&w=${width}`;
   }
   const wiki = WIKIMEDIA_THUMB.exec(src);
   if (wiki) {

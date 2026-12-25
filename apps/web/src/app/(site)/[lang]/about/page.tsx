@@ -16,9 +16,9 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { site } from "@/config/site";
 import { getCategories, getCategoryProducts } from "@/lib/catalog";
 import { formatNumber } from "@/lib/format";
-import { PageHero, photoCaption } from "@/components/content/PageHero";
+import { PageHero } from "@/components/content/PageHero";
 import { CategoryIcon } from "@/components/product/CategoryIcon";
-import { HERO_SLIDES } from "@/components/home/heroSlides";
+import { PAGE_PHOTOS } from "@/components/content/sitePhotos";
 import { pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -28,8 +28,8 @@ export async function generateMetadata() {
 }
 
 const container = "shell";
-/** Demo photo (credited) until the client sends their own; swap it in heroSlides.ts. */
-const photo = HERO_SLIDES.find((p) => p.id === "trucks") ?? HERO_SLIDES[0];
+/** Demo photo until the client sends their own; swap it in sitePhotos.ts. */
+const photo = PAGE_PHOTOS.about;
 const serviceIcons: LucideIcon[] = [ArrowDownLeft, ArrowUpRight, Warehouse];
 
 export default async function AboutPage() {
@@ -65,7 +65,6 @@ export default async function AboutPage() {
     <>
       <PageHero
         photo={photo}
-        caption={photoCaption(photo, dict.home.slides, dict.home.slideCredit)}
         breadcrumbs={[{ label: dict.products.home, href: `/${locale}` }, { label: t.title }]}
         eyebrow={t.eyebrow}
         title={t.title}

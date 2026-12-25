@@ -12,8 +12,8 @@ import { SocialLinks } from "@/components/layout/SocialLinks";
 import { displayNumber, mainCall, mainWhatsApp } from "@/lib/contact-numbers";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { Steps } from "@/components/content/PageIntro";
-import { PageHero, photoCaption } from "@/components/content/PageHero";
-import { HERO_SLIDES } from "@/components/home/heroSlides";
+import { PageHero } from "@/components/content/PageHero";
+import { PAGE_PHOTOS } from "@/components/content/sitePhotos";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
@@ -21,8 +21,8 @@ export async function generateMetadata() {
   return pageMetadata({ path: "/contact", title: dict.contact.title, description: dict.contact.intro });
 }
 
-/** Demo photo (credited) until the client sends their own; swap it in heroSlides.ts. */
-const photo = HERO_SLIDES.find((p) => p.id === "terai") ?? HERO_SLIDES[0];
+/** Demo photo until the client sends their own; swap it in sitePhotos.ts. */
+const photo = PAGE_PHOTOS.contact;
 
 export default async function ContactPage({ searchParams }: PageProps<"/[lang]/contact">) {
   const locale = await getLocale();
@@ -39,7 +39,6 @@ export default async function ContactPage({ searchParams }: PageProps<"/[lang]/c
     <>
       <PageHero
         photo={photo}
-        caption={photoCaption(photo, dict.home.slides, dict.home.slideCredit)}
         breadcrumbs={[{ label: dict.products.home, href: `/${locale}` }, { label: t.title }]}
         eyebrow={dict.about.eyebrow}
         title={t.title}

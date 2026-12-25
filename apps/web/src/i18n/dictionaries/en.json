@@ -121,6 +121,7 @@
     "photosLabel": "Some of the goods we supply",
     "featuredTitle": "Ready to order",
     "featuredText": "Priced products you can add to your cart today.",
+    "tradePhotoAlt": "Stacked shipping containers",
     "tradeEyebrow": "Import & Export",
     "tradeTitle": "Trade across the Nepal–India border and beyond",
     "tradeText": "We are registered to import from India and overseas and to export goods from Nepal. Suppliers, buyers and trading partners can send us an inquiry.",
@@ -144,14 +145,6 @@
     "contactUs": "Contact us",
     "heroActions": "What do you need?",
     "findTitle": "Search the catalogue",
-    "slides": {
-      "terai": "Terai farmland, Kapilvastu",
-      "paddy": "Paddy planting in the Terai",
-      "harvest": "Carrying sacks across the fields, Terai",
-      "trucks": "Goods trucks, Nepal",
-      "border": "Nepal–India border, Sonauli"
-    },
-    "slideCredit": "Photo",
     "popular": "Popular:",
     "tradeInquiry": "Send a trade inquiry",
     "howTitle": "How ordering online works"
