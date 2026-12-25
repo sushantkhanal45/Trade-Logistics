@@ -70,7 +70,12 @@ export default async function HomePage() {
       {/* For search engines: the business, its address, phone and social pages. */}
       <JsonLd data={businessJsonLd({ locale, origin: siteUrl, phone: mainCall(numbers), social })} />
       {/* Full-width cover, straight under the header; the sections below keep the page width. */}
-      <HomeHero locale={locale} t={t} registration={`${dict.about.registrationNo} ${site.firmRegistration}`} />
+      <HomeHero
+        locale={locale}
+        t={t}
+        registration={`${dict.about.registrationNo} ${site.firmRegistration}`}
+        loads={categories.slice(0, 8).map((c) => ({ href: `/${locale}/products/${c.slug}`, name: c.name, icon: c.icon }))}
+      />
 
       <div className="page-stack">
 

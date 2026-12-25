@@ -2,82 +2,75 @@ import Link from "next/link";
 import { ArrowRight, Check, ShieldCheck } from "lucide-react";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
-import { formatNumber } from "@/lib/format";
-import { HERO_SLIDES } from "./heroSlides";
-import { HeroSlideshow, type CoverSlide } from "./HeroSlideshow";
+import { HeroHighway, type HeroLoad } from "./HeroHighway";
 
 /**
- * Home cover (Trust & Authority pattern): photos of the Terai and its trade behind what the
- * firm supplies and from where, the two ways to buy, and the facts a first-time buyer checks
- * (no account, who is paid, bulk prices, the firm's registration). The text is rendered on
- * the server; only the slideshow around it runs in the browser.
+ * Home cover: what the firm supplies and from where, the two ways to buy, and a container
+ * truck carrying each product category in turn. Under the road, the facts a first-time buyer
+ * checks (no account, who is paid, bulk prices, the firm's registration). The text is rendered
+ * on the server; only the scene around it runs in the browser.
  */
 export function HomeHero({
   locale,
   t,
   registration,
+  loads,
 }: {
   locale: Locale;
   t: Dictionary["home"];
   /** e.g. "Registration no. 54879/083/084/2083/08/15". */
   registration: string;
+  /** Product categories to put on the truck, in display order. */
+  loads: HeroLoad[];
 }) {
-  const total = formatNumber(HERO_SLIDES.length, locale);
-  const slides: CoverSlide[] = HERO_SLIDES.map((photo, i) => ({
-    src: photo.src,
-    caption: t.slides[photo.id],
-    credit: photo.credit,
-    href: photo.href && `/${locale}${photo.href}`,
-    label: t.slidePhoto
-      .replace("{n}", formatNumber(i + 1, locale))
-      .replace("{total}", total)
-      .replace("{caption}", t.slides[photo.id]),
-  }));
-
   return (
     <section aria-labelledby="home-hero-title">
-      <HeroSlideshow
-        slides={slides}
-        labels={{ controls: t.slideControls, pause: t.slidePause, play: t.slidePlay, credit: t.slideCredit }}
-      >
-        <div className="shell py-10 sm:py-14 xl:py-16">
-          <div className="mx-auto max-w-4xl text-center">
-            <p className="flex items-center justify-center gap-3 text-sm font-semibold text-brass-light">
-              <span aria-hidden className="h-px w-8 bg-brass-light" />
-              {t.heroTag}
-              <span aria-hidden className="h-px w-8 bg-brass-light" />
-            </p>
-            <h1 id="home-hero-title" className="heading-hero mx-auto mt-4 max-w-[16ch] text-white sm:mt-5">
-              {t.heroTitle}
-            </h1>
-            <p className="mx-auto mt-4 max-w-[56ch] text-[15px] text-white/85 sm:mt-5 sm:text-lg">{t.heroText}</p>
-
-            <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:justify-center">
-              <Link href={`/${locale}/products`} className="btn btn-light btn-lg">
-                {t.browse}
-                <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
-              </Link>
-              <Link href={`/${locale}/contact?topic=buying`} className="btn btn-glass btn-lg">
-                {t.requestQuote}
-              </Link>
-            </div>
-
-            {/* The facts buyers look for before ordering from a firm they don't know yet. */}
-            <ul className="mt-7 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[15px] text-white/90 sm:mt-8 sm:gap-x-6">
-              {t.heroPoints.map((point) => (
-                <li key={point} className="flex items-center gap-2">
-                  <Check aria-hidden className="size-4 shrink-0 text-brass-light" strokeWidth={2.5} />
-                  {point}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 flex items-center justify-center gap-2 text-sm text-white/70">
-              <ShieldCheck aria-hidden className="size-4 shrink-0 text-brass-light" strokeWidth={1.75} />
+      <HeroHighway
+        loads={loads}
+        labels={{ onTruck: t.heroOnTruck, pick: t.heroPick, pause: t.heroPause, play: t.heroPlay }}
+        footer={
+          <ul className="shell flex flex-col gap-x-8 gap-y-1.5 py-4 text-sm text-white/90 sm:flex-row sm:flex-wrap lg:min-h-14 lg:items-center lg:py-2">
+            {t.heroPoints.map((point) => (
+              <li key={point} className="flex items-center gap-2">
+                <Check aria-hidden className="size-4 shrink-0 text-gold" strokeWidth={2.5} />
+                {point}
+              </li>
+            ))}
+            <li className="flex items-center gap-2 pr-14 sm:pr-0">
+              <ShieldCheck aria-hidden className="size-4 shrink-0 text-gold" strokeWidth={2} />
               {registration}
-            </p>
+            </li>
+          </ul>
+        }
+      >
+        <div className="shell pt-8 sm:pt-12 lg:pt-10">
+          <h1 id="home-hero-title" className="heading-highway max-w-[46rem]">
+            {/* Keeps "cross-border" on one line. */}
+            {t.heroTitle.split(/(\S+-\S+)/).map((part, i) =>
+              i % 2 ? (
+                <span key={i} className="whitespace-nowrap">
+                  {part}
+                </span>
+              ) : (
+                part
+              ),
+            )}
+          </h1>
+          <p className="mt-4 max-w-[34rem] text-base leading-relaxed font-medium lg:max-w-[min(34rem,42vw)] xl:text-lg">{t.heroText}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href={`/${locale}/products`} className="btn btn-primary btn-lg max-sm:flex-1">
+              {t.browse}
+              <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
+            </Link>
+            <Link
+              href={`/${locale}/contact?topic=buying`}
+              className="btn btn-lg border-2 border-primary-hover hover:bg-primary-hover hover:text-white max-sm:flex-1"
+            >
+              {t.requestQuote}
+            </Link>
           </div>
         </div>
-      </HeroSlideshow>
+      </HeroHighway>
     </section>
   );
 }
