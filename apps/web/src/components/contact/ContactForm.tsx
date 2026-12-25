@@ -144,8 +144,14 @@ function ContactFormRound({
       }}
       className="space-y-5"
     >
-      {(clientErrors || state.status === "invalid" || state.status === "error") && (
-        <FormAlert>{state.status === "error" && !clientErrors ? t.errors.server : t.errors.summary}</FormAlert>
+      {(clientErrors || state.status === "invalid" || state.status === "error" || state.status === "tooMany") && (
+        <FormAlert>
+          {clientErrors || state.status === "invalid"
+            ? t.errors.summary
+            : state.status === "tooMany"
+              ? t.tooMany
+              : t.errors.server}
+        </FormAlert>
       )}
       <Honeypot />
       <RequiredNote>{t.requiredNote}</RequiredNote>

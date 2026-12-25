@@ -1,5 +1,7 @@
 "use server";
 
+import { headers } from "next/headers";
+import { allowContact, connectionOf } from "@/lib/leads/limit";
 import { saveInquiry } from "@/lib/leads/save";
 import { fieldErrors, HONEYPOT_FIELD, type FieldErrors } from "@/lib/validation/common";
 import { contactSchema, isContactTopic, TOPIC_INQUIRY_TYPE } from "@/lib/validation/contact";
@@ -7,6 +9,7 @@ import { contactSchema, isContactTopic, TOPIC_INQUIRY_TYPE } from "@/lib/validat
 export type ContactFormState =
   | { status: "idle" }
   | { status: "invalid"; errors: FieldErrors }
+  | { status: "tooMany" }
   | { status: "error" }
   | { status: "success"; refNo: string };
 
@@ -30,6 +33,7 @@ export async function submitContact(_prev: ContactFormState, formData: FormData)
 
   const { topic, ...contact } = parsed.data;
   try {
+    if (!(await allowContact(contact.mobile, connectionOf(await headers())))) return { status: "tooMany" };
     return { status: "success", refNo: await saveInquiry({ type: TOPIC_INQUIRY_TYPE[topic], ...contact }) };
   } catch (err) {
     console.error("submitContact failed", err);

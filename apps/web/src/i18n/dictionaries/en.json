@@ -353,6 +353,7 @@
       "consent": "Please tick this box to continue.",
       "date": "Choose a date from today up to a year ahead."
     },
+    "tooMany": "Too many messages in a short time. Please try again in an hour, or call or WhatsApp us.",
     "successTitle": "Message sent",
     "successText": "Your reference number is",
     "successNext": "We will contact you on the mobile number you gave.",
@@ -543,11 +544,11 @@
   "legal": {
     "privacy": {
       "title": "Privacy notice",
-      "updated": "Last updated: 21 December 2026",
+      "updated": "Last updated: 25 December 2026",
       "sections": [
         {
           "title": "What we collect",
-          "text": "Only what you type into our forms: your name, mobile number, email if you give one, business name, delivery location, the goods and quantities, and your message. You do not need an account to use this site."
+          "text": "Only what you type into our forms: your name, mobile number, email if you give one, business name, delivery location, the goods and quantities, and your message. You do not need an account to use this site. To stop spam, the contact form also counts messages from the same number and internet connection; this count is deleted within about an hour."
         },
         {
           "title": "Why we use it",
@@ -563,7 +564,7 @@
         },
         {
           "title": "How long we keep it",
-          "text": "Inquiries and orders are kept for as long as we need them to serve you and for the period business and tax records must be kept."
+          "text": "Contact messages are deleted from this website one year after you send them. We may keep a copy in our office records for as long as we need it to serve you. Orders are kept for as long as we need them to serve you and for the period business and tax records must be kept."
         },
         {
           "title": "Your choices",
