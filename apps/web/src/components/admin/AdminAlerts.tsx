@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, BellOff, BellRing } from "lucide-react";
+import { toast } from "sonner";
 import { buttonClass } from "@/components/admin/form";
 import { LOGO_SRC } from "@/components/layout/Logo";
 import { noticesFor, type AdminAlertsResponse, type AlertNotice } from "@/lib/admin/alert-text";
@@ -12,7 +13,8 @@ import { cn } from "@/lib/utils";
 // New-order alerts while the admin is open (FR-10 says the owner hears about new orders,
 // and email is off). AdminAlerts asks the server every 30 seconds; the "Needs action" count
 // goes to the Orders badge and the tab title, and new website orders and reported payments
-// become browser notifications for staff who turned them on with AlertsToggle.
+// become browser notifications for staff who turned them on with AlertsToggle, and toasts for
+// everyone else.
 // Nothing arrives while no admin tab is open: that needs email or push, not this.
 
 const POLL_MS = 30_000;
@@ -182,8 +184,19 @@ export function AdminAlerts() {
         const fresh = data.alerts.filter((a) => !seen.has(a.key));
         for (const a of fresh) seen.add(a.key);
         // The first answer is what was already there when the admin opened: not news.
-        if (!first && fresh.length > 0 && modeRef.current === "on") {
-          for (const n of noticesFor(fresh)) await showNotice(n, open);
+        if (!first && fresh.length > 0) {
+          for (const n of noticesFor(fresh)) {
+            if (modeRef.current === "on") await showNotice(n, open);
+            // No browser notifications here: say it on the page instead. The time waits while the tab is hidden.
+            else {
+              toast.info(n.title, {
+                id: n.key,
+                description: n.body,
+                duration: 15_000,
+                action: { label: "Open", onClick: () => open(n.href) },
+              });
+            }
+          }
         }
       } catch {
         // Offline, or the page is closing: the next check catches up.

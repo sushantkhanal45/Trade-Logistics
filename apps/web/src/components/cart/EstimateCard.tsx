@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, ChevronDown, Download, FileText, Info } from "lucide-react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { formatNpr } from "@/lib/format";
 import { estimateImage, estimateMessage, quantityText, type Estimate } from "./estimate";
@@ -15,6 +16,8 @@ type Labels = {
   shareWhatsApp: string;
   download: string;
   downloading: string;
+  downloadedToast: string;
+  downloadFailed: string;
   sendForm: string;
   sendFormHint: string;
   downloadShort: string;
@@ -62,6 +65,9 @@ export function EstimateCard({
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      toast.success(l.downloadedToast);
+    } catch {
+      toast.error(l.downloadFailed);
     } finally {
       setBusy(false);
     }

@@ -13,6 +13,7 @@ import {
   type OrderStatus,
 } from "@/lib/admin/order-workflow";
 import { buttonClass, errorProps, Field, inputClass, textareaClass } from "@/components/admin/form";
+import { withSavedToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 const nprText = (paisa: number) => `NPR ${(paisa / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
@@ -49,7 +50,7 @@ export function OrderActions({
   /** WhatsApp update that fits the order's status (FR-15); null when there is nothing to tell. */
   buyerMessage: { label: string; href: string } | null;
 }) {
-  const [state, dispatch, pending] = useActionState(action, { status: "idle" });
+  const [state, dispatch, pending] = useActionState(withSavedToast(action, (s) => s.message), { status: "idle" });
   const messageRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
@@ -76,9 +77,6 @@ export function OrderActions({
           {state.message}
         </p>
       )}
-      <p aria-live="polite" className={cn("text-sm text-primary", state.status !== "saved" && "sr-only")}>
-        {state.status === "saved" && !pending ? state.message : ""}
-      </p>
 
       {CHARGE_EDITABLE.includes(status) && (
         <ChargeForm

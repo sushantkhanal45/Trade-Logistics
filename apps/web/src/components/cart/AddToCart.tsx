@@ -1,29 +1,35 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Check, ShoppingCart } from "lucide-react";
+import { toast } from "sonner";
 import { useCart } from "@/store/cart";
 import { QuantityStepper } from "./QuantityStepper";
 
 export function AddToCart({
   productId,
+  name,
   minQty,
   cartHref,
   labels,
 }: {
   productId: string;
+  name: string;
   minQty: number;
   cartHref: string;
   labels: {
     add: string;
     added: string;
+    addedToast: string;
     viewCart: string;
     decrease: string;
     increase: string;
     quantity: string;
   };
 }) {
+  const router = useRouter();
   const add = useCart((s) => s.add);
   const [qty, setQty] = useState(minQty);
   const [added, setAdded] = useState(false);
@@ -37,6 +43,9 @@ export function AddToCart({
           onClick={() => {
             add(productId, qty);
             setAdded(true);
+            toast.success(labels.addedToast.replace("{name}", () => name), {
+              action: { label: labels.viewCart, onClick: () => router.push(cartHref) },
+            });
           }}
           className="btn btn-accent flex-1"
         >
@@ -48,7 +57,7 @@ export function AddToCart({
           {added ? labels.added : labels.add}
         </button>
       </div>
-      <p aria-live="polite" className="min-h-6 text-sm">
+      <p className="min-h-6 text-sm">
         {added && (
           <Link href={cartHref} className="font-medium text-primary underline-offset-4 hover:underline">
             {labels.viewCart}

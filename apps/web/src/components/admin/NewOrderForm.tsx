@@ -414,7 +414,7 @@ function Created({ state, onAnother }: { state: Extract<NewOrderState, { status:
       </label>
       <div className="mt-1.5 flex flex-col gap-2 sm:flex-row sm:items-center">
         <input id="buyer-link" readOnly value={state.link} onFocus={(e) => e.currentTarget.select()} className={cn(inputClass, "font-mono text-sm")} />
-        <CopyButton value={state.link} labels={{ copy: "Copy link", copied: "Copied" }} className="shrink-0" />
+        <CopyButton value={state.link} labels={{ copy: "Copy link", copied: "Copied", failed: "Couldn't copy. Select the link and copy it by hand." }} className="shrink-0" />
       </div>
       <div className="mt-5 flex flex-wrap gap-3">
         <a href={state.whatsappHref} target="_blank" rel="noopener noreferrer" className={buttonClass.primary}>

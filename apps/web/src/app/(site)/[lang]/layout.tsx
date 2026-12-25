@@ -5,6 +5,7 @@ import { locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { Toaster } from "@/components/ui/Toaster";
 import { ContactFab } from "@/components/layout/ContactFab";
 import { siteUrl } from "@/lib/seo";
 import { getContactNumbers, getSocialLinks } from "@/lib/contact";
@@ -64,6 +65,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/[lang]">) {
             }}
           />
         </aside>
+        <Toaster label={dict.toasts.label} />
       </body>
     </html>
   );

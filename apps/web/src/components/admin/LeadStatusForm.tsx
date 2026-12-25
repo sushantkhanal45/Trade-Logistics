@@ -5,6 +5,7 @@ import type { LeadStatusState } from "@/actions/admin/leads";
 import { LEAD_STATUSES, type LeadStatus } from "@/models/enums";
 import { buttonClass, textareaClass } from "@/components/admin/form";
 import { LEAD_STATUS_LABELS } from "@/models/enums";
+import { withSavedToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 const HINTS: Record<LeadStatus, string> = {
@@ -25,7 +26,7 @@ export function LeadStatusForm({
   current: LeadStatus;
 }) {
   const id = useId();
-  const [state, dispatch, pending] = useActionState(action, { status: "idle" });
+  const [state, dispatch, pending] = useActionState(withSavedToast(action, "Enquiry updated"), { status: "idle" });
   const [to, setTo] = useState<LeadStatus>(current);
   const [note, setNote] = useState("");
   const errorRef = useRef<HTMLParagraphElement>(null);
@@ -117,7 +118,7 @@ export function LeadStatusForm({
         <button type="submit" disabled={pending} className={buttonClass.primary}>
           {pending ? "Saving…" : "Save"}
         </button>
-        <p aria-live="polite" className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {state.status === "saved" && !pending && "Saved."}
         </p>
       </div>

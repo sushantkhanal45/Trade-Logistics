@@ -11,6 +11,7 @@ import { CATEGORY_ICONS } from "@/models/enums";
 import { CATEGORY_ICON_SET } from "@/components/product/CategoryIcon";
 import { buttonClass, Checkbox, errorProps, Field, inputClass, Section } from "./form";
 import { DeleteSection } from "./DeleteSection";
+import { withSavedToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 const timeFormat = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
@@ -25,7 +26,7 @@ export function CategoryForm({
   action: (state: CategoryFormState, formData: FormData) => Promise<CategoryFormState>;
   category: CategoryEditData | null;
 }) {
-  const [state, dispatch, pending] = useActionState(action, { status: "idle" });
+  const [state, dispatch, pending] = useActionState(withSavedToast(action, "Category saved"), { status: "idle" });
   const errors: Partial<Record<CategoryField, string>> = state.status === "invalid" ? state.errors : {};
   const uid = useId();
   const fid = (name: CategoryField) => `${uid}-${name}`;
@@ -195,7 +196,7 @@ export function CategoryForm({
         <Link href="/admin/categories" className={buttonClass.outline}>
           {category ? "Back to categories" : "Cancel"}
         </Link>
-        <p aria-live="polite" className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {state.status === "saved" && `Saved at ${timeFormat.format(state.at)}.`}
         </p>
       </div>

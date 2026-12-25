@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect } from "react";
+import { toast } from "sonner";
 import { submitPaymentReference, type PaymentRefState } from "@/actions/order";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { Field, FormAlert, SubmitButton } from "@/components/forms/Field";
@@ -17,8 +18,9 @@ export function PaymentReferenceForm({ orderNo, token, labels: t }: { orderNo: s
 
   // The page shows "Payment submitted" from the server once it reloads.
   useEffect(() => {
+    if (state.status === "success") toast.success(t.refSentToast);
     if (state.status === "success" || state.status === "notPayable") router.refresh();
-  }, [state, router]);
+  }, [state, router, t.refSentToast]);
 
   const message =
     state.status === "invalid"

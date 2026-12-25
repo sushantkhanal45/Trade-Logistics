@@ -61,8 +61,10 @@ export function ProductCard({
             <div className="relative z-10">
               <CardAddToCart
                 productId={product.id}
+                name={product.name}
                 quantity={Math.max(1, Math.ceil(product.minQty ?? 1))}
-                labels={{ add: t.add, added: t.added }}
+                cartHref={`/${locale}/cart`}
+                labels={{ add: t.add, added: t.added, addedToast: t.addedToast, viewCart: t.viewCart }}
               />
             </div>
           ) : (

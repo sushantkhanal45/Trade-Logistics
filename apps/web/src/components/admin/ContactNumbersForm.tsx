@@ -5,6 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import type { ContactNumbersState } from "@/actions/admin/settings";
 import { CONTACT_MAX_NUMBERS, contactNumbersSchema, displayNumber, type ContactNumber } from "@/lib/contact-numbers";
 import { buttonClass, errorProps, Field, inputClass } from "@/components/admin/form";
+import { withSavedToast } from "@/lib/toast";
 
 type Row = { key: number; number: string; labelEn: string; labelNe: string; whatsapp: boolean; call: boolean };
 
@@ -30,7 +31,7 @@ export function ContactNumbersForm({
   current: ContactNumber[];
 }) {
   const id = useId();
-  const [state, dispatch, pending] = useActionState(action, { status: "idle" });
+  const [state, dispatch, pending] = useActionState(withSavedToast(action, "Contact numbers saved"), { status: "idle" });
   const [rows, setRows] = useState<Row[]>(() => current.map((n, i) => toRow(n, i)));
   const [mainKey, setMainKey] = useState<number | null>(current.length ? 0 : null);
   const [problem, setProblem] = useState<{ path: string; message: string } | null>(null);
@@ -189,7 +190,7 @@ export function ContactNumbersForm({
         <button type="submit" disabled={pending} className={buttonClass.primary}>
           {pending ? "Saving…" : "Save numbers"}
         </button>
-        <p aria-live="polite" className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {state.status === "saved" && !pending && !problem && "Saved. The site uses the new numbers now."}
         </p>
       </div>

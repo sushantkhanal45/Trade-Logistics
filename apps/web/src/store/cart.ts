@@ -15,6 +15,8 @@ type CartState = {
   setQuantity: (productId: string, quantity: number) => void;
   remove: (productId: string) => void;
   clear: () => void;
+  /** Undo for remove and clear: puts lines back where they were, unless added again since. */
+  putBack: (lines: { item: CartItem; index: number }[]) => void;
 };
 
 /** PRD FR-12: cart is kept on the device for at least 7 days, no login. */
@@ -49,6 +51,14 @@ export const useCart = create<CartState>()(
           updatedAt: Date.now(),
         })),
       clear: () => set({ items: [], updatedAt: Date.now() }),
+      putBack: (lines) =>
+        set((s) => {
+          const items = [...s.items];
+          for (const { item, index } of lines) {
+            if (!items.some((i) => i.productId === item.productId)) items.splice(index, 0, item);
+          }
+          return { items, updatedAt: Date.now() };
+        }),
     }),
     {
       name: "pitl-cart",

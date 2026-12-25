@@ -6,6 +6,7 @@ import type { SocialLinksState } from "@/actions/admin/settings";
 import { normalizeSocialLink, SOCIAL_PLATFORMS, type SocialKey, type SocialLinks } from "@/lib/social";
 import { SocialIcon } from "@/components/layout/SocialLinks";
 import { buttonClass, errorProps, inputClass } from "@/components/admin/form";
+import { withSavedToast } from "@/lib/toast";
 
 type Values = Record<SocialKey, string>;
 
@@ -26,7 +27,7 @@ export function SocialLinksForm({
   current: SocialLinks;
 }) {
   const id = useId();
-  const [state, dispatch, pending] = useActionState(action, { status: "idle" });
+  const [state, dispatch, pending] = useActionState(withSavedToast(action, "Social links saved"), { status: "idle" });
   const [values, setValues] = useState<Values>(() => toValues(current));
   const [errors, setErrors] = useState<Partial<Record<SocialKey, string>>>({});
   const alertRef = useRef<HTMLParagraphElement>(null);
@@ -120,7 +121,7 @@ export function SocialLinksForm({
         <button type="submit" disabled={pending} className={buttonClass.primary}>
           {pending ? "Saving…" : "Save links"}
         </button>
-        <p aria-live="polite" className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {state.status === "saved" && !pending && "Saved. The icons update on the site now."}
         </p>
       </div>

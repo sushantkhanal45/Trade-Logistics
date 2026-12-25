@@ -211,11 +211,13 @@ async function ProductContent({ params }: { params: Props["params"] }) {
                     {product.cartAllowed ? (
                       <AddToCart
                         productId={product.id}
+                        name={product.name}
                         minQty={Math.max(1, Math.ceil(product.minQty ?? 1))}
                         cartHref={`/${locale}/cart`}
                         labels={{
                           add: t.add,
                           added: t.added,
+                          addedToast: t.addedToast,
                           viewCart: t.viewCart,
                           decrease: t.decrease,
                           increase: t.increase,
