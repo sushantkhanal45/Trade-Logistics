@@ -91,7 +91,7 @@ The schedule in `vercel.json` calls `/api/cron/outbox` once a day (03:00 UTC; th
 - [ ] Place a Nepal order with an email address: the owner email and buyer confirmation arrive, the order shows in the admin, and a row appears in this month's sheet tab.
 - [ ] Place an international order, and check that the delivery total is marked "to be confirmed".
 - [ ] Send a payment ID from the order page. It shows as waiting in the admin, and the owner gets an email.
-- [ ] Send a quote request and an enquiry: each sends an email and adds a sheet row.
+- [ ] Send a contact message with each topic: each sends an email and adds a row to this month's **Contact** tab.
 - [ ] Mark the payment as verified in the admin and open the invoice.
 - [ ] The admin dashboard shows no warning about the sheet or email.
 - [ ] Share a product link on WhatsApp: the preview shows the title and photo.

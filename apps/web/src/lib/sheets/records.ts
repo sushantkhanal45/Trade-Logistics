@@ -12,7 +12,7 @@ import { formatDay } from "@/lib/calendar-day";
 
 /**
  * PRD FR-17 column list. In the sheet these start at column B: column A is the owner's
- * "Seen" checkbox, added by apps-script/Code.gs, so the reference (key) is in column C.
+ * "Seen" checkbox, added by apps-script/Code.gs.
  */
 export const SHEET_HEADERS = [
   "Record type",
@@ -42,8 +42,7 @@ export const SHEET_HEADERS = [
 
 /**
  * Contact-form messages go to their own monthly tab ("2026-12 Dec Contact") with the
- * contact form's fields. The reference is the second column, so in the sheet it is in
- * column C again (after the "Seen" tick), where Code.gs looks for it.
+ * contact form's fields. Code.gs finds each column, and the reference, by its heading.
  */
 export const CONTACT_SHEET_HEADERS = [
   "Topic",
@@ -62,7 +61,7 @@ export type SheetEntity = "Inquiry" | "Order";
 export type SheetRecord = { tab: string; refNo: string; headers: readonly string[]; row: (string | number)[] };
 
 /** The contact form's topic as the owner reads it. */
-const CONTACT_TOPIC_LABELS = { BUYING: "Buying products", TRADE: "Import / export", CONTACT: "Something else" } as const;
+export const CONTACT_TOPIC_LABELS = { BUYING: "Buying products", TRADE: "Import / export", CONTACT: "Something else" } as const;
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
