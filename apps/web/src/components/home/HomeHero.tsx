@@ -23,6 +23,11 @@ export function HomeHero({
   /** Product categories to put on the truck, in display order. */
   loads: HeroLoad[];
 }) {
+  // First sentence (ends with "." or the Devanagari "।"), and the rest.
+  const cut = t.heroText.search(/[.।]\s/);
+  const lead = cut === -1 ? t.heroText : t.heroText.slice(0, cut + 1);
+  const rest = cut === -1 ? "" : t.heroText.slice(cut + 2);
+
   return (
     <section aria-labelledby="home-hero-title">
       <HeroHighway
@@ -43,7 +48,7 @@ export function HomeHero({
           </ul>
         }
       >
-        <div className="shell pt-8 sm:pt-12 lg:pt-10">
+        <div className="shell pt-6 sm:pt-12 lg:pt-10">
           <h1 id="home-hero-title" className="heading-highway max-w-[46rem]">
             {/* Keeps "cross-border" on one line. */}
             {t.heroTitle.split(/(\S+-\S+)/).map((part, i) =>
@@ -56,15 +61,19 @@ export function HomeHero({
               ),
             )}
           </h1>
-          <p className="mt-4 max-w-[34rem] text-base leading-relaxed font-medium lg:max-w-[min(34rem,42vw)] xl:text-lg">{t.heroText}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href={`/${locale}/products`} className="btn btn-primary btn-lg max-sm:flex-1">
+          {/* Phones show the first sentence only, so the truck fits on the first screen. */}
+          <p className="mt-3 max-w-[34rem] text-base leading-relaxed font-medium sm:mt-4 lg:max-w-[min(34rem,42vw)] xl:text-lg">
+            {lead}
+            {rest && <span className="max-sm:hidden"> {rest}</span>}
+          </p>
+          <div className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-6 sm:flex sm:flex-wrap sm:gap-3">
+            <Link href={`/${locale}/products`} className="btn btn-primary btn-lg max-sm:px-3 max-sm:text-[15px]">
               {t.browse}
-              <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
+              <ArrowRight aria-hidden className="size-4 max-sm:hidden" strokeWidth={2} />
             </Link>
             <Link
               href={`/${locale}/contact?topic=buying`}
-              className="btn btn-lg border-2 border-primary-hover hover:bg-primary-hover hover:text-white max-sm:flex-1"
+              className="btn btn-lg border-2 border-primary-hover hover:bg-primary-hover hover:text-white max-sm:px-3 max-sm:text-[15px]"
             >
               {t.requestQuote}
             </Link>
