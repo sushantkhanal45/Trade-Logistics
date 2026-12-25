@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { submitContact, type ContactFormState } from "@/actions/contact";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -28,8 +29,18 @@ type ContactFormProps = {
 
 const initialState: ContactFormState = { status: "idle" };
 
-/** Remounting on "Send another" clears the action state and every field. */
+/**
+ * Next.js keeps this page's state after the visitor leaves it. Each new visit through a link
+ * starts a new form, so an earlier message's reference number or an old cart list never shows
+ * again; the Back button still returns to the form as it was.
+ */
 export function ContactForm(props: ContactFormProps) {
+  const { bfcacheId } = useRouter();
+  return <ContactFormVisit key={bfcacheId} {...props} />;
+}
+
+/** Remounting on "Send another" clears the action state and every field. */
+function ContactFormVisit(props: ContactFormProps) {
   const [round, setRound] = useState(0);
   return (
     <ContactFormRound
