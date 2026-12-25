@@ -2,8 +2,8 @@ import Link from "next/link";
 import { ArrowDownLeft, ArrowRight, ArrowUpRight, Warehouse, type LucideIcon } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { Steps } from "@/components/content/PageIntro";
-import { PageHero, photoCaption } from "@/components/content/PageHero";
-import { BORDER_PHOTO } from "@/components/home/heroSlides";
+import { PageHero } from "@/components/content/PageHero";
+import { PAGE_PHOTOS } from "@/components/content/sitePhotos";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
@@ -21,8 +21,7 @@ export default async function ImportExportPage() {
   return (
     <>
       <PageHero
-        photo={BORDER_PHOTO}
-        caption={photoCaption(BORDER_PHOTO, dict.home.slides, dict.home.slideCredit)}
+        photo={PAGE_PHOTOS.importExport}
         breadcrumbs={[{ label: dict.products.home, href: `/${locale}` }, { label: t.title }]}
         eyebrow={dict.home.heroTag}
         title={t.title}

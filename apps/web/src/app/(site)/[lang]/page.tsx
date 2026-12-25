@@ -4,7 +4,6 @@ import {
   ArrowDownLeft,
   ArrowRight,
   ArrowUpRight,
-  MapPin,
   ShoppingCart,
   Sparkles,
   Warehouse,
@@ -13,7 +12,7 @@ import {
 import { getCategories, getCategoryProducts, type ProductSummary } from "@/lib/catalog";
 import { CategoryIcon } from "@/components/product/CategoryIcon";
 import { ProductCard } from "@/components/product/ProductCard";
-import { BORDER_PHOTO } from "@/components/home/heroSlides";
+import { TRADE_PHOTO } from "@/components/content/sitePhotos";
 import { HomeHero } from "@/components/home/HomeHero";
 import { site } from "@/config/site";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
@@ -63,7 +62,6 @@ export default async function HomePage() {
 
   const [numbers, social] = await Promise.all([getContactNumbers(), getSocialLinks()]);
   const count = (n: number) => (n === 1 ? t.productOne : t.productMany).replace("{n}", formatNumber(n, locale));
-  const border = BORDER_PHOTO;
 
   return (
     <>
@@ -221,16 +219,7 @@ export default async function HomePage() {
         <section className={container}>
           <div className="surface grid overflow-hidden lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             <figure className="relative min-h-56 sm:min-h-72 lg:min-h-full">
-              <Image src={border.src} alt={t.slides.border} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
-              <figcaption className="absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-2 text-xs text-white">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-foreground/60 px-3 py-1.5 text-sm font-medium backdrop-blur-sm">
-                  <MapPin aria-hidden className="size-4" strokeWidth={2} />
-                  {t.slides.border}
-                </span>
-                <span className="rounded-full bg-foreground/50 px-2.5 py-1 backdrop-blur-sm">
-                  {t.slideCredit}: {border.credit}
-                </span>
-              </figcaption>
+              <Image src={TRADE_PHOTO.src} alt={t.tradePhotoAlt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
             </figure>
             <div className="p-5 sm:p-8 xl:p-10">
               <p className="eyebrow">{t.tradeEyebrow}</p>

@@ -22,6 +22,12 @@ describe("image loader", () => {
     expect(isWikimediaThumb("https://res.cloudinary.com/demo/image/upload/v1/x.jpg")).toBe(false);
   });
 
+  it("asks Pexels for a compressed copy at the width wanted", () => {
+    expect(imageLoader({ src: "https://images.pexels.com/photos/1/pexels-photo-1.jpeg", width: 828 })).toBe(
+      "https://images.pexels.com/photos/1/pexels-photo-1.jpeg?auto=compress&cs=tinysrgb&w=828",
+    );
+  });
+
   it("resizes Cloudinary photos in Cloudinary", () => {
     expect(imageLoader({ src: "https://res.cloudinary.com/demo/image/upload/v1/x.jpg", width: 640 })).toBe(
       "https://res.cloudinary.com/demo/image/upload/c_limit,f_auto,q_auto,w_640/v1/x.jpg",
