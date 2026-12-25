@@ -127,26 +127,30 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[lang]/
                             <CategoryIcon name={c.icon} className="size-10" />
                           </span>
                         )}
-                        <span className="absolute bottom-2.5 left-2.5 rounded-full bg-card/95 px-2.5 py-0.5 text-sm font-medium shadow-sm">
+                        <span className="absolute top-2 right-2 rounded-full bg-card/95 px-2.5 py-0.5 text-xs font-medium shadow-sm sm:top-2.5 sm:right-2.5 sm:text-sm">
                           {count(c.productCount)}
                         </span>
                       </span>
-                      <span className="flex flex-1 flex-col p-4">
-                        <span className="flex items-start gap-3">
-                          <span className="grid size-9 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
-                            <CategoryIcon name={c.icon} className="size-[18px]" />
-                          </span>
-                          <span className="min-w-0 flex-1 pt-1.5 font-semibold leading-snug transition-colors duration-200 group-hover:text-primary">
-                            {c.name}
-                          </span>
+                      {/* The icon sits on the photo's edge, so the name gets the card's full width on phones. */}
+                      <span className="flex flex-1 flex-col px-3 pb-3.5 sm:px-4 sm:pb-4">
+                        <span className="relative -mt-5 grid size-10 place-items-center rounded-lg bg-primary text-on-primary ring-4 ring-card sm:-mt-6 sm:size-12">
+                          <CategoryIcon name={c.icon} className="size-5 sm:size-6" />
+                        </span>
+                        <span
+                          className={cn(
+                            "mt-2.5 text-[15px] font-semibold wrap-break-word transition-colors duration-200 group-hover:text-primary sm:mt-3 sm:text-base",
+                            locale === "ne" ? "leading-normal" : "leading-snug",
+                          )}
+                        >
+                          {c.name}
                         </span>
                         {preview && preview.names.length > 0 && (
-                          <span className="mt-3 hidden text-sm text-muted-foreground sm:line-clamp-2">
+                          <span className="mt-1.5 hidden text-sm text-muted-foreground sm:line-clamp-2">
                             {preview.names.join(", ")}
                             {more > 0 && ` ${t.andMore}`}
                           </span>
                         )}
-                        <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-primary">
+                        <span className="mt-auto inline-flex items-center gap-1.5 pt-3 text-sm sm:pt-4 font-semibold text-primary">
                           {t.viewCategory}
                           <ArrowRight
                             aria-hidden
