@@ -101,21 +101,17 @@ export function CartView({
           <ShoppingCart aria-hidden className="size-7" strokeWidth={1.5} />
         </span>
         <p className="mt-5 text-lg font-semibold">{t.empty}</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link
-            href={`/${locale}/products`}
-            className="btn btn-primary btn-lg"
-          >
-            {t.browse}
-            <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
-          </Link>
-          <Link
-            href={`/${locale}/contact?topic=buying`}
-            className="btn btn-outline btn-lg"
-          >
-            {t.quoteInstead}
-          </Link>
-        </div>
+        <Link href={`/${locale}/products`} className="btn btn-primary btn-lg mt-6">
+          {t.browse}
+          <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
+        </Link>
+        {/* A plain link, not a second big button: the sentence is long and must wrap on phones. */}
+        <Link
+          href={`/${locale}/contact?topic=buying`}
+          className="link-more mt-3 max-w-xs justify-center text-center leading-snug text-balance"
+        >
+          {t.quoteInstead}
+        </Link>
       </div>
     );
   }
@@ -246,9 +242,9 @@ export function CartView({
             <button
               type="button"
               onClick={() => setConfirmClear(true)}
-              className="-mr-2 inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors duration-200 hover:bg-destructive/5 hover:text-destructive"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-destructive px-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-destructive/90"
             >
-              <Trash2 aria-hidden className="size-4" strokeWidth={1.75} />
+              <Trash2 aria-hidden className="size-4" strokeWidth={2} />
               {t.clearAll}
             </button>
           )}
