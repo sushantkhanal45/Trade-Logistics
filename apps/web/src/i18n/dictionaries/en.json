@@ -132,6 +132,10 @@
       "Inquiries from suppliers and buyers"
     ],
     "heroTag": "Import · Export · Wholesale",
+    "heroOnTruck": "On the truck",
+    "heroPick": "Choose what to load",
+    "heroPause": "Pause the animation",
+    "heroPlay": "Play the animation",
     "trustBar": ["Multi-category sourcing", "B2B dispatch", "India–Nepal and overseas trade"],
     "processEyebrow": "Trade and fulfilment",
     "processTitle": "How a trade order moves",
@@ -147,11 +151,7 @@
       "trucks": "Goods trucks, Nepal",
       "border": "Nepal–India border, Sonauli"
     },
-    "slidePhoto": "Photo {n} of {total}: {caption}",
-    "slidePause": "Pause the slideshow",
-    "slidePlay": "Play the slideshow",
     "slideCredit": "Photo",
-    "slideControls": "Slideshow",
     "popular": "Popular:",
     "tradeInquiry": "Send a trade inquiry",
     "howTitle": "How ordering online works"

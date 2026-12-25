@@ -11,7 +11,7 @@ Based on the UI/UX Pro Max recommendation ("Minimalism & Swiss Style" for a whol
 - Minimal, Swiss-style: generous white space, strict grid, clear type hierarchy, colour only where action matters.
 - Light grey page with white cards. Thin 1px borders; a soft shadow only on hover.
 - Corners: 16px for cards and panels (`rounded-2xl`), 12px for inputs and image tiles, fully round (pill) for buttons, chips and the search bar.
-- Product photography carries the visuals. One strong image per category; no decorative illustrations.
+- Product photography carries the visuals. One strong image per category; no decorative illustrations, except the home cover.
 - Icons: Lucide only, 1.5px stroke. No emoji as icons.
 
 ## Colour tokens
@@ -29,6 +29,7 @@ Based on the UI/UX Pro Max recommendation ("Minimalism & Swiss Style" for a whol
 | `--color-accent` | `#B45309` | **Only** "Add to Cart" and "Place Order" (burnt amber, 5:1 with white) |
 | `--color-accent-hover` | `#92400E` | Hover/pressed accent |
 | `--color-on-accent` | `#FFFFFF` | Text on accent |
+| `--color-gold` | `#E9B949` | Home cover only: the truck stripe, the selected category and ticks on dark green |
 | `--color-background` | `#F4F5F3` | Page (cool light grey) |
 | `--color-primary-soft` | `#E8F0EA` | Icon wells, the current menu item, soft badges |
 | `--color-sand` | `#F3ECDF` | Quote prompts (tinted tile) |
@@ -64,7 +65,7 @@ Note: the tool recommended Rubik + Nunito Sans, but neither has Devanagari; Mukt
 - Container: `shell` — full width with 16px sides on phones, 24px on tablets, 32px from laptop, capped at 1440px.
 - Header: dark info bar (location, phone, language); then logo, search and cart (sticky); then the "All categories" menu and page links (desktop, sticky). On phones the search sits under the header and scrolls away.
 - Header row 2 (categories menu and links) from 1024px; the "pay by QR" note only from 1280px, so nothing wraps on a laptop. The cart shows its label from 1024px.
-- Home cover: full-bleed photo slideshow straight under the header, about one screen tall, text centred over it. Photos cross-fade every 7s with a slow drift; progress bars and a pause button sit centred at the bottom with the caption and credit, clear of the WhatsApp button. With reduced motion nothing moves on its own. Shade is `cover-shade`; focus rings turn white inside `on-photo`. Headline 28–34px phone / 48px tablet / 60px wide (`heading-hero`), white; eyebrow and ticks in brass-light; buttons `btn-light` + `btn-glass`.
+- Home cover (`home/HeroHighway.tsx`): a minimal illustrated road scene, not photos. Pale sky fading from sage `#DDE8D8` to cream `#F7F3E8`, a green hill and the road. A plain modern container truck carries the logo and the firm's full English name; the container stays green and only the category line under the name changes. A white card names the load, links to it and lets visitors pick another; it changes every 5.5s, with a pause button. Keep it uncluttered: no truck art, houses, trees or patterns (client feedback, Dec 2026). Text is dark green on the pale sky, headline `heading-highway` (34–52px phone, 48–72px desktop, extra bold). Everything that loops has `hero-loop`; with reduced motion nothing moves.
 - Product pages: category sidebar from 1024px (240px, 272px from 1280px); category chips that scroll sideways below that.
 - Breakpoints checked: 390, 768, 1024, 1280, 1440.
 - Mobile first. Tap targets ≥ 44×44px, ≥ 8px apart.
@@ -72,13 +73,13 @@ Note: the tool recommended Rubik + Nunito Sans, but neither has Devanagari; Mukt
 
 ## Motion
 
-- Subtle only: fade + 8–12px rise, 200–350ms, ease-out. Hover transitions 150–250ms.
+- Subtle only, except the home cover: fade + 8–12px rise, 200–350ms, ease-out. Hover transitions 150–250ms.
 - Respect `prefers-reduced-motion` (no movement, show final state).
 - No animation on layout properties (width/height/top/left).
 
 ## Components
 
-- **Classes in globals.css:** `shell`, `page-stack`, `surface` (white rounded card), `lift` (hover lift), `heading-hero` / `heading-page` / `heading-section`, `eyebrow`, `cover-shade`, `on-photo`, `icon-well`, `btn` with `btn-primary` / `btn-accent` / `btn-outline` / `btn-light` / `btn-glass` and `btn-lg` / `btn-sm`, `link-more`, `chip` / `chip-active`, `field`, `scroll-row`.
+- **Classes in globals.css:** `shell`, `page-stack`, `surface` (white rounded card), `lift` (hover lift), `heading-hero` / `heading-page` / `heading-section`, `eyebrow`, `heading-highway`, `icon-well`, `btn` with `btn-primary` / `btn-accent` / `btn-outline` / `btn-light` / `btn-glass` and `btn-lg` / `btn-sm`, `link-more`, `chip` / `chip-active`, `field`, `scroll-row`.
 - **Buttons:** pill-shaped (`btn`). Primary (green), accent (amber, cart/order only), outline, light and glass (on photos). Height 44px, 48px with `btn-lg`; label always visible.
 - **Price tag:** "Estimated price" label above the NPR amount; unpriced products show "Ask for price".
 - **Floating WhatsApp button:** bottom-right, 56px circle, `aria-label`; on mobile it sits above the sticky cart bar so it never covers cart/checkout/pay buttons.

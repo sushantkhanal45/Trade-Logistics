@@ -11,13 +11,18 @@ import { socialList } from "@/lib/social";
 import { SocialLinks } from "@/components/layout/SocialLinks";
 import { displayNumber, mainCall, mainWhatsApp } from "@/lib/contact-numbers";
 import { ContactForm } from "@/components/contact/ContactForm";
-import { PageIntro, Steps } from "@/components/content/PageIntro";
+import { Steps } from "@/components/content/PageIntro";
+import { PageHero, photoCaption } from "@/components/content/PageHero";
+import { HERO_SLIDES } from "@/components/home/heroSlides";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
   const dict = await getDictionary();
   return pageMetadata({ path: "/contact", title: dict.contact.title, description: dict.contact.intro });
 }
+
+/** Demo photo (credited) until the client sends their own; swap it in heroSlides.ts. */
+const photo = HERO_SLIDES.find((p) => p.id === "terai") ?? HERO_SLIDES[0];
 
 export default async function ContactPage({ searchParams }: PageProps<"/[lang]/contact">) {
   const locale = await getLocale();
@@ -31,10 +36,18 @@ export default async function ContactPage({ searchParams }: PageProps<"/[lang]/c
   const mapQuery = encodeURIComponent(site.mapQuery);
 
   return (
-    <div className="shell py-6 md:py-12">
-      <PageIntro title={t.title} intro={t.intro} />
+    <>
+      <PageHero
+        photo={photo}
+        caption={photoCaption(photo, dict.home.slides, dict.home.slideCredit)}
+        breadcrumbs={[{ label: dict.products.home, href: `/${locale}` }, { label: t.title }]}
+        eyebrow={dict.about.eyebrow}
+        title={t.title}
+        intro={t.intro}
+      />
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px] lg:gap-12">
+      <div className="shell py-10 md:py-14">
+      <div className="grid gap-10 lg:grid-cols-[1fr_380px] lg:gap-12">
         <section aria-labelledby="contact-form-title">
           <h2 id="contact-form-title" className="sr-only">
             {t.formTitle}
@@ -160,6 +173,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/[lang]/c
         </a>
       </section>
     </div>
+    </>
   );
 }
 

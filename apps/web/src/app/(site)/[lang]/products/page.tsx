@@ -6,7 +6,8 @@ import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
 import { getCategories, getCategoryProducts, searchProducts } from "@/lib/catalog";
 import { formatNumber } from "@/lib/format";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { PageHero, photoCaption } from "@/components/content/PageHero";
+import { HERO_SLIDES } from "@/components/home/heroSlides";
 import { CategoryIcon } from "@/components/product/CategoryIcon";
 import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
 import { QuoteBanner } from "@/components/product/QuoteBanner";
@@ -20,6 +21,9 @@ export async function generateMetadata() {
 }
 
 const container = "shell";
+
+/** Demo photo (credited) until the client sends their own; swap it in heroSlides.ts. */
+const photo = HERO_SLIDES.find((p) => p.id === "harvest") ?? HERO_SLIDES[0];
 
 export default async function ProductsPage({ searchParams }: PageProps<"/[lang]/products">) {
   const locale = await getLocale();
@@ -45,60 +49,49 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[lang]/
 
   return (
     <>
-      {/* ── Page header with search ─────────────────────────── */}
-      <section className="border-b border-border bg-card">
-        <div className={cn(container, "py-10 md:py-14")}>
-          <Breadcrumbs items={[{ label: t.home, href: `/${locale}` }, { label: t.title }]} />
-          <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-12">
-            <div className="lg:col-span-8">
-              {categories.length > 0 && (
-                <p className="text-sm font-semibold text-primary">
-                  {count(totalProducts)}
-                  <span aria-hidden className="mx-2 text-border">
-                    |
-                  </span>
-                  {(categories.length === 1 ? t.categoryOne : t.categoryMany).replace("{n}", num(categories.length))}
-                </p>
-              )}
-              <h1 className={cn("mt-2 text-4xl font-bold md:text-5xl", headingType)}>{t.title}</h1>
-              <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{t.intro}</p>
-
-              {/* Named after the page, so it is told apart from the header's search. */}
-              <form
-                role="search"
-                aria-label={t.title}
-                action={`/${locale}/products`}
-                className="relative mt-8 flex max-w-2xl items-center gap-2 rounded-xl border border-border bg-background p-1.5 transition-[border-color,box-shadow] duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15"
-              >
-                <label htmlFor="q" className="sr-only">
-                  {t.searchLabel}
-                </label>
-                <Search aria-hidden className="ml-3 size-5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-                <Suspense fallback={<SearchInput locale={locale} labels={t.suggest} placeholder={t.searchPlaceholder} />}>
-                  <SearchInputWithValue searchParams={searchParams} locale={locale} labels={t.suggest} placeholder={t.searchPlaceholder} />
-                </Suspense>
-                <button
-                  type="submit"
-                  className="inline-flex h-12 shrink-0 items-center justify-center rounded-lg bg-primary px-5 font-semibold text-on-primary transition-colors duration-200 hover:bg-primary-hover sm:px-7"
-                >
-                  {t.search}
-                </button>
-              </form>
-            </div>
-
-            <ul className="grid gap-3 rounded-xl bg-muted p-5 text-sm sm:grid-cols-3 lg:col-span-4 lg:grid-cols-1 lg:p-6">
-              {t.headerPoints.map((point) => (
-                <li key={point} className="flex items-start gap-3">
-                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary text-on-primary">
-                    <Check aria-hidden className="size-3" strokeWidth={3} />
-                  </span>
-                  <span className="font-medium">{point}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
+      {/* ── Banner with search ─────────────────────────── */}
+      <PageHero
+        photo={photo}
+        caption={photoCaption(photo, dict.home.slides, dict.home.slideCredit)}
+        breadcrumbs={[{ label: t.home, href: `/${locale}` }, { label: t.title }]}
+        eyebrow={
+          categories.length > 0
+            ? `${count(totalProducts)} · ${(categories.length === 1 ? t.categoryOne : t.categoryMany).replace("{n}", num(categories.length))}`
+            : undefined
+        }
+        title={t.title}
+        intro={t.intro}
+      >
+        {/* Named after the page, so it is told apart from the header's search. */}
+        <form
+          role="search"
+          aria-label={t.title}
+          action={`/${locale}/products`}
+          className="relative flex items-center gap-2 rounded-xl bg-card p-1.5 text-foreground shadow-lg ring-1 ring-black/5 transition-shadow duration-200 focus-within:ring-4 focus-within:ring-brass-light/60"
+        >
+          <label htmlFor="q" className="sr-only">
+            {t.searchLabel}
+          </label>
+          <Search aria-hidden className="ml-3 size-5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+          <Suspense fallback={<SearchInput locale={locale} labels={t.suggest} placeholder={t.searchPlaceholder} />}>
+            <SearchInputWithValue searchParams={searchParams} locale={locale} labels={t.suggest} placeholder={t.searchPlaceholder} />
+          </Suspense>
+          <button
+            type="submit"
+            className="inline-flex h-12 shrink-0 items-center justify-center rounded-lg bg-primary px-5 font-semibold text-on-primary transition-colors duration-200 hover:bg-primary-hover sm:px-7"
+          >
+            {t.search}
+          </button>
+        </form>
+        <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/85">
+          {t.headerPoints.map((point) => (
+            <li key={point} className="flex items-center gap-2">
+              <Check aria-hidden className="size-4 shrink-0 text-brass-light" strokeWidth={2.5} />
+              {point}
+            </li>
+          ))}
+        </ul>
+      </PageHero>
 
       <div className={cn(container, "py-12 md:py-16")}>
         <Suspense fallback={null}>

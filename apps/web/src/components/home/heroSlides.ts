@@ -1,6 +1,6 @@
 /**
- * Photos on the home page: the cover slideshow, in display order, and the border crossing
- * beside Import & Export. Each caption (in the dictionary, home.slides, by id) says what the
+ * Photos of the Terai and its trade for page banners, and the border crossing beside
+ * Import & Export on the home page. Each caption (in the dictionary, home.slides, by id) says what the
  * photo shows; these are not photos of the firm's own operations.
  *
  * DEMO PHOTOS: Wikimedia Commons, CC BY-SA, so the author and licence are credited on
