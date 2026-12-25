@@ -5,6 +5,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   ShoppingCart,
+  Download,
+  FileText,
   Sparkles,
   Warehouse,
   type LucideIcon,
@@ -14,6 +16,7 @@ import { CategoryIcon } from "@/components/product/CategoryIcon";
 import { ProductCard } from "@/components/product/ProductCard";
 import { TRADE_PHOTO } from "@/components/content/sitePhotos";
 import { HomeHero } from "@/components/home/HomeHero";
+import { WhatsAppIcon } from "@/components/layout/WhatsAppIcon";
 import { site } from "@/config/site";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/seo";
@@ -31,6 +34,17 @@ const tradeIcons: LucideIcon[] = [ArrowDownLeft, ArrowUpRight, Warehouse];
 const iconTints = ["bg-primary-soft", "bg-sand", "bg-mist", "bg-muted"];
 
 const container = "shell";
+
+function DownloadIcon({ className }: { className?: string }) {
+  return <Download aria-hidden className={className} strokeWidth={2} />;
+}
+
+function FormIcon({ className }: { className?: string }) {
+  return <FileText aria-hidden className={className} strokeWidth={2} />;
+}
+
+/** Icons for the "Not ready to pay?" options, in order: WhatsApp, download, form. */
+const noPayIcons = [WhatsAppIcon, DownloadIcon, FormIcon];
 
 export async function generateMetadata() {
   return pageMetadata({ path: "" });
@@ -197,14 +211,18 @@ export default async function HomePage() {
               {t.ways[0].title}
             </p>
             <h2 className="heading-section mt-2">{t.howTitle}</h2>
-            <ol className="mx-auto mt-8 grid max-w-4xl gap-6 sm:grid-cols-3 md:mt-10 md:gap-8">
+            <ol className="relative mx-auto mt-6 grid max-w-5xl gap-4 sm:mt-8 sm:grid-cols-2 sm:gap-6 md:mt-10 md:gap-8 lg:grid-cols-4">
+              {/* Line joining the four numbers when they sit in one row. */}
+              <span aria-hidden className="absolute top-8 right-[12.5%] left-[12.5%] hidden h-px bg-border lg:block" />
               {t.steps.map((step, i) => (
-                <li key={step.title} className="flex flex-col items-center">
-                  <span className="relative grid size-16 place-items-center rounded-full bg-card text-primary shadow-(--shadow-lift)">
-                    <span className="text-xl font-bold">{formatNumber(i + 1, locale)}</span>
+                <li key={step.title} className="relative flex items-start gap-4 text-left sm:flex-col sm:items-center sm:gap-0 sm:text-center">
+                  <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-card text-primary shadow-(--shadow-lift) sm:size-16">
+                    <span className="text-base font-bold sm:text-xl">{formatNumber(i + 1, locale)}</span>
                   </span>
-                  <h3 className="mt-4 text-lg">{step.title}</h3>
-                  <p className="mt-1 max-w-64 text-sm text-muted-foreground">{step.text}</p>
+                  <div>
+                    <h3 className="text-base sm:mt-4 sm:text-lg">{step.title}</h3>
+                    <p className="mt-1 text-sm text-muted-foreground sm:mx-auto sm:max-w-64">{step.text}</p>
+                  </div>
                 </li>
               ))}
             </ol>
@@ -212,6 +230,41 @@ export default async function HomePage() {
               {t.browse}
               <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
             </Link>
+
+            {/* What a buyer can do from the cart instead of paying now. */}
+            <div className="mx-auto mt-8 max-w-5xl rounded-2xl bg-card p-5 text-left ring-1 ring-border sm:p-6 md:mt-10">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <h3 className="text-lg">{t.noPay.title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{t.noPay.text}</p>
+                </div>
+                <Link href={`/${locale}/cart`} className="link-more shrink-0">
+                  {t.noPay.cta}
+                  <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
+                </Link>
+              </div>
+              <ul className="mt-5 grid gap-3 sm:grid-cols-3">
+                {t.noPay.options.map((option, i) => {
+                  const Icon = noPayIcons[i % noPayIcons.length];
+                  return (
+                    <li key={option.title} className="flex items-start gap-3 rounded-xl bg-mist p-4">
+                      <span
+                        className={cn(
+                          "grid size-9 shrink-0 place-items-center rounded-full text-white",
+                          i === 0 ? "bg-whatsapp" : i === 1 ? "bg-primary" : "bg-brass-deep",
+                        )}
+                      >
+                        <Icon className="size-4" />
+                      </span>
+                      <div>
+                        <p className="font-semibold">{option.title}</p>
+                        <p className="mt-0.5 text-sm text-muted-foreground">{option.text}</p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           </div>
         </section>
 

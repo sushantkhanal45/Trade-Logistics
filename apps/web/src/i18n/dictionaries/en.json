@@ -100,17 +100,40 @@
     "steps": [
       {
         "title": "Add to cart",
-        "text": "Pick products and quantities. No account needed."
+        "text": "Pick products and quantities. The cart shows the estimated total."
+      },
+      {
+        "title": "Check out",
+        "text": "Enter your name, mobile and delivery or pickup. No account needed."
       },
       {
         "title": "Pay by QR",
-        "text": "Scan the business QR code with your bank or wallet app."
+        "text": "Scan the business QR code with your bank or wallet app, then enter the transaction ID."
       },
       {
-        "title": "Confirm on WhatsApp",
-        "text": "Send your order summary to us in one tap."
+        "title": "We confirm",
+        "text": "We check your payment, then confirm the order, delivery charge and date with you on WhatsApp."
       }
     ],
+    "noPay": {
+      "title": "Not ready to pay?",
+      "text": "Add products to the cart, then choose one of these instead of checking out.",
+      "options": [
+        {
+          "title": "Share on WhatsApp",
+          "text": "Send us the estimate and talk it through first."
+        },
+        {
+          "title": "Download the estimate",
+          "text": "Save it as an image to send on Viber, Messenger or anywhere."
+        },
+        {
+          "title": "Send as a form",
+          "text": "Leave your name and number and we get back to you."
+        }
+      ],
+      "cta": "Go to cart"
+    },
     "contactTitle": "Talk to us",
     "contactText": "Questions about a product, an order or a trade inquiry? Get in touch.",
     "heroPoints": [
