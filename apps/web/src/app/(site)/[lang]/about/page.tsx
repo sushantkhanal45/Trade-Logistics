@@ -16,7 +16,7 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { site } from "@/config/site";
 import { getCategories, getCategoryProducts } from "@/lib/catalog";
 import { formatNumber } from "@/lib/format";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { PageHero, photoCaption } from "@/components/content/PageHero";
 import { CategoryIcon } from "@/components/product/CategoryIcon";
 import { HERO_SLIDES } from "@/components/home/heroSlides";
 import { pageMetadata } from "@/lib/seo";
@@ -63,51 +63,24 @@ export default async function AboutPage() {
 
   return (
     <>
-      {/* ── Hero: one wide photo under a green fade, straight under the header ── */}
-      <section className="relative isolate overflow-hidden bg-primary-hover text-on-primary">
-        <Image
-          src={photo.src}
-          alt=""
-          fill
-          sizes="100vw"
-          preload
-          className="-z-20 object-cover object-[70%_center]"
-        />
-        {/* Phones: fade from the bottom, where the text sits. Wider: fade from the left. */}
-        <span
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-linear-to-t from-primary-hover via-primary-hover/85 to-primary-hover/40 md:bg-linear-to-r md:from-primary-hover/95 md:via-primary-hover/75 md:to-primary-hover/10"
-        />
-        <div className={cn(container, "flex min-h-[26rem] flex-col justify-end pt-8 pb-16 md:min-h-[30rem] md:justify-center md:py-14 lg:min-h-[34rem]")}>
-          <div className="max-w-2xl">
-            <div className="[&_a]:text-white/75 [&_a:hover]:text-white [&_li]:text-white/75 [&_span[aria-current]]:text-white">
-              <Breadcrumbs items={[{ label: dict.products.home, href: `/${locale}` }, { label: t.title }]} />
-            </div>
-            <p className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brass-light">
-              <span aria-hidden className="block h-px w-8 bg-brass-light" />
-              {t.eyebrow}
-            </p>
-            <h1 className="heading-hero mt-3">{t.title}</h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-white/90 md:text-lg">
-              {t.intro.replace("{name}", name)}
-            </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Link href={`/${locale}/products`} className="btn btn-light btn-lg">
-                {t.productsCta}
-                <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
-              </Link>
-              <Link href={`/${locale}/contact`} className="btn btn-glass btn-lg">
-                {t.contactCta}
-              </Link>
-            </div>
-          </div>
+      <PageHero
+        photo={photo}
+        caption={photoCaption(photo, dict.home.slides, dict.home.slideCredit)}
+        breadcrumbs={[{ label: dict.products.home, href: `/${locale}` }, { label: t.title }]}
+        eyebrow={t.eyebrow}
+        title={t.title}
+        intro={t.intro.replace("{name}", name)}
+      >
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Link href={`/${locale}/products`} className="btn btn-light btn-lg">
+            {t.productsCta}
+            <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
+          </Link>
+          <Link href={`/${locale}/contact`} className="btn btn-glass btn-lg">
+            {t.contactCta}
+          </Link>
         </div>
-        {photo.credit && (
-          <p className="absolute inset-x-4 bottom-3 text-right text-[11px] text-white/70 sm:left-auto sm:right-3 sm:bottom-2">
-            {dict.home.slides[photo.id]} · {dict.home.slideCredit}: {photo.credit}
-          </p>
-        )}
-      </section>
+      </PageHero>
 
       <div className="page-stack pb-4 md:pb-0">
         {/* ── Who we are + where we are ──────────────────────── */}

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowDownLeft, ArrowRight, ArrowUpRight, Warehouse, type LucideIcon } from "lucide-react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
-import { PageIntro, Steps } from "@/components/content/PageIntro";
+import { Steps } from "@/components/content/PageIntro";
+import { PageHero, photoCaption } from "@/components/content/PageHero";
+import { BORDER_PHOTO } from "@/components/home/heroSlides";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
@@ -17,10 +19,23 @@ export default async function ImportExportPage() {
   const t = dict.importExport;
 
   return (
-    <div className="shell py-6 md:py-12">
-      <PageIntro title={t.title} intro={t.intro} />
+    <>
+      <PageHero
+        photo={BORDER_PHOTO}
+        caption={photoCaption(BORDER_PHOTO, dict.home.slides, dict.home.slideCredit)}
+        breadcrumbs={[{ label: dict.products.home, href: `/${locale}` }, { label: t.title }]}
+        eyebrow={dict.home.heroTag}
+        title={t.title}
+        intro={t.intro}
+      >
+        <Link href={`/${locale}/contact?topic=trade`} className="btn btn-light btn-lg">
+          {t.ctaButton}
+          <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
+        </Link>
+      </PageHero>
 
-      <section aria-labelledby="ie-services" className="mt-12">
+      <div className="shell py-10 md:py-14">
+      <section aria-labelledby="ie-services">
         <h2 id="ie-services" className="text-2xl md:text-3xl">
           {t.servicesTitle}
         </h2>
@@ -86,5 +101,6 @@ export default async function ImportExportPage() {
         </Link>
       </section>
     </div>
+    </>
   );
 }
