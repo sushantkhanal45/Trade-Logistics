@@ -1,4 +1,5 @@
 // Admin users, settings, numbering, audit log.
+import { INQUIRY_KEEP_DAYS } from "./enums";
 import { Schema, model, models, type ClientSession, type InferSchemaType, type Model } from "mongoose";
 
 const adminUserSchema = new Schema(
@@ -59,6 +60,11 @@ const auditLogSchema = new Schema(
   { timestamps: { createdAt: true, updatedAt: false } },
 );
 auditLogSchema.index({ entity: 1, entityId: 1 });
+// Notes about an enquiry go too: by the time one is this old, its enquiry has been deleted.
+auditLogSchema.index(
+  { createdAt: 1 },
+  { expireAfterSeconds: INQUIRY_KEEP_DAYS * 24 * 3600, partialFilterExpression: { entity: "Inquiry" } },
+);
 
 export type AdminUser = InferSchemaType<typeof adminUserSchema>;
 export type AdminSession = InferSchemaType<typeof adminSessionSchema>;

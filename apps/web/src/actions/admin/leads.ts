@@ -2,6 +2,7 @@
 
 import mongoose, { isValidObjectId, type Model } from "mongoose";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 import { connectDb } from "@/lib/db";
@@ -98,4 +99,37 @@ export async function updateLeadStatus(
   // The list, the dashboard counts and this page all change.
   revalidatePath("/admin", "layout");
   return { status: "saved", at: Date.now() };
+}
+
+export type DeleteInquiryState = { status: "idle" } | { status: "error"; message: string };
+
+/**
+ * Deletes an enquiry for good, with the team's notes on it: for spam, or when a sender asks.
+ * The log keeps only the reference number. A row already in the Google Sheet stays there.
+ */
+export async function deleteInquiry(id: string): Promise<DeleteInquiryState> {
+  const admin = await requireAdmin();
+  const gone = { status: "error", message: "This enquiry no longer exists." } as const;
+  if (!isValidObjectId(id)) return gone;
+
+  try {
+    await connectDb();
+    const deleted = await mongoose.connection.transaction(async (session) => {
+      const inquiry = await InquiryModel.findOneAndDelete({ _id: id }, { session }).lean();
+      if (!inquiry) return false;
+      await AuditLogModel.deleteMany({ entity: "Inquiry", entityId: id }, { session });
+      await AuditLogModel.create(
+        [{ actorId: admin.id, action: "inquiry.delete", entity: "Inquiry", entityId: id, data: { refNo: inquiry.refNo } }],
+        { session },
+      );
+      return true;
+    });
+    if (!deleted) return gone;
+  } catch (err) {
+    console.error("deleteInquiry failed", err);
+    return { status: "error", message: "Could not delete. Please try again." };
+  }
+
+  revalidatePath("/admin", "layout");
+  redirect("/admin/enquiries?deleted=1");
 }

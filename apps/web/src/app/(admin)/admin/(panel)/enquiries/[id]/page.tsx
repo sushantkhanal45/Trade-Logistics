@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { updateLeadStatus } from "@/actions/admin/leads";
+import { deleteInquiry, updateLeadStatus } from "@/actions/admin/leads";
 import { getInquiry } from "@/lib/admin/inquiries";
 import { formatDateTime } from "@/lib/admin/format";
+import { deletionDay } from "@/lib/admin/enquiry-expiry";
 import { BackLink } from "@/components/admin/BackLink";
+import { DeleteSection } from "@/components/admin/DeleteSection";
 import { InquiryTypeLabel } from "@/components/admin/InquiryTypeLabel";
 import { LeadStatusBadge } from "@/components/admin/LeadStatusBadge";
 import { LeadStatusForm } from "@/components/admin/LeadStatusForm";
@@ -39,7 +41,7 @@ async function EnquiryDetailView({ params }: Pick<PageProps<"/admin/enquiries/[i
         <LeadStatusBadge status={inquiry.status} />
       </div>
       <p className="mt-1 text-muted-foreground">
-        <span className="font-mono text-sm">{inquiry.refNo}</span> · received {formatDateTime(inquiry.createdAt)}
+        <span className="font-mono text-sm">{inquiry.refNo}</span> · received {formatDateTime(inquiry.createdAt)} · deleted automatically on {deletionDay(inquiry.createdAt)}
       </p>
 
       <div className="mt-8 grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
@@ -83,6 +85,18 @@ async function EnquiryDetailView({ params }: Pick<PageProps<"/admin/enquiries/[i
           <Section title="Activity">
             <ActivityList activity={inquiry.activity} receivedAt={inquiry.createdAt} />
           </Section>
+          <DeleteSection
+            title="Delete enquiry"
+            description={
+              <>
+                For spam, or when the sender asks. It can&apos;t be undone. If it is in the Google Sheet, delete its row
+                there too. Otherwise it is deleted by itself on{" "}
+                {deletionDay(inquiry.createdAt)}.
+              </>
+            }
+            button="Delete enquiry"
+            action={deleteInquiry.bind(null, inquiry.id)}
+          />
         </aside>
       </div>
     </>

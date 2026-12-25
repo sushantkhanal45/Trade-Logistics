@@ -15,6 +15,9 @@ export const PRODUCT_STATUSES = ["DRAFT", "PUBLISHED"] as const;
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
 
 /** Enquiries: new → being handled → done. */
+/** Enquiries are deleted this many days after they arrive, whatever their status. */
+export const INQUIRY_KEEP_DAYS = 365;
+
 export const LEAD_STATUSES = ["NEW", "IN_PROGRESS", "HANDLED"] as const;
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
 

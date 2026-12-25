@@ -1,8 +1,12 @@
 import { Suspense } from "react";
+import { Clock } from "lucide-react";
 import { INQUIRY_TYPE_LABELS, isInquiryType, listInquiries, type InquiryType } from "@/lib/admin/inquiries";
 import { INQUIRY_TYPES } from "@/models";
+import { INQUIRY_KEEP_DAYS } from "@/models/enums";
+import { EXPIRY_WARNING_DAYS } from "@/lib/admin/enquiry-expiry";
 import { isLeadTab, LEADS_PAGE_SIZE, type LeadTab } from "@/lib/admin/leads";
 import { formatDateTime } from "@/lib/admin/format";
+import { FlashToast } from "@/components/admin/FlashToast";
 import { inputClass } from "@/components/admin/form";
 import { LeadStatusBadge } from "@/components/admin/LeadStatusBadge";
 import { InquiryTypeLabel } from "@/components/admin/InquiryTypeLabel";
@@ -59,10 +63,20 @@ async function EnquiryInbox({ searchParams }: Pick<PageProps<"/admin/enquiries">
 
   return (
     <>
+      {pick("deleted") === "1" && <FlashToast param="deleted" message="Enquiry deleted" />}
       <p className="mt-1 text-muted-foreground">
         {counts.NEW === 0
           ? `No new ${kind}enquiries waiting.`
           : `${counts.NEW} new ${kind}${counts.NEW === 1 ? "enquiry" : "enquiries"} waiting for a reply.`}
+      </p>
+      <p className="mt-4 flex items-start gap-2.5 rounded-md border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
+        <Clock aria-hidden className="mt-0.5 size-4 shrink-0 text-accent-hover" strokeWidth={2} />
+        <span>
+          <span className="font-medium text-foreground">
+            Enquiries are deleted automatically {INQUIRY_KEEP_DAYS} days after they arrive
+          </span>
+          , even if nobody has replied. When one has {EXPIRY_WARNING_DAYS} days or less left, you&apos;ll see a red “Deletes in … days” next to it.
+        </span>
       </p>
 
       <LeadTabs current={tab} counts={counts} href={(t) => href({ tab: t, page: 1 })} />
@@ -74,7 +88,7 @@ async function EnquiryInbox({ searchParams }: Pick<PageProps<"/admin/enquiries">
         label="Search enquiries"
         clearHref={href({ q: null, page: 1 })}
       >
-        <label className="min-w-0 flex-1 sm:flex-none">
+        <label className="min-w-40 flex-1 sm:min-w-0 sm:flex-none">
           <span className="sr-only">Type</span>
           <FilterSelect name="type" defaultValue={type ?? ""} className={cn(inputClass, "sm:w-48")}>
             <option value="">All types</option>
@@ -124,6 +138,7 @@ async function EnquiryInbox({ searchParams }: Pick<PageProps<"/admin/enquiries">
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <span className="block tabular-nums">{formatDateTime(r.createdAt)}</span>
                       <span className="block font-mono text-xs text-muted-foreground">{r.refNo}</span>
+                      {r.deletion && <span className="block text-xs font-semibold text-destructive">{r.deletion}</span>}
                     </td>
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <LeadStatusBadge status={r.status} />
@@ -152,6 +167,7 @@ async function EnquiryInbox({ searchParams }: Pick<PageProps<"/admin/enquiries">
                   <p className="mt-2 text-sm text-muted-foreground tabular-nums">
                     {formatDateTime(r.createdAt)} · {r.mobile}
                   </p>
+                  {r.deletion && <p className="mt-1 text-sm font-semibold text-destructive">{r.deletion}</p>}
                 </li>
               ))}
             </ul>

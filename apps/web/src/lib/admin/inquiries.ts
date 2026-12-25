@@ -4,6 +4,7 @@ import { connectDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/dal";
 import { INQUIRY_TYPES, InquiryModel } from "@/models";
 import type { LeadStatus } from "@/models/enums";
+import { deletionWarning } from "./enquiry-expiry";
 import { leadActivity, leadSearch, LEADS_PAGE_SIZE, pageInfo, statusCounts, type LeadActivity, type LeadTab } from "./leads";
 
 // Contact messages (FR-06) and import/export inquiries (FR-07) as staff see them.
@@ -32,6 +33,8 @@ export type InquiryRow = {
   summary: string;
   status: LeadStatus;
   createdAt: string;
+  /** Set in its last month: how soon it is deleted. */
+  deletion: string | null;
 };
 
 export type InquiryList = {
@@ -102,6 +105,7 @@ export async function listInquiries(
     summary: summarise(d.type, d.message, d.details),
     status: d.status,
     createdAt: d.createdAt.toISOString(),
+    deletion: deletionWarning(d.createdAt),
   }));
   return { rows, total, page, pageCount, counts };
 }
