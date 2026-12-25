@@ -72,7 +72,7 @@ export function HeroHighway({ loads, labels, footer, children }: { loads: HeroLo
                   type="button"
                   onClick={() => setPaused((p) => !p)}
                   aria-label={paused ? labels.play : labels.pause}
-                  className="grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-200 hover:bg-muted motion-reduce:hidden"
+                  className="grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-200 hover:bg-muted motion-reduce:hidden max-sm:order-first max-sm:-ml-1"
                 >
                   {paused ? <Play aria-hidden className="size-5" strokeWidth={2} /> : <Pause aria-hidden className="size-5" strokeWidth={2} />}
                 </button>
