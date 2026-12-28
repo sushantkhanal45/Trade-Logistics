@@ -1,8 +1,8 @@
-// Outbox: work for outside services (Google Sheets now, email next), recorded in the same
+// Outbox: work for outside services (Google Sheets, email, push alerts), recorded in the same
 // transaction as the change that causes it, then delivered and retried by lib/outbox.
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
 
-export const OUTBOX_KINDS = ["sheet.sync", "email.send"] as const;
+export const OUTBOX_KINDS = ["sheet.sync", "email.send", "push.send"] as const;
 export const OUTBOX_STATUSES = ["PENDING", "DONE", "FAILED"] as const;
 
 export type OutboxKind = (typeof OUTBOX_KINDS)[number];

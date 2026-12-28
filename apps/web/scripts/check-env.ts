@@ -29,6 +29,9 @@ type Check = { key: string; need: Need; test?: (v: string) => string | null };
 
 const email = (v: string) => (/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v) ? null : "not an email address");
 const longSecret = (v: string) => (v.length >= 32 ? null : "use at least 32 random characters");
+/** A web push key: base64url of a fixed length (65 bytes public, 32 private). */
+const pushKey = (bytes: number) => (v: string) =>
+  /^[A-Za-z0-9_-]+$/.test(v) && Buffer.from(v, "base64url").length === bytes ? null : "not a push key (npm run push:keys makes a pair)";
 
 const CHECKS: Check[] = [
   {
@@ -77,6 +80,11 @@ const CHECKS: Check[] = [
       /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(v) ? null : "the web app URL from Deploy, ending in /exec",
   },
   { key: "GOOGLE_SCRIPT_SECRET", need: "launch", test: longSecret },
+  // Order alerts with the admin closed (Settings → Order alerts). Without them, alerts show
+  // only while the admin is open in a tab.
+  { key: "VAPID_PUBLIC_KEY", need: "launch", test: pushKey(65) },
+  { key: "VAPID_PRIVATE_KEY", need: "launch", test: pushKey(32) },
+  { key: "VAPID_SUBJECT", need: "optional", test: (v) => (/^(https:\/\/|mailto:)\S+$/.test(v) ? null : "start with https:// or mailto:") },
   // Used only by `npm run admin:create` on a developer's machine.
   { key: "ADMIN_EMAIL", need: "local" },
   { key: "ADMIN_NAME", need: "local" },

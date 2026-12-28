@@ -29,6 +29,14 @@ The developers and the live site use **one database, `pitl`**, on the same clust
 
 - **Cloudinary:** Settings > API Keys gives `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`.
 - **Google Sheet:** create the record spreadsheet, open Extensions > Apps Script and paste in `apps/web/apps-script/Code.gs`. Set its `SECRET` to a new random value (the command under Secrets below) and save. Then Deploy > New deployment > Web app, with Execute as **Me** and Who has access **Anyone**, and authorise it. The `/exec` URL is `GOOGLE_SCRIPT_URL` and the secret is `GOOGLE_SCRIPT_SECRET`. After changing the script later, use Manage deployments > Edit > New version so the URL stays the same.
+- **Order alerts (web push):** a key pair lets the site send a notification to the owner's phone for each new order, with the admin closed. Make a pair for the live site, separate from the one on your computer, so local tests never alert the owner's phone:
+
+  ```bash
+  cd apps/web
+  npm run push:keys -- --file .env.vercel
+  ```
+
+  It adds `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` to that file without printing the private key. Copy both into Vercel (step 4). A new pair later means every device has to switch alerts off and on again.
 - **Email:** not used. The owner sees new orders in the admin and talks to buyers on WhatsApp (decided in `docs/tasks/SUSHANT.md`). To turn it on later, verify the domain in Resend and set `RESEND_API_KEY`, `EMAIL_FROM` (on that domain) and `OWNER_EMAIL`; no code change is needed.
 - **Secrets:** generate `CRON_SECRET` and `OUTBOX_SECRET` separately with:
 
@@ -53,6 +61,7 @@ The developers and the live site use **one database, `pitl`**, on the same clust
    | `CLOUDINARY_*` (3) | from step 3 |
    | `GOOGLE_SCRIPT_URL`, `GOOGLE_SCRIPT_SECRET` | from step 3 |
    | `CRON_SECRET`, `OUTBOX_SECRET` | from step 3 |
+   | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | from step 3 (order alerts) |
 
    - Don't add `ADMIN_EMAIL`, `ADMIN_NAME` or `ADMIN_PASSWORD`. Only the admin script on your computer uses them.
    - `NEXT_PUBLIC_*` values are built into the pages, so **redeploy after changing one**.
@@ -88,6 +97,7 @@ The schedule in `vercel.json` calls `/api/cron/outbox` once a day (03:00 UTC; th
 - [ ] Place a Nepal order: it shows in the admin (on the Orders badge, and as an Order alert if switched on), and a row appears in this month's sheet tab.
 - [ ] Place an international order, and check that the delivery total is marked "to be confirmed".
 - [ ] Send a payment ID from the order page. It shows as waiting in the admin.
+- [ ] On the owner's phone, sign in to the admin, open Settings > Order alerts and switch alerts on (on an iPhone, first Share > Add to Home Screen and open the admin from that icon). **Send a test alert** shows on the phone. Then close the admin there, place an order from another device: the phone shows "New order …" within a minute, and tapping it opens the order.
 - [ ] Send a contact message with each topic: each shows in Admin > Enquiries and adds a row to this month's **Contact** tab.
 - [ ] Mark the payment as verified in the admin and open the invoice.
 - [ ] The admin dashboard shows no warning about the sheet.
@@ -99,7 +109,7 @@ The schedule in `vercel.json` calls `/api/cron/outbox` once a day (03:00 UTC; th
   2. Run it again with `-- --apply --confirm pitl` (the database name it showed) to delete them.
   3. Delete the test rows from the Google Sheet by hand.
 
-  It keeps `categories`, `products`, `settings`, `adminusers` and `auditlogs`. Remove the demo products separately, once the real ones are in: Admin > Products > Import / export.
+  It keeps `categories`, `products`, `settings`, `adminusers`, `pushdevices` (the phones that get order alerts) and `auditlogs`. Remove the demo products separately, once the real ones are in: Admin > Products > Import / export.
 
 ## If something goes wrong
 

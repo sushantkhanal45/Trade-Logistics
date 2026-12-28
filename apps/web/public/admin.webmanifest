@@ -1,0 +1,15 @@
+{
+  "name": "Pawan Trade admin",
+  "short_name": "PITL admin",
+  "description": "Orders, enquiries and order alerts for Pawan International Trade and Logistics.",
+  "id": "/admin",
+  "start_url": "/admin/orders",
+  "scope": "/admin",
+  "display": "standalone",
+  "background_color": "#f1f2ef",
+  "theme_color": "#144224",
+  "icons": [
+    { "src": "/icon.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/brand/logo.png", "sizes": "256x256", "type": "image/png" }
+  ]
+}

@@ -7,6 +7,10 @@ import { SIDEBAR_SCRIPT } from "@/lib/admin/sidebar";
 export const metadata: Metadata = {
   title: "Admin | Pawan International Trade and Logistics",
   robots: { index: false, follow: false },
+  // Lets the owner add the admin to a phone's Home Screen. On an iPhone, that is the only way
+  // order alerts can arrive with the admin closed (Settings → Order alerts).
+  manifest: "/admin.webmanifest",
+  appleWebApp: { capable: true, title: "PITL admin" },
 };
 
 /**

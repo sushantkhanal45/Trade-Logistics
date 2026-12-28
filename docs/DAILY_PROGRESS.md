@@ -6,6 +6,29 @@ Work performed each day. Newest day first.
 
 ## 2026-12-28 (Mon)
 
+### Code: Order alerts reach the owner's phone with the admin closed (FR-10)
+- A new website order, or a payment a buyer reports, now shows as a
+  notification on every phone or computer where Order alerts are switched
+  on, even when no admin page is open (web push). Until now alerts came only
+  while the admin was open in a tab.
+- Switching Order alerts on (Orders page, or Settings) registers that
+  device; switching off removes it. The alert is queued in the same step
+  that saves the order, sent first, and retried if no device got it; one
+  more than 6 hours late is dropped
+- A device whose browser was reset or blocked notifications is removed on
+  the next alert. Only the known push services (Google, Microsoft, Mozilla,
+  Apple) are accepted as device addresses.
+- An open admin tab no longer shows a second copy of an alert the device
+  already got
+- New Settings → Order alerts: the devices with when each was added and
+  last got an alert, Remove (asks first), "Send a test alert", the switch
+  for this device, and how to set it up on an iPhone (Add to Home Screen,
+  iOS 16.4 or later). The admin can now be added to a phone's Home Screen.
+- `npm run push:keys` makes the key pair and adds it to an env file without
+  printing the private one; `env:check` needs the keys at launch
+- Unit tests against an in-memory database with the push services faked;
+  a browser test for the Settings part; the browser tests keep push off
+
 ### Review: Live site after the new design
 - Every public page in English and Nepali, on a phone and a laptop (read
   only): no errors, no accessibility findings, search engine details
