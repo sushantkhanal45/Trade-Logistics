@@ -3,7 +3,8 @@ import Image from "next/image";
 import { Suspense, type ReactNode } from "react";
 import { FileSpreadsheet, ImageOff, Plus, Search, X } from "lucide-react";
 import { formatNpr } from "@/lib/format";
-import { getCategoryOptions, listProducts, PRODUCTS_PAGE_SIZE, type ProductFilters, type ProductRow } from "@/lib/admin/products";
+import { getCategoryOptions, listProducts, type ProductFilters, type ProductRow } from "@/lib/admin/products";
+import { listPageSize } from "@/lib/admin/page-size";
 import { FlashToast } from "@/components/admin/FlashToast";
 import { CatalogTabs } from "@/components/admin/CatalogTabs";
 import { buttonClass, inputClass } from "@/components/admin/form";
@@ -35,7 +36,7 @@ export default function ProductsPage({ searchParams }: PageProps<"/admin/product
 }
 
 async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, "searchParams">) {
-  const sp = await searchParams;
+  const [sp, pageSize] = await Promise.all([searchParams, listPageSize()]);
   const pick = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
   const filters: ProductFilters = {
     q: pick("q"),
@@ -46,7 +47,7 @@ async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, 
   };
 
   const [{ rows: products, total, page, pageCount }, categories] = await Promise.all([
-    listProducts(filters, Number(pick("page") ?? 1)),
+    listProducts(filters, Number(pick("page") ?? 1), pageSize),
     getCategoryOptions(),
   ]);
   const filtered = Object.values(filters).some(Boolean);
@@ -201,7 +202,7 @@ async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, 
         )}
       </div>
 
-      <Pager page={page} pageCount={pageCount} pageSize={PRODUCTS_PAGE_SIZE} shown={products.length} total={total} href={pageHref} />
+      <Pager page={page} pageCount={pageCount} pageSize={pageSize} shown={products.length} total={total} href={pageHref} />
     </>
   );
 }

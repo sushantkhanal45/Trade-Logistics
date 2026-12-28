@@ -7,8 +7,6 @@ import type { LeadStatus } from "@/models/enums";
 // What inquiries need in the admin: a status inbox,
 // search over contact details, and an activity history kept in the audit log.
 
-export const LEADS_PAGE_SIZE = 50;
-
 /** Which tab is open: one status, or everything. */
 export type LeadTab = LeadStatus | "ALL";
 
@@ -44,10 +42,10 @@ export function leadSearch(q: string | undefined): Record<string, unknown> {
 }
 
 /** Clamp a requested page number to what exists. */
-export function pageInfo(total: number, requested: number) {
-  const pageCount = Math.max(1, Math.ceil(total / LEADS_PAGE_SIZE));
+export function pageInfo(total: number, requested: number, pageSize: number) {
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const page = Math.min(Math.max(1, Math.floor(requested) || 1), pageCount);
-  return { page, pageCount, skip: (page - 1) * LEADS_PAGE_SIZE };
+  return { page, pageCount, skip: (page - 1) * pageSize };
 }
 
 /** Count per status (plus ALL) for the tab labels, within an optional base filter. */

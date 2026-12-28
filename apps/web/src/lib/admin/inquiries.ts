@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/auth/dal";
 import { INQUIRY_TYPES, InquiryModel } from "@/models";
 import type { LeadStatus } from "@/models/enums";
 import { deletionWarning } from "./enquiry-expiry";
-import { leadActivity, leadSearch, LEADS_PAGE_SIZE, pageInfo, statusCounts, type LeadActivity, type LeadTab } from "./leads";
+import { leadActivity, leadSearch, pageInfo, statusCounts, type LeadActivity, type LeadTab } from "./leads";
 
 // Contact messages (FR-06) and import/export inquiries (FR-07) as staff see them.
 
@@ -76,7 +76,8 @@ export async function listInquiries(
   tab: LeadTab,
   type: InquiryType | undefined,
   q: string | undefined,
-  requestedPage = 1,
+  requestedPage: number,
+  pageSize: number,
 ): Promise<InquiryList> {
   await requireAdmin();
   await connectDb();
@@ -86,12 +87,12 @@ export async function listInquiries(
   if (tab !== "ALL") query.status = tab;
 
   const [total, counts] = await Promise.all([InquiryModel.countDocuments(query), statusCounts(InquiryModel, base)]);
-  const { page, pageCount, skip } = pageInfo(total, requestedPage);
+  const { page, pageCount, skip } = pageInfo(total, requestedPage, pageSize);
 
   const docs = await InquiryModel.find(query)
     .sort({ createdAt: -1, _id: -1 })
     .skip(skip)
-    .limit(LEADS_PAGE_SIZE)
+    .limit(pageSize)
     .select("refNo type name businessName mobile message details status createdAt")
     .lean();
 

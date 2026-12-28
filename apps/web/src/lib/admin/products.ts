@@ -70,8 +70,6 @@ export async function getCategoryOptions(): Promise<CategoryOption[]> {
   return rows.map((c) => ({ id: c._id.toString(), name: c.nameEn, cartBlocked: c.cartBlocked, isPublished: c.isPublished }));
 }
 
-export const PRODUCTS_PAGE_SIZE = 50;
-
 /** Every word of the search in the English or Nepali name or the URL name, in any order. */
 export function productTextQuery(q: string | undefined): Record<string, unknown> {
   const terms = searchTerms(q ?? "");
@@ -87,7 +85,7 @@ export function productTextQuery(q: string | undefined): Record<string, unknown>
 export type ProductPage = { rows: ProductRow[]; total: number; page: number; pageCount: number };
 
 /** One page of products, newest edits first. _id breaks ties so pages never overlap. */
-export async function listProducts(filters: ProductFilters, requestedPage = 1): Promise<ProductPage> {
+export async function listProducts(filters: ProductFilters, requestedPage: number, pageSize: number): Promise<ProductPage> {
   await requireAdmin();
   await connectDb();
 
@@ -101,14 +99,14 @@ export async function listProducts(filters: ProductFilters, requestedPage = 1): 
   if (filters.stock === "out") query.inStock = false;
 
   const total = await ProductModel.countDocuments(query);
-  const pageCount = Math.max(1, Math.ceil(total / PRODUCTS_PAGE_SIZE));
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const page = Math.min(Math.max(1, Math.floor(requestedPage) || 1), pageCount);
 
   const [products, categories] = await Promise.all([
     ProductModel.find(query)
       .sort({ updatedAt: -1, _id: -1 })
-      .skip((page - 1) * PRODUCTS_PAGE_SIZE)
-      .limit(PRODUCTS_PAGE_SIZE)
+      .skip((page - 1) * pageSize)
+      .limit(pageSize)
       .select({ nameEn: 1, nameNe: 1, slug: 1, categoryId: 1, unit: 1, estimatedPricePaisa: 1, inStock: 1, status: 1, updatedAt: 1, images: { $slice: 1 } })
       .lean(),
     CategoryModel.find().select("nameEn slug").lean(),

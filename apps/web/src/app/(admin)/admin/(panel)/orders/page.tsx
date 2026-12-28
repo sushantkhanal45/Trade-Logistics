@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { listOrders, ORDERS_PAGE_SIZE, type OrderRow } from "@/lib/admin/orders";
+import { listOrders, type OrderRow } from "@/lib/admin/orders";
+import { listPageSize } from "@/lib/admin/page-size";
 import { DEFAULT_ORDER_TAB, isOrderTab, ORDER_TAB_LABELS, ORDER_TABS, type OrderTab } from "@/lib/admin/order-workflow";
 import { formatDateTime } from "@/lib/admin/format";
 import { ABROAD, filterParams, hasFilters, parseOrderFilters, type OrderFilters } from "@/lib/admin/order-filters";
@@ -54,7 +55,7 @@ export default function OrdersPage({ searchParams }: { searchParams: Promise<Rec
 }
 
 async function OrderInbox({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const sp = await searchParams;
+  const [sp, pageSize] = await Promise.all([searchParams, listPageSize()]);
   const pick = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
   const view = pick("view");
   const tab: OrderTab = isOrderTab(view) ? view : DEFAULT_ORDER_TAB;
@@ -63,7 +64,7 @@ async function OrderInbox({ searchParams }: { searchParams: Promise<Record<strin
   const filters = parseOrderFilters(pick);
   const filtering = hasFilters(filters);
 
-  const { rows, total, page, pageCount, counts, countries } = await listOrders(tab, q, filters, Number(pick("page") ?? 1));
+  const { rows, total, page, pageCount, counts, countries } = await listOrders(tab, q, filters, Number(pick("page") ?? 1), pageSize);
 
   const href = (next: { tab?: OrderTab; page?: number; q?: string | null; filters?: OrderFilters }) => {
     const params = new URLSearchParams();
@@ -206,7 +207,7 @@ async function OrderInbox({ searchParams }: { searchParams: Promise<Record<strin
         )}
       </div>
 
-      <Pager page={page} pageCount={pageCount} pageSize={ORDERS_PAGE_SIZE} shown={rows.length} total={total} href={(n) => href({ page: n })} />
+      <Pager page={page} pageCount={pageCount} pageSize={pageSize} shown={rows.length} total={total} href={(n) => href({ page: n })} />
     </>
   );
 }

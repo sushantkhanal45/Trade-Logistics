@@ -4,7 +4,8 @@ import { INQUIRY_TYPE_LABELS, isInquiryType, listInquiries, type InquiryType } f
 import { INQUIRY_TYPES } from "@/models";
 import { INQUIRY_KEEP_DAYS } from "@/models/enums";
 import { EXPIRY_WARNING_DAYS } from "@/lib/admin/enquiry-expiry";
-import { isLeadTab, LEADS_PAGE_SIZE, type LeadTab } from "@/lib/admin/leads";
+import { isLeadTab, type LeadTab } from "@/lib/admin/leads";
+import { listPageSize } from "@/lib/admin/page-size";
 import { formatDateTime } from "@/lib/admin/format";
 import { FlashToast } from "@/components/admin/FlashToast";
 import { inputClass } from "@/components/admin/form";
@@ -37,7 +38,7 @@ export default function EnquiriesPage({ searchParams }: PageProps<"/admin/enquir
 }
 
 async function EnquiryInbox({ searchParams }: Pick<PageProps<"/admin/enquiries">, "searchParams">) {
-  const sp = await searchParams;
+  const [sp, pageSize] = await Promise.all([searchParams, listPageSize()]);
   const pick = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
   const status = pick("status");
   const tab: LeadTab = isLeadTab(status) ? status : DEFAULT_LEAD_TAB;
@@ -45,7 +46,7 @@ async function EnquiryInbox({ searchParams }: Pick<PageProps<"/admin/enquiries">
   const type: InquiryType | undefined = isInquiryType(typeParam) ? typeParam : undefined;
   const q = pick("q")?.trim() || undefined;
 
-  const { rows, total, page, pageCount, counts } = await listInquiries(tab, type, q, Number(pick("page") ?? 1));
+  const { rows, total, page, pageCount, counts } = await listInquiries(tab, type, q, Number(pick("page") ?? 1), pageSize);
 
   const href = (next: { tab?: LeadTab; page?: number; q?: string | null }) => {
     const params = new URLSearchParams();
@@ -175,7 +176,7 @@ async function EnquiryInbox({ searchParams }: Pick<PageProps<"/admin/enquiries">
         )}
       </div>
 
-      <Pager page={page} pageCount={pageCount} pageSize={LEADS_PAGE_SIZE} shown={rows.length} total={total} href={(n) => href({ page: n })} />
+      <Pager page={page} pageCount={pageCount} pageSize={pageSize} shown={rows.length} total={total} href={(n) => href({ page: n })} />
     </>
   );
 }
