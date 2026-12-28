@@ -89,6 +89,8 @@ async function EditProduct({ params, searchParams }: Pick<PageProps<"/admin/prod
               </p>
             }
             button="Delete product"
+            question={`Delete “${product.nameEn}”?`}
+            warning="Its photos and price history go with it. Past orders keep their own copy. This can't be undone."
             action={deleteProduct.bind(null, product.id)}
           />
         </aside>

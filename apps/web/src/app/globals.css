@@ -64,6 +64,11 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* The page behind an open modal dialog (components/admin/ConfirmDialog.tsx) stays still. */
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+
   /* Grid items may shrink below their longest unbreakable line (a truncated address, a long
      word), so one of them can't push the page wider than a phone. Zero specificity: any
      min-w-* class still wins. */

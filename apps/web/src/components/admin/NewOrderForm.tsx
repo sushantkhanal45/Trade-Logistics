@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { CheckCircle2, MessageCircle, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import type { NewOrderState } from "@/actions/admin/new-order";
 import { lineTotal, rupeesToPaisa } from "@/lib/admin/order-edit";
 import { MANUAL_MAX_LINES, manualOrderErrors, manualOrderSchema, type ManualOrderInput } from "@/lib/admin/manual-order";
@@ -53,7 +54,11 @@ export function NewOrderForm(props: FormProps) {
 
 function OrderEntry({ action, products, countries, onAnother }: FormProps & { onAnother: () => void }) {
   const id = useId();
-  const [state, dispatch, pending] = useActionState(action, { status: "idle" });
+  const [state, dispatch, pending] = useActionState(async (prev: NewOrderState, data: FormData) => {
+    const next = await action(prev, data);
+    if (next.status === "created") toast.success(`Order ${next.orderNo} saved`);
+    return next;
+  }, { status: "idle" });
   const [clientErrors, setClientErrors] = useState<Record<string, string> | null>(null);
   const [country, setCountry] = useState(HOME_COUNTRY);
   const [fulfilment, setFulfilment] = useState<"DELIVERY" | "PICKUP">("DELIVERY");

@@ -47,7 +47,7 @@ test("category: add, rename, refuse a taken URL name, delete", async ({ page }) 
 
   const aside = page.locator("main aside:visible");
   await aside.getByRole("button", { name: "Delete category" }).click();
-  await aside.getByRole("button", { name: "Yes, delete it" }).click();
+  await page.getByRole("alertdialog", { name: "Delete the category “Spices & Herbs”?" }).getByRole("button", { name: "Yes, delete it" }).click();
   await page.waitForURL("**/admin/categories?deleted=1");
   await expect(visible(page, "main table, main ul").first()).not.toContainText("Spices & Herbs");
 });
@@ -71,9 +71,23 @@ test("product: add one on a phone, then delete it", async ({ page }) => {
   const live = await page.request.get("/en/products/grocery/test-sugar-50-kg");
   expect(await live.text()).toContain("Test Sugar 50 kg");
 
+  // Delete asks in a dialog in the middle of the screen. Focus starts on "Keep it"; Escape backs out.
   const aside = page.locator("main aside:visible");
+  const dialog = page.getByRole("alertdialog", { name: "Delete “Test Sugar 50 kg”?" });
   await aside.getByRole("button", { name: "Delete product" }).click();
-  await aside.getByRole("button", { name: "Yes, delete it" }).click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("Past orders keep their own copy.");
+  await expect(dialog.getByRole("button", { name: "Keep it" })).toBeFocused();
+  const box = (await dialog.boundingBox())!;
+  const screen = page.viewportSize()!;
+  expect(Math.abs(box.x + box.width / 2 - screen.width / 2)).toBeLessThan(2);
+  expect(Math.abs(box.y + box.height / 2 - screen.height / 2)).toBeLessThan(2);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(aside.getByRole("button", { name: "Delete product" })).toBeFocused();
+
+  await aside.getByRole("button", { name: "Delete product" }).click();
+  await dialog.getByRole("button", { name: "Yes, delete it" }).click();
   await page.waitForURL("**/admin/products?deleted=1");
   await expect(page.getByRole("region", { name: /^Notifications/ }).getByText("Product deleted")).toBeVisible();
 
@@ -97,7 +111,9 @@ test("import: preview shows errors first, then imports a fixed file", async ({ p
 
   await input.setInputFiles(file("good.csv", "url_name,name_en,category,unit,price_npr\ne2e-chilli,Dried Chilli,grocery,kg,450\n"));
   await page.getByRole("button", { name: "Import 1 product" }).click();
-  await expect(page.getByText("Imported: 1 new product, 0 products updated.")).toBeVisible();
+  const toasts = page.getByRole("region", { name: /^Notifications/ });
+  await expect(toasts.getByText("Imported: 1 new product, 0 products updated.")).toBeVisible();
+  await expect(toasts.getByRole("button", { name: "See products" })).toBeVisible();
 
   // Clean up: the imported product is a draft; delete it so the catalogue is as it was.
   await page.goto("/admin/products?q=e2e-chilli");
@@ -105,6 +121,6 @@ test("import: preview shows errors first, then imports a fixed file", async ({ p
   await page.waitForURL(/\/admin\/products\/[a-f\d]{24}$/);
   const aside = page.locator("main aside:visible");
   await aside.getByRole("button", { name: "Delete product" }).click();
-  await aside.getByRole("button", { name: "Yes, delete it" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Yes, delete it" }).click();
   await page.waitForURL("**/admin/products?deleted=1");
 });

@@ -56,6 +56,22 @@ Work performed each day. Newest day first.
   "Add WhatsApp order"; computers and tablets only, as before
 - Alerts still arrive on every admin page; only the switch moved
 
+### Code: Admin asks in a dialog, and confirms with a toast
+- Deleting an enquiry, product or category, and removing the demo
+  products, now ask in a dialog in the middle of the screen that names the
+  item ("Delete “Basmati Rice”?"), instead of a second button in place;
+  focus starts on "Keep it" and Escape backs out
+- The same dialog asks before a new buyer link replaces the old one, and
+  before leaving or discarding unsaved prices (it was the browser's own
+  pop-up); a filter change the owner backs out of is undone in the form
+- Toasts now confirm bulk price saves, imports (with a "See products"
+  button), new WhatsApp orders and a new buyer link; rows that weren't
+  saved and file errors stay on the page
+- The price table's save bar lines up with the sidebar when it is shrunk
+  to icons
+- Browser tests answer the dialogs, check one is centred on a laptop and a
+  phone, and check the toasts
+
 ### Code: Shorter pages in the admin lists
 - Orders, Enquiries and Products show 30 rows a page on computers and
   tablets and 15 on phones, where each row is a card (was 50 everywhere)

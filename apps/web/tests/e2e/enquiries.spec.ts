@@ -39,7 +39,7 @@ test("contact form: hourly limit, then the admin deletes an enquiry", async ({ p
   await expect(admin.getByText(/^Deletes in/).filter({ visible: true })).toHaveText(["Deletes in 11 days"]);
   await admin.getByRole("link", { name: "E2E Limit 3" }).first().click();
   await admin.getByRole("button", { name: "Delete enquiry" }).click();
-  await admin.getByRole("button", { name: "Yes, delete it" }).click();
+  await admin.getByRole("alertdialog", { name: "Delete the enquiry from E2E Limit 3?" }).getByRole("button", { name: "Yes, delete it" }).click();
   await expect(admin.getByRole("region", { name: /^Notifications/ }).getByText("Enquiry deleted")).toBeVisible();
   await expect(admin.getByText("E2E Limit 3").filter({ visible: true })).toHaveCount(0);
   await expect(admin.getByText("E2E Limit 4").filter({ visible: true }).first()).toBeVisible();

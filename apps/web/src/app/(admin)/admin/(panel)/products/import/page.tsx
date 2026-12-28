@@ -43,7 +43,10 @@ async function ImportForm() {
             </>
           }
           button="Remove demo products"
+          question={demo.count === 1 ? "Remove the demo product?" : `Remove all ${demo.count} demo products?`}
+          warning="Their photos go too. Products you added yourself are not touched. This can't be undone."
           confirm={`Yes, remove ${demo.count === 1 ? "it" : `all ${demo.count}`}`}
+          pendingLabel="Removing…"
           action={removeDemoProducts}
         />
       )}

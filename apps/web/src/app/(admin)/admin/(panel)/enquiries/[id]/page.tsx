@@ -95,6 +95,8 @@ async function EnquiryDetailView({ params }: Pick<PageProps<"/admin/enquiries/[i
               </>
             }
             button="Delete enquiry"
+            question={`Delete the enquiry from ${inquiry.name}?`}
+            warning="It is removed for good. If it is in the Google Sheet, delete its row there too."
             action={deleteInquiry.bind(null, inquiry.id)}
           />
         </aside>

@@ -13,6 +13,12 @@ Your part is how every screen looks and feels, on the public site and in the adm
   only) and `components/admin/SidebarLabel.tsx` (an item's text, which becomes a tooltip in the
   rail). A new sidebar item needs `railItem` on it and its text in `SidebarLabel`.
 - Test: `tests/e2e/admin-sidebar.spec.ts`.
+- **Confirm dialogs and toasts** (asked for by the owner): deletes, removing the demo products,
+  a new buyer link, and leaving or discarding unsaved prices ask in a centred dialog, the new
+  `components/admin/ConfirmDialog.tsx`. `DeleteSection.tsx` uses it and now needs a `question`
+  (and optional `warning`). Toasts were added in `PriceTable.tsx`, `ProductImport.tsx`,
+  `NewOrderForm.tsx` and `BuyerLinkButton.tsx`. Rules: "Confirm dialogs" and "Toasts" in
+  `docs/design-system/MASTER.md`. Keep the dialog's look in step with any admin restyle.
 
 ## Changed in your files on 24 Dec (Sushant, from the site review): pull first
 
