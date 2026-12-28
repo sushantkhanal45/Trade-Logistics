@@ -150,6 +150,26 @@
     "tradeTitle": "Trade across the Nepal–India border and beyond",
     "tradeText": "We are registered to import from India and overseas and to export goods from Nepal. Suppliers, buyers and trading partners can send us an inquiry.",
     "tradeCta": "Send a trade inquiry",
+    "cargo": {
+      "eyebrow": "Cargo and shipping",
+      "title": "Goods moved by road, sea and air",
+      "text": "We arrange transport for what you buy or sell, from a single delivery in Kapilvastu to containers for overseas partners. Freight is quoted for each order.",
+      "modes": [
+        {
+          "title": "By road",
+          "text": "Trucks across Nepal and to and from India, for wholesale loads and deliveries."
+        },
+        {
+          "title": "By sea",
+          "text": "Container shipments for import and export with overseas suppliers and buyers."
+        },
+        {
+          "title": "By air",
+          "text": "For urgent or small, high-value goods when time matters."
+        }
+      ],
+      "cta": "Ask for a freight quote"
+    },
     "waysText": "Order online, ask for a bulk price, or talk to us about a trade.",
     "tradePoints": [
       "Import from India and overseas",
