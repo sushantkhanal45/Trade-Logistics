@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useSyncExternalStore } from "react";
 import { login, type LoginState } from "@/actions/admin/auth";
 import { buttonClass, Field, inputClass } from "./form";
 
@@ -11,8 +11,17 @@ const messages: Record<NonNullable<LoginState["error"]>, string> = {
   server: "Something went wrong on our side. Please try again.",
 };
 
-export function LoginForm({ next }: { next?: string }) {
+// The page has no other way to change its address, so there is nothing to subscribe to.
+const subscribe = () => () => {};
+const readNext = () => new URLSearchParams(window.location.search).get("next") ?? "";
+const noNext = () => "";
+
+export function LoginForm() {
   const [state, action, pending] = useActionState(login, {});
+  // Where the proxy sent the visitor from (?next=). Read in the browser: reading the
+  // request's search params on the server would keep the form out of the static page.
+  // The server action accepts only /admin paths.
+  const next = useSyncExternalStore(subscribe, readNext, noNext);
 
   return (
     <form action={action} className="flex flex-col gap-5" noValidate>
@@ -21,7 +30,7 @@ export function LoginForm({ next }: { next?: string }) {
           {messages[state.error]}
         </p>
       )}
-      <input type="hidden" name="next" value={next ?? ""} />
+      <input type="hidden" name="next" value={next} />
       <Field label="Email" htmlFor="email">
         <input
           id="email"
