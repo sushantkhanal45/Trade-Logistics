@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { adminInvoiceNo } from "./helpers";
 import ne from "../../src/i18n/dictionaries/ne.json" with { type: "json" };
 
 /*
@@ -91,7 +92,7 @@ test("a WhatsApp order gets an order page, QR payment and an invoice", async ({ 
   await admin.getByLabel("Transaction ID").fill("WA-TXN-0001");
   admin.once("dialog", (d) => d.accept());
   await admin.getByRole("button", { name: "Payment received" }).click();
-  await expect(admin.locator('main a[href$="/invoice"]').first()).toHaveText(/^INV-\d{4}-\d{2}-\d{5}$/);
+  await adminInvoiceNo(admin);
 
   await page.goto(buyerPath);
   await expect(page.getByText(ne.order.status.PAYMENT_VERIFIED).first()).toBeVisible();
