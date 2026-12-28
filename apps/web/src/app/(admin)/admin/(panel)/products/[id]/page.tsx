@@ -46,7 +46,7 @@ async function EditProduct({ params, searchParams }: Pick<PageProps<"/admin/prod
       </div>
       {created === "1" && (
         <p role="status" className="mt-4 rounded-md border border-primary/30 bg-primary/5 px-4 py-3 text-sm text-primary">
-          Product created as {product.status === "DRAFT" ? "a draft" : "published"}.
+          {product.status === "DRAFT" ? "Saved as a draft. Find it later under Products › Drafts." : "Product created and published."}
         </p>
       )}
 
