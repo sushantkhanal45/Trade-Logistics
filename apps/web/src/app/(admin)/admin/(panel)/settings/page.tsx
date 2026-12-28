@@ -8,23 +8,42 @@ import { PaymentQrForm } from "@/components/admin/PaymentQrForm";
 import { SocialLinksForm } from "@/components/admin/SocialLinksForm";
 import { Section } from "@/components/admin/leads";
 import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
+import { SettingsBack, SettingsList, SettingsTabs } from "@/components/admin/SettingsNav";
 
 export const metadata = { title: "Settings | Admin" };
 
+/** One part of the page: always shown on desktop (below the sticky tabs), only when opened on phones. */
+const part = "hidden scroll-mt-16 target:block md:mt-8 md:block";
+
 export default function SettingsPage() {
   return (
-    <div className="max-w-[860px]">
-      <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
-      <p className="mt-1 text-muted-foreground">Your contact numbers, social media pages, and the details buyers see when they pay.</p>
-      <Suspense fallback={<ContentSkeleton />}>
-        <ContactSettings />
-      </Suspense>
-      <Suspense fallback={<ContentSkeleton />}>
-        <SocialSettings />
-      </Suspense>
-      <Suspense fallback={<ContentSkeleton />}>
-        <PaymentSettings />
-      </Suspense>
+    // Phones: a list of the parts, and only the opened part (the URL's #id) is shown. See SettingsNav.
+    <div className="group/settings max-w-[860px]">
+      <div className="max-md:group-has-[:target]/settings:hidden">
+        <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
+        <p className="mt-1 text-muted-foreground">Your contact numbers, social media pages, and the details buyers see when they pay.</p>
+      </div>
+      <SettingsTabs />
+      <SettingsList />
+      {/* The wrappers with the ids are outside Suspense, so a link to a part works while it loads. */}
+      <div id="numbers" className={part}>
+        <SettingsBack />
+        <Suspense fallback={<ContentSkeleton />}>
+          <ContactSettings />
+        </Suspense>
+      </div>
+      <div id="social" className={part}>
+        <SettingsBack />
+        <Suspense fallback={<ContentSkeleton />}>
+          <SocialSettings />
+        </Suspense>
+      </div>
+      <div id="payment" className={part}>
+        <SettingsBack />
+        <Suspense fallback={<ContentSkeleton />}>
+          <PaymentSettings />
+        </Suspense>
+      </div>
     </div>
   );
 }
@@ -34,16 +53,14 @@ async function ContactSettings() {
   const numbers = await getContactNumbers();
 
   return (
-    <div className="mt-8">
-      <Section title="Phone and WhatsApp numbers">
-        <p className="mb-5 text-sm text-muted-foreground">
-          All numbers are listed on the contact page. Every WhatsApp button on the site (chat button, product, cart,
-          contact and order messages) opens a chat with the <span className="font-medium text-foreground">main</span> number, so
-          orders and payment messages arrive in one place.
-        </p>
-        <ContactNumbersForm action={saveContactNumbers} current={numbers} />
-      </Section>
-    </div>
+    <Section title="Phone and WhatsApp numbers">
+      <p className="mb-5 text-sm text-muted-foreground">
+        All numbers are listed on the contact page. Every WhatsApp button on the site (chat button, product, cart,
+        contact and order messages) opens a chat with the <span className="font-medium text-foreground">main</span> number, so
+        orders and payment messages arrive in one place.
+      </p>
+      <ContactNumbersForm action={saveContactNumbers} current={numbers} />
+    </Section>
   );
 }
 
@@ -52,15 +69,13 @@ async function SocialSettings() {
   const links = await getSocialLinks();
 
   return (
-    <div className="mt-8">
-      <Section title="Social media">
-        <p className="mb-5 text-sm text-muted-foreground">
-          Icons for these pages appear in the footer of every page and on the contact page. Paste the link to the page, or
-          type the @username. Leave a field empty to hide that icon.
-        </p>
-        <SocialLinksForm action={saveSocialLinks} current={links} />
-      </Section>
-    </div>
+    <Section title="Social media">
+      <p className="mb-5 text-sm text-muted-foreground">
+        Icons for these pages appear in the footer of every page and on the contact page. Paste the link to the page, or
+        type the @username. Leave a field empty to hide that icon.
+      </p>
+      <SocialLinksForm action={saveSocialLinks} current={links} />
+    </Section>
   );
 }
 
@@ -70,18 +85,16 @@ async function PaymentSettings() {
   const setting = await getPaymentQrSetting();
 
   return (
-    <div className="mt-8">
-      <Section title="Payment QR">
-        <PaymentQrForm
-          action={savePaymentQr}
-          current={{
-            imageUrl: setting.image ? `data:${setting.image.mime};base64,${setting.image.base64}` : null,
-            bankName: setting.bankName ?? "",
-            accountName: setting.accountName ?? "",
-            accountNumber: setting.accountNumber ?? "",
-          }}
-        />
-      </Section>
-    </div>
+    <Section title="Payment QR">
+      <PaymentQrForm
+        action={savePaymentQr}
+        current={{
+          imageUrl: setting.image ? `data:${setting.image.mime};base64,${setting.image.base64}` : null,
+          bankName: setting.bankName ?? "",
+          accountName: setting.accountName ?? "",
+          accountNumber: setting.accountNumber ?? "",
+        }}
+      />
+    </Section>
   );
 }
