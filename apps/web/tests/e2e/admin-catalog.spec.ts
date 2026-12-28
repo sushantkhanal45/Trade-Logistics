@@ -64,7 +64,7 @@ test("product: add one on a phone, then delete it", async ({ page }) => {
   await form.locator("select[name=categoryId]").selectOption({ label: "Grocery & Grains" });
   await form.locator("input[name=unit]").fill("bag");
   await form.locator("input[name=price]").fill("4200");
-  await form.locator("select[name=status]").selectOption("PUBLISHED");
+  // "Create product" publishes it; "Save as draft" would keep it off the website.
   await visible(page, "button[type=submit]").filter({ hasText: "Create product" }).click();
   await page.waitForURL(/\/admin\/products\/[a-f\d]{24}\?created=1/);
 
