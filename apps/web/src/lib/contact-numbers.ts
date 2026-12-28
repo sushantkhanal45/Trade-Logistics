@@ -19,7 +19,8 @@ export type ContactNumber = {
   call: boolean;
 };
 
-export const CONTACT_MAX_NUMBERS = 5;
+/** Up to three: every number that takes calls fits in the header's top bar on a computer. */
+export const CONTACT_MAX_NUMBERS = 3;
 
 /**
  * Accepts the ways people type a number ("+977 981-2345678", "00977 9812345678")
@@ -51,6 +52,11 @@ export function mainWhatsApp(numbers: ContactNumber[]): string | null {
 /** The number "Call" buttons and the invoice use: the first one that takes calls. */
 export function mainCall(numbers: ContactNumber[]): string | null {
   return numbers.find((n) => n.call)?.number ?? null;
+}
+
+/** Every number that takes calls, main one first: the header's top bar shows them on a computer. */
+export function callNumbers(numbers: ContactNumber[]): string[] {
+  return numbers.filter((n) => n.call).map((n) => n.number);
 }
 
 const label = z.string().trim().max(40, "Keep the label under 40 characters.");
