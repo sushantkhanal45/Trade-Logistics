@@ -1,10 +1,10 @@
 import { formatNpr } from "@/lib/format";
 import { ORDER_STATUS_LABELS, type OrderStatus } from "./order-workflow";
 
-// Wording for the admin's order alerts. Used by the server (lib/admin/order-alerts.ts) and
-// the browser (components/admin/AdminAlerts.tsx), so it holds no database code.
+// Wording for the admin's order alerts. Used by the server (lib/admin/order-alerts.ts,
+// lib/push.ts) and the browser (components/admin/AdminAlerts.tsx), so it holds no database code.
 
-/** Something staff should hear about while the admin is open: email is switched off (FR-10). */
+/** Something the owner should hear about (FR-10): shown in the open admin, and sent by push. */
 export type AdminAlert = {
   /** Also the notification tag, so several open admin tabs show it once. */
   key: string;
@@ -47,10 +47,15 @@ export type AlertOrder = {
 /** The admin is in English. */
 const npr = (paisa: number) => formatNpr(paisa / 100, "en");
 
+/** An alert's key; push alerts are queued by it (lib/outbox.ts) and rebuilt from it (lib/push.ts). */
+export const orderAlertKey = (orderId: string) => `order:${orderId}`;
+/** Reported again after "payment not found": a new alert, not a repeat. */
+export const paymentAlertKey = (orderId: string, reportedAt: Date) => `payment:${orderId}:${reportedAt.getTime()}`;
+
 /** A website order was placed. The status says what it waits for (payment, or a total to confirm). */
 export function newOrderAlert(o: AlertOrder): AdminAlert {
   return {
-    key: `order:${o.id}`,
+    key: orderAlertKey(o.id),
     kind: "order",
     title: `New order ${o.orderNo}`,
     body: [o.customerName, o.abroad, npr(o.totalPaisa), ORDER_STATUS_LABELS[o.status]].filter(Boolean).join(" · "),
@@ -62,8 +67,7 @@ export function newOrderAlert(o: AlertOrder): AdminAlert {
 /** The buyer reported a payment (transaction ID) for staff to check against the account. */
 export function paymentAlert(o: AlertOrder, reportedAt: Date): AdminAlert {
   return {
-    // Reported again after "payment not found": a new alert, not a repeat.
-    key: `payment:${o.id}:${reportedAt.getTime()}`,
+    key: paymentAlertKey(o.id, reportedAt),
     kind: "payment",
     title: `Payment to verify: ${o.orderNo}`,
     body: [o.customerName, npr(o.totalPaisa), o.transactionId && `Transaction ID ${o.transactionId}`].filter(Boolean).join(" · "),

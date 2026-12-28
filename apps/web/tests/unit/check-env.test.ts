@@ -22,6 +22,9 @@ function check(contents: string, ...args: string[]) {
 }
 
 const SECRET = "x".repeat(40);
+// Shaped like a web push key pair: 65 and 32 bytes.
+const PUSH_PUBLIC = Buffer.alloc(65, 4).toString("base64url");
+const PUSH_PRIVATE = Buffer.alloc(32, 7).toString("base64url");
 const LIVE = `
 MONGODB_URI="mongodb+srv://user:SuperSecretPw1@cluster.mongodb.net/pitl"
 NEXT_PUBLIC_SITE_URL="https://pawantrade.com.np"
@@ -35,6 +38,8 @@ CLOUDINARY_API_KEY="123"
 CLOUDINARY_API_SECRET="abc"
 GOOGLE_SCRIPT_URL="https://script.google.com/macros/s/AKfy-test_123/exec"
 GOOGLE_SCRIPT_SECRET="${SECRET}z"
+VAPID_PUBLIC_KEY="${PUSH_PUBLIC}"
+VAPID_PRIVATE_KEY="${PUSH_PRIVATE}"
 `;
 
 describe("env:check", () => {
@@ -52,7 +57,7 @@ describe("env:check", () => {
 
   it("never prints a value", () => {
     const r = check(LIVE + 'ADMIN_PASSWORD="AdminPw-999"\n', "--launch");
-    for (const secret of ["SuperSecretPw1", SECRET, "re_live_key_123456", "AdminPw-999", "abc"]) {
+    for (const secret of ["SuperSecretPw1", SECRET, "re_live_key_123456", "AdminPw-999", "abc", PUSH_PRIVATE]) {
       expect(r.out).not.toContain(secret);
     }
   });
@@ -85,6 +90,18 @@ describe("env:check", () => {
     expect(r.out).toMatch(/CRON_SECRET\s+INVALID/);
     expect(r.out).toMatch(/RESEND_API_KEY\s+INVALID/);
     expect(r.out).toMatch(/OWNER_EMAIL\s+INVALID/);
+  });
+
+  it("needs the order alert keys at launch, and checks their shape", () => {
+    expect(check(LIVE.replace(/^VAPID_.*\n/gm, ""), "--launch").out).toMatch(/VAPID_PUBLIC_KEY\s+MISSING/);
+    const r = check(
+      LIVE.replace(/VAPID_PRIVATE_KEY=.*/, `VAPID_PRIVATE_KEY="${PUSH_PUBLIC}"`) + 'VAPID_SUBJECT="owner@pawantrade.com.np"\n',
+      "--launch",
+    );
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/VAPID_PRIVATE_KEY\s+INVALID: not a push key/);
+    expect(r.out).toMatch(/VAPID_SUBJECT\s+INVALID/);
+    expect(r.out).toMatch(/VAPID_PUBLIC_KEY\s+ok/);
   });
 
   it("fails when the file is missing", () => {

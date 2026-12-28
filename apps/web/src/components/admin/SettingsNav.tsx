@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Phone, QrCode, Share2, type LucideIcon } from "lucide-react";
+import { BellRing, ChevronLeft, ChevronRight, Phone, QrCode, Share2, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -16,6 +16,7 @@ export const SETTINGS_PARTS: { id: string; label: string; hint: string; icon: Lu
   { id: "numbers", label: "Phone and WhatsApp", hint: "Contact numbers and the main WhatsApp number", icon: Phone },
   { id: "social", label: "Social media", hint: "Pages shown in the footer and on the contact page", icon: Share2 },
   { id: "payment", label: "Payment QR", hint: "The QR code and bank details buyers pay to", icon: QrCode },
+  { id: "alerts", label: "Order alerts", hint: "Phones and computers told of new orders", icon: BellRing },
 ];
 
 /** Set when a part is opened from the list, so "Settings" can step back to it instead of adding a step. */

@@ -23,6 +23,12 @@ Your part is how every screen looks and feels, on the public site and in the adm
   now opens a `ConfirmDialog` asking for the admin password; the form and the dialog are
   siblings, as the dialog has its own `<form>` (Enter confirms). `ConfirmDialog` gained
   `fields` (inputs under the text) and `initialFocus`. Test: `tests/e2e/payment-qr.spec.ts`.
+- **Order alerts with the admin closed** (asked for by the owner): a new part in Settings,
+  `#alerts`, listed in `SETTINGS_PARTS` (`components/admin/SettingsNav.tsx`) and rendered by the
+  new `components/admin/PushDevices.tsx` (device list, Remove with a `ConfirmDialog`, "Send a
+  test alert", the `AlertsToggle` for this device). `components/admin/AdminAlerts.tsx` now also
+  subscribes the browser to push. The admin root layout links `public/admin.webmanifest` so the
+  admin can be added to a phone's Home Screen. Test: `tests/e2e/order-alerts-settings.spec.ts`.
 
 ## Changed in your files on 24 Dec (Sushant, from the site review): pull first
 

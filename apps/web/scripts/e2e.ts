@@ -7,8 +7,8 @@
  *
  * Starts an in-memory MongoDB replica set, loads the demo catalogue, creates a test admin,
  * then runs Playwright, which starts `next dev` on port 3300 with its own build folder
- * (.next-e2e). Email, Google Sheets and Cloudinary are switched off so nothing leaves
- * the machine. The database is deleted when the run ends.
+ * (.next-e2e). Email, Google Sheets, Cloudinary and push alerts are switched off so nothing
+ * leaves the machine. The database is deleted when the run ends.
  *
  * With E2E_BUILD=1 it runs `next build` against the seeded database first and Playwright
  * starts `next start` instead. `next dev` compiles each page on its first visit and, on a
@@ -53,6 +53,11 @@ async function main(): Promise<number> {
       CLOUDINARY_CLOUD_NAME: "",
       CLOUDINARY_API_KEY: "",
       CLOUDINARY_API_SECRET: "",
+      // Push alerts would go out through Google's or Microsoft's push service. Off, the admin
+      // shows alerts only while it is open, which the alert tests check.
+      VAPID_PUBLIC_KEY: "",
+      VAPID_PRIVATE_KEY: "",
+      VAPID_SUBJECT: "",
     };
 
     if ((await run(["--import", "tsx", "scripts/seed.ts"], env)) !== 0) throw new Error("Seeding failed.");

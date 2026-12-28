@@ -4,7 +4,8 @@ import { DEMO_PRODUCT_SLUGS } from "../../src/lib/demo-products";
 
 /**
  * What launch day clears, so real numbering starts at 00001 (DEPLOY.md section 6).
- * Everything else stays: categories, products, settings, admin users and the audit log.
+ * Everything else stays: categories, products, settings, admin users, the devices that get
+ * order alerts, and the audit log.
  * quoterequests is the collection of the removed quote form; it may still hold test rows.
  */
 export const RESET_COLLECTIONS = [

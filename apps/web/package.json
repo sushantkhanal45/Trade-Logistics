@@ -13,6 +13,7 @@
     "launch:reset": "node --import tsx scripts/launch-reset.ts",
     "og:cards": "node --import tsx scripts/og/build-cards.mjs",
     "env:check": "node --import tsx scripts/check-env.ts",
+    "push:keys": "node --import tsx scripts/push-keys.ts",
     "test": "node ../../node_modules/vitest/vitest.mjs run",
     "test:watch": "node ../../node_modules/vitest/vitest.mjs",
     "test:e2e": "node --import tsx scripts/e2e.ts"
@@ -30,6 +31,7 @@
     "server-only": "^0.0.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
+    "web-push": "^3.6.7",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
@@ -40,6 +42,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/web-push": "^3.6.4",
     "dotenv": "^17.4.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",

@@ -43,6 +43,7 @@ Your part is everything behind the screens, and getting the site live. Sujal ref
 - [x] **First owner account** on the database.
 - [x] **`docs/DEPLOY.md`:** a step-by-step launch checklist, plus `vercel.json` and `npm run env:check`.
 - [ ] **Analytics:** in Vercel > Analytics, press **Enable** for the project, then redeploy (DEPLOY.md section 4, step 6). The code is in; it counts page views on the live site only. Counting actions (add to cart, order placed) needs Vercel Pro.
+- [ ] **Order alerts on the owner's phone:** `npm run push:keys -w @pitl/web -- --file .env.vercel`, copy `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` into Vercel (Production), redeploy, then delete the file. The owner switches alerts on in Admin > Settings > Order alerts on their phone (iPhone: Add to Home Screen first) and presses **Send a test alert** (DEPLOY.md sections 3 and 6).
 - [ ] **Final test on the live site:**
   - A Nepal order and an international order.
   - An enquiry through the contact form (requests for a price, once quotes, come in this way too).

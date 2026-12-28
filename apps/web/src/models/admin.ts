@@ -28,6 +28,28 @@ const adminSessionSchema = new Schema(
 );
 adminSessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
+/**
+ * Devices that get order alerts by web push (lib/push.ts): one per browser where the admin
+ * switched alerts on. The endpoint is the push service's address for that browser; the keys
+ * encrypt each message so only that browser can read it.
+ */
+const pushDeviceSchema = new Schema(
+  {
+    endpoint: { type: String, required: true, unique: true },
+    keys: {
+      p256dh: { type: String, required: true },
+      auth: { type: String, required: true },
+    },
+    /** The VAPID public key it was made with: only a server with that key pair can send to it. */
+    serverKey: { type: String, required: true },
+    adminId: { type: Schema.Types.ObjectId, ref: "AdminUser", required: true },
+    /** "Chrome on Android", from the browser's user agent, so the owner can tell devices apart. */
+    device: { type: String, default: "" },
+    lastSentAt: Date,
+  },
+  { timestamps: true },
+);
+
 /** Failed sign-ins per email, for lockout. Each document expires on its own. */
 const loginAttemptSchema = new Schema({
   email: { type: String, required: true, index: true },
@@ -69,6 +91,7 @@ auditLogSchema.index(
 export type AdminUser = InferSchemaType<typeof adminUserSchema>;
 export type AdminSession = InferSchemaType<typeof adminSessionSchema>;
 export type LoginAttempt = InferSchemaType<typeof loginAttemptSchema>;
+export type PushDevice = InferSchemaType<typeof pushDeviceSchema>;
 export type Setting = InferSchemaType<typeof settingSchema>;
 export type Counter = InferSchemaType<typeof counterSchema>;
 export type AuditLog = InferSchemaType<typeof auditLogSchema>;
@@ -79,6 +102,8 @@ export const AdminSessionModel =
   (models.AdminSession as Model<AdminSession>) ?? model("AdminSession", adminSessionSchema);
 export const LoginAttemptModel =
   (models.LoginAttempt as Model<LoginAttempt>) ?? model("LoginAttempt", loginAttemptSchema);
+// Named for what the owner sees; the web calls each one a "push subscription".
+export const PushDeviceModel = (models.PushDevice as Model<PushDevice>) ?? model("PushDevice", pushDeviceSchema);
 export const SettingModel = (models.Setting as Model<Setting>) ?? model("Setting", settingSchema);
 export const CounterModel = (models.Counter as Model<Counter>) ?? model("Counter", counterSchema);
 export const AuditLogModel = (models.AuditLog as Model<AuditLog>) ?? model("AuditLog", auditLogSchema);

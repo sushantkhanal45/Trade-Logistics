@@ -4,18 +4,20 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, BellOff, BellRing } from "lucide-react";
 import { toast } from "sonner";
+import { getPushKey, removePushSubscription, savePushSubscription } from "@/actions/admin/push";
 import { buttonClass } from "@/components/admin/form";
 import { LOGO_SRC } from "@/components/layout/Logo";
 import { noticesFor, type AdminAlertsResponse, type AlertNotice } from "@/lib/admin/alert-text";
 import { useAdminAlerts } from "@/store/admin-alerts";
 import { cn } from "@/lib/utils";
 
-// New-order alerts while the admin is open (FR-10 says the owner hears about new orders,
-// and email is off). AdminAlerts asks the server every 30 seconds; the "Needs action" count
-// goes to the Orders badge and the tab title, and new website orders and reported payments
-// become browser notifications for staff who turned them on with AlertsToggle, and toasts for
-// everyone else.
-// Nothing arrives while no admin tab is open: that needs email or push, not this.
+// Order alerts (FR-10 says the owner hears about new orders, and email is off).
+// - Switched on with AlertsToggle, a browser also subscribes to push (lib/push.ts), when the
+//   server has push keys and the browser can: new website orders and reported payments then
+//   arrive as notifications even with no admin page open.
+// - While the admin is open, AdminAlerts asks the server every 30 seconds. The "Needs action"
+//   count goes to the Orders badge and the tab title. New orders and payments become browser
+//   notifications where alerts are on but push isn't, and toasts where alerts are off.
 
 const POLL_MS = 30_000;
 /** "on" or "off", per browser: each member of staff decides on their own computer. */
@@ -113,6 +115,93 @@ async function showNotice(n: AlertNotice, open: (href: string) => void) {
   }
 }
 
+/** The VAPID key, as the browser wants it. */
+function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
+  const base64 = base64url.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(base64url.length / 4) * 4, "=");
+  const raw = atob(base64);
+  const bytes = new Uint8Array(new ArrayBuffer(raw.length));
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return bytes;
+}
+
+function sameKey(a: ArrayBuffer | null, b: Uint8Array): boolean {
+  if (!a || a.byteLength !== b.length) return false;
+  const view = new Uint8Array(a);
+  return view.every((x, i) => x === b[i]);
+}
+
+/** A browser that never answers (no push service reachable) counts as one without push. */
+const PUSH_WAIT_MS = 10_000;
+
+/** The switch and the page both ask when alerts go on; they share one try. */
+let pushInFlight: Promise<boolean> | null = null;
+
+/**
+ * Subscribes this browser to push and tells the server, or refreshes what the server has.
+ * False when the server has no push keys or the browser can't (iPhone Safari outside a
+ * Home Screen app, a browser without a push service): alerts then come only while the admin
+ * is open.
+ */
+function enablePush(reg: ServiceWorkerRegistration | null): Promise<boolean> {
+  pushInFlight ??= subscribePush(reg).finally(() => {
+    pushInFlight = null;
+  });
+  return pushInFlight;
+}
+
+async function subscribePush(reg: ServiceWorkerRegistration | null): Promise<boolean> {
+  if (!reg || !("pushManager" in reg)) return false;
+  const attempt = async () => {
+    const key = await getPushKey();
+    if (!key) return false;
+    const bytes = keyBytes(key);
+    let sub = await reg.pushManager.getSubscription();
+    // Made with keys the server no longer has: it would never get anything.
+    if (sub && !sameKey(sub.options.applicationServerKey, bytes)) {
+      await sub.unsubscribe();
+      sub = null;
+    }
+    sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
+    return (await savePushSubscription(sub.toJSON())).ok;
+  };
+  try {
+    return await Promise.race([attempt(), new Promise<false>((resolve) => setTimeout(() => resolve(false), PUSH_WAIT_MS))]);
+  } catch {
+    return false;
+  }
+}
+
+/** Settings → Order alerts: "Remove" on this browser's own row is the same as switching alerts off here. */
+export async function switchOffAlertsHere() {
+  setPref("off");
+  await disablePush();
+}
+
+/** This browser's push address, to mark it in the Settings list; null without one. */
+export async function currentPushEndpoint(): Promise<string | null> {
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration(WORKER_SCOPE);
+    return (await reg?.pushManager?.getSubscription())?.endpoint ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Alerts switched off here: no more pushes to this browser. */
+async function disablePush() {
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration(WORKER_SCOPE);
+    const sub = await reg?.pushManager?.getSubscription();
+    if (!sub) return;
+    await removePushSubscription(sub.endpoint);
+    await sub.unsubscribe();
+  } catch {
+    // Offline: the server drops the device itself once its push service stops accepting.
+  } finally {
+    useAdminAlerts.setState({ push: false });
+  }
+}
+
 /** Puts "(3) " before the tab title while orders need action. */
 function useTitleCount(count: number | null) {
   useEffect(() => {
@@ -184,7 +273,8 @@ export function AdminAlerts() {
         const fresh = data.alerts.filter((a) => !seen.has(a.key));
         for (const a of fresh) seen.add(a.key);
         // The first answer is what was already there when the admin opened: not news.
-        if (!first && fresh.length > 0) {
+        // With push, this browser has had (or will have) each alert from the service worker.
+        if (!first && fresh.length > 0 && !useAdminAlerts.getState().push) {
           for (const n of noticesFor(fresh)) {
             if (modeRef.current === "on") await showNotice(n, open);
             // No browser notifications here: say it on the page instead. The time waits while the tab is hidden.
@@ -239,8 +329,19 @@ export function AdminAlerts() {
     return () => container.removeEventListener("message", onMessage);
   }, []);
 
+  // Alerts on: keep the push subscription in step with the server on every visit.
   useEffect(() => {
-    if (mode === "on") void registerWorker();
+    if (mode !== "on") {
+      useAdminAlerts.setState({ push: false });
+      return;
+    }
+    let live = true;
+    void registerWorker()
+      .then(enablePush)
+      .then((push) => live && useAdminAlerts.setState({ push }));
+    return () => {
+      live = false;
+    };
   }, [mode]);
 
   useTitleCount(needsAction);
@@ -249,8 +350,9 @@ export function AdminAlerts() {
 
 /**
  * Switches this browser's order notifications on or off, from the Orders page header. The
- * browser asks for permission the first time; if staff block it there, only the browser's site
- * settings can undo that. The alerts themselves arrive on every admin page (AdminAlerts).
+ * browser asks for permission the first time; if the owner blocks it there, only the browser's
+ * site settings can undo that. With push, alerts arrive even when the admin is closed;
+ * without it, on every admin page while one is open (AdminAlerts).
  */
 export function AlertsToggle({ className }: { className?: string }) {
   const mode = useAlertMode();
@@ -278,6 +380,7 @@ export function AlertsToggle({ className }: { className?: string }) {
   async function toggle() {
     if (on) {
       setPref("off");
+      await disablePush();
       return;
     }
     setBusy(true);
@@ -290,12 +393,15 @@ export function AlertsToggle({ className }: { className?: string }) {
         return;
       }
       setPref("on");
-      await registerWorker();
+      const push = await enablePush(await registerWorker());
+      useAdminAlerts.setState({ push });
       await showNotice(
         {
           key: "alerts-on",
           title: "Order alerts are on",
-          body: "New orders and payments to verify will show here while the admin is open in a tab.",
+          body: push
+            ? "New orders and payments to verify will show on this device, even when the admin is closed."
+            : "New orders and payments to verify will show here while the admin is open in a tab.",
           href: "/admin/orders",
         },
         (href) => router.push(href),

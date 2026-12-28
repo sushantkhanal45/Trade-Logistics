@@ -3,8 +3,11 @@ import { saveContactNumbers, savePaymentQr, saveSocialLinks } from "@/actions/ad
 import { requireAdmin } from "@/lib/auth/dal";
 import { getPaymentQrSetting } from "@/lib/order";
 import { getContactNumbers, getSocialLinks } from "@/lib/contact";
+import { formatNepalDateTime } from "@/lib/format";
+import { listPushDevices, pushConfigured } from "@/lib/push";
 import { ContactNumbersForm } from "@/components/admin/ContactNumbersForm";
 import { PaymentQrForm } from "@/components/admin/PaymentQrForm";
+import { PushDevices } from "@/components/admin/PushDevices";
 import { SocialLinksForm } from "@/components/admin/SocialLinksForm";
 import { Section } from "@/components/admin/leads";
 import { ContentSkeleton } from "@/components/admin/ContentSkeleton";
@@ -21,7 +24,9 @@ export default function SettingsPage() {
     <div className="group/settings max-w-[860px]">
       <div className="max-md:group-has-[:target]/settings:hidden">
         <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
-        <p className="mt-1 text-muted-foreground">Your contact numbers, social media pages, and the details buyers see when they pay.</p>
+        <p className="mt-1 text-muted-foreground">
+          Your contact numbers, social media pages, the details buyers see when they pay, and where order alerts go.
+        </p>
       </div>
       <SettingsTabs />
       <SettingsList />
@@ -42,6 +47,12 @@ export default function SettingsPage() {
         <SettingsBack />
         <Suspense fallback={<ContentSkeleton />}>
           <PaymentSettings />
+        </Suspense>
+      </div>
+      <div id="alerts" className={part}>
+        <SettingsBack />
+        <Suspense fallback={<ContentSkeleton />}>
+          <AlertSettings />
         </Suspense>
       </div>
     </div>
@@ -95,6 +106,27 @@ async function PaymentSettings() {
           accountName: setting.accountName ?? "",
           accountNumber: setting.accountNumber ?? "",
         }}
+      />
+    </Section>
+  );
+}
+
+async function AlertSettings() {
+  await requireAdmin();
+  const devices = await listPushDevices();
+
+  return (
+    <Section title="Order alerts">
+      <PushDevices
+        configured={pushConfigured()}
+        devices={devices.map((d) => ({
+          id: d.id,
+          endpoint: d.endpoint,
+          device: d.device,
+          added: formatNepalDateTime(new Date(d.addedAt), "en"),
+          lastAlert: d.lastSentAt ? formatNepalDateTime(new Date(d.lastSentAt), "en") : null,
+          otherKeys: d.otherKeys,
+        }))}
       />
     </Section>
   );

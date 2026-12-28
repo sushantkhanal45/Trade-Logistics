@@ -5,6 +5,7 @@ import { emailConfigured, sendEmail } from "./email/resend";
 import { buildEmail, isEmailTemplate, type BuyerOrderPayload, type EmailTemplate } from "./email/messages";
 import { open, seal, secretBoxConfigured } from "./secret-box";
 import { sheetsConfigured, upsertSheetRow } from "./google/sheets";
+import { deliverPushJob, pushConfigured } from "./push";
 import { markSynced, sheetRecord, type SheetEntity } from "./sheets/records";
 import { OutboxJobModel, OutboxLockModel, type OutboxJob, type OutboxKind } from "@/models";
 
@@ -62,6 +63,17 @@ export async function enqueueBuyerConfirmation(orderId: string, token: string, s
   await enqueue("email.send", `buyer.order:${orderId}:${new Types.ObjectId()}`, session, seal(payload));
 }
 
+/**
+ * Queues an order alert to the owner's devices (lib/push.ts). `alertKey` is the alert's key
+ * from lib/admin/alert-text ("order:<id>", "payment:<id>:<time>"). Call it inside the
+ * transaction that saves the order, before the other jobs, so it goes out first. Nothing is
+ * queued while push is not set up: no device could have subscribed.
+ */
+export async function enqueuePush(alertKey: string, session?: ClientSession): Promise<void> {
+  if (!pushConfigured()) return;
+  await enqueue("push.send", alertKey, session);
+}
+
 const isDuplicateKey = (err: unknown) =>
   typeof err === "object" && err !== null && (err as { code?: number }).code === 11000;
 
@@ -110,6 +122,9 @@ async function run(job: Pick<OutboxJob, "kind" | "key" | "payload">): Promise<vo
       await sendEmail(message, key);
       return;
     }
+    case "push.send":
+      await deliverPushJob(key);
+      return;
   }
 }
 
@@ -117,6 +132,7 @@ async function run(job: Pick<OutboxJob, "kind" | "key" | "payload">): Promise<vo
 const ready: Record<OutboxKind, () => boolean> = {
   "sheet.sync": sheetsConfigured,
   "email.send": emailConfigured,
+  "push.send": pushConfigured,
 };
 
 /** Takes the lease, or returns false if another process holds it. */
