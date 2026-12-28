@@ -50,6 +50,18 @@ Work performed each day. Newest day first.
 - Returning to the admin page that was asked for, and sending a signed-in
   owner on to the dashboard, still work; a new browser test covers all three
 
+### Code: Order alerts switch on the Orders page
+- The switch for browser notifications of new orders and payments moved
+  from the bottom of the admin sidebar to the Orders page header, next to
+  "Add WhatsApp order"; computers and tablets only, as before
+- Alerts still arrive on every admin page; only the switch moved
+
+### Code: Shorter pages in the admin lists
+- Orders, Enquiries and Products show 30 rows a page on computers and
+  tablets and 15 on phones, where each row is a card (was 50 everywhere)
+- The phone size comes from the browser's device type; a new browser test
+  checks both sizes on all three lists
+
 ## 2026-12-24 (Thu)
 
 ### Review: Whole site, as a buyer and as the owner
