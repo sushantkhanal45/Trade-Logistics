@@ -52,4 +52,5 @@ Your part is everything behind the screens, and getting the site live. Sujal ref
 
 ## Not doing
 
+- **Two-step sign-in (2FA):** not for now (decided 28 Dec). The PRD recommends it; the admin is protected by its password, the sign-in lockout and the password check before payment QR changes. It can be added later.
 - **Email (Resend):** decided against. The owner sees new orders and payments in the admin (the Orders badge, the tab title and Order alerts), and talks to buyers on WhatsApp. The code sends no email while the email settings are empty, so this can be added later without code changes.
