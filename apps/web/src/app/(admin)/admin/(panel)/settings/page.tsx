@@ -69,7 +69,7 @@ async function ContactSettings() {
         All numbers are listed on the contact page. Every WhatsApp button on the site (chat button, product, cart,
         contact and order messages) opens a chat with the <span className="font-medium text-foreground">main</span> number, so
         orders and payment messages arrive in one place. Up to three numbers. Those that take calls are shown at the top of
-        every page on a computer; phones show the main one.
+        every page on a computer, and phones call the main one from the chat button.
       </p>
       <ContactNumbersForm action={saveContactNumbers} current={numbers} />
     </Section>

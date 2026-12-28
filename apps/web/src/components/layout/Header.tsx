@@ -51,7 +51,8 @@ export async function Header({ locale, dict, numbers }: { locale: Locale; dict: 
     button: dict.products.search,
   };
   const phone = mainCall(numbers);
-  // Computers show every number that takes calls; phones and tablets only the main one.
+  // Computers show every number that takes calls, tablets only the main one, phones none
+  // (they call from the floating chat button or the footer).
   const otherPhones = callNumbers(numbers).filter((n) => n !== phone);
 
   return (
@@ -82,7 +83,7 @@ export async function Header({ locale, dict, numbers }: { locale: Locale; dict: 
                 {phone && (
                   <a
                     href={`tel:+${phone}`}
-                    className="flex h-10 items-center gap-1.5 px-2 tabular-nums transition-colors duration-200 hover:text-white"
+                    className="hidden h-10 items-center gap-1.5 px-2 tabular-nums transition-colors duration-200 hover:text-white md:flex"
                   >
                     <Phone aria-hidden className="size-3.5" strokeWidth={2} />
                     {displayNumber(phone)}
