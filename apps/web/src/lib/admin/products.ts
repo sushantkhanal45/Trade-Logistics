@@ -237,6 +237,13 @@ export async function getDashboardCounts() {
   return { published, drafts, unpriced, outOfStock, newInquiries };
 }
 
+/** Products saved as drafts, for the Drafts tab. */
+export async function countDrafts(): Promise<number> {
+  await requireAdmin();
+  await connectDb();
+  return ProductModel.countDocuments({ status: "DRAFT" });
+}
+
 /** Which of these product ids still exist, so order items only link to live products. */
 export async function existingProductIds(ids: (Types.ObjectId | null | undefined)[]): Promise<Set<string>> {
   const wanted = ids.filter((id): id is Types.ObjectId => Boolean(id));

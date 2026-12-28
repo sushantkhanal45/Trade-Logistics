@@ -40,7 +40,21 @@ const fieldLabels: Record<ProductField, string> = {
   sortOrder: "Sort order",
 };
 
-export function ProductForm({ action, categories, product, publicHref }: Props) {
+/**
+ * Next keeps a page mounted but hidden after you leave it, and shows it again as it was. A product
+ * form should open fresh: whatever was typed and then cancelled must not be waiting next time
+ * (use "Save as draft" to keep it). So each time the page is hidden, the form starts over.
+ */
+export function ProductForm(props: Props) {
+  const [round, setRound] = useState(0);
+  // Effects are cleaned up when Next hides the page: that is the moment to start over.
+  useEffect(() => () => setRound((r) => r + 1), []);
+  return <ProductFormBody key={round} {...props} />;
+}
+
+type Intent = "PUBLISHED" | "DRAFT";
+
+function ProductFormBody({ action, categories, product, publicHref }: Props) {
   const [state, dispatch, pending] = useActionState(withSavedToast(action, "Product saved"), { status: "idle" });
   const errors: Partial<Record<ProductField, string>> = state.status === "invalid" ? state.errors : {};
   // Ids are unique per form instance: Next keeps the previous page mounted (hidden) during
@@ -56,6 +70,8 @@ export function ProductForm({ action, categories, product, publicHref }: Props) 
   const [photosBusy, setPhotosBusy] = useState(false);
 
   const photosRef = useRef<ProductPhotosHandle>(null);
+  // Which button was pressed, so only that one says "Saving…".
+  const [intent, setIntent] = useState<Intent | null>(null);
 
   // Dispatching ourselves (instead of <form action>) stops React from resetting the
   // fields after submit, so a validation error never wipes what was typed. Photos chosen
@@ -66,7 +82,11 @@ export function ProductForm({ action, categories, product, publicHref }: Props) 
     if (submitting.current) return; // a second click while photos upload
     submitting.current = true;
     try {
-      const formData = new FormData(e.currentTarget);
+      // The button pressed sets the status: publish, or keep as a draft.
+      const submitter = (e.nativeEvent as SubmitEvent).submitter;
+      const formData = new FormData(e.currentTarget, submitter);
+      if (!formData.get("status")) formData.set("status", product?.status ?? "DRAFT");
+      setIntent(formData.get("status") === "DRAFT" ? "DRAFT" : "PUBLISHED");
       const photos = await photosRef.current?.uploadPending();
       if (!photos) return;
       formData.set("photos", JSON.stringify(photos));
@@ -89,6 +109,10 @@ export function ProductForm({ action, categories, product, publicHref }: Props) 
   }, [state]);
 
   const price = product?.pricePaisa != null ? String(product.pricePaisa / 100) : "";
+
+  const busy = pending || photosBusy;
+  /** "Saving…" or "Uploading photos…" on the button that was pressed, while it works. */
+  const busyLabel = (button: Intent) => (busy && intent === button ? (photosBusy ? "Uploading photos…" : "Saving…") : null);
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
@@ -240,14 +264,15 @@ export function ProductForm({ action, categories, product, publicHref }: Props) 
         </div>
       </Section>
 
-      <Section title="Visibility">
+      <Section
+        title="Visibility"
+        description={
+          product?.status === "PUBLISHED"
+            ? "Published: shown on the website. “Move to drafts” hides it again."
+            : "Drafts are hidden from the website until you publish them."
+        }
+      >
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Status" htmlFor={fid("status")} error={err("status").error} hint="Drafts are hidden from the website.">
-            <select id={fid("status")} name="status" defaultValue={product?.status ?? "DRAFT"} className={inputClass} {...err("status").props}>
-              <option value="DRAFT">Draft</option>
-              <option value="PUBLISHED">Published</option>
-            </select>
-          </Field>
           <Field label="Sort order" htmlFor={fid("sortOrder")} error={err("sortOrder").error} hint="Lower numbers appear first in the category.">
             <input id={fid("sortOrder")} name="sortOrder" type="number" min={0} step={1} defaultValue={product?.sortOrder ?? 0} className={`${inputClass} tabular-nums`} />
           </Field>
@@ -255,10 +280,14 @@ export function ProductForm({ action, categories, product, publicHref }: Props) 
       </Section>
 
       <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-3 border-t border-border bg-background/95 px-4 py-4 backdrop-blur md:-mx-10 md:px-10">
-        <button type="submit" disabled={pending || photosBusy} className={buttonClass.primary}>
-          {pending ? "Saving…" : photosBusy ? "Uploading photos…" : product ? "Save changes" : "Create product"}
+        {/* The first button is also what Enter in a field presses. */}
+        <button type="submit" name="status" value="PUBLISHED" disabled={busy} className={buttonClass.primary}>
+          {busyLabel("PUBLISHED") ?? (!product ? "Create product" : product.status === "DRAFT" ? "Publish product" : "Save changes")}
         </button>
-        <Link href="/admin/products" className={buttonClass.outline}>
+        <button type="submit" name="status" value="DRAFT" disabled={busy} className={buttonClass.outline}>
+          {busyLabel("DRAFT") ?? (product?.status === "PUBLISHED" ? "Move to drafts" : product ? "Save draft" : "Save as draft")}
+        </button>
+        <Link href="/admin/products" className={buttonClass.ghost}>
           {product ? "Back to products" : "Cancel"}
         </Link>
         <p className="text-sm text-muted-foreground">

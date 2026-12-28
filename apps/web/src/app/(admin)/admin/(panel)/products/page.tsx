@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Suspense, type ReactNode } from "react";
 import { FileSpreadsheet, ImageOff, Plus, Search, X } from "lucide-react";
 import { formatNpr } from "@/lib/format";
-import { getCategoryOptions, listProducts, type ProductFilters, type ProductRow } from "@/lib/admin/products";
+import { countDrafts, getCategoryOptions, listProducts, type ProductFilters, type ProductRow } from "@/lib/admin/products";
 import { listPageSize } from "@/lib/admin/page-size";
 import { FlashToast } from "@/components/admin/FlashToast";
 import { CatalogTabs } from "@/components/admin/CatalogTabs";
@@ -27,12 +27,20 @@ export default function ProductsPage({ searchParams }: PageProps<"/admin/product
           Add product
         </Link>
       </div>
-      <CatalogTabs current="products" />
+      {/* The tabs read the URL (drafts view) and the draft count; until then, the plain tabs. */}
+      <Suspense fallback={<CatalogTabs current="products" />}>
+        <ProductTabs searchParams={searchParams} />
+      </Suspense>
       <Suspense fallback={<ContentSkeleton className="mt-2" />}>
         <ProductList searchParams={searchParams} />
       </Suspense>
     </div>
   );
+}
+
+async function ProductTabs({ searchParams }: Pick<PageProps<"/admin/products">, "searchParams">) {
+  const [sp, drafts] = await Promise.all([searchParams, countDrafts()]);
+  return <CatalogTabs current={sp.status === "DRAFT" ? "drafts" : "products"} draftCount={drafts} />;
 }
 
 async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, "searchParams">) {
@@ -51,6 +59,8 @@ async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, 
     getCategoryOptions(),
   ]);
   const filtered = Object.values(filters).some(Boolean);
+  // The Drafts tab: the list filtered to drafts and nothing else.
+  const draftsOnly = filters.status === "DRAFT" && !filters.q && !filters.category && !filters.price && !filters.stock;
   const removedDemo = Number(pick("demoRemoved"));
   const notice =
     pick("deleted") === "1"
@@ -72,8 +82,16 @@ async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, 
       {notice && <FlashToast param={pick("deleted") === "1" ? "deleted" : "demoRemoved"} message={notice} />}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
         <p className="text-muted-foreground">
-          {total} {total === 1 ? "product" : "products"}
-          {filtered && " match these filters"}
+          {draftsOnly ? (
+            <>
+              {total} {total === 1 ? "draft" : "drafts"}, hidden from the website until published
+            </>
+          ) : (
+            <>
+              {total} {total === 1 ? "product" : "products"}
+              {filtered && " match these filters"}
+            </>
+          )}
         </p>
         <Link href="/admin/products/import" className={cn(buttonClass.ghost, "-mr-3 text-primary")}>
           <FileSpreadsheet aria-hidden className="size-5" strokeWidth={1.5} />
@@ -136,7 +154,11 @@ async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, 
       <div className="mt-6 rounded-lg border border-border bg-card">
         {products.length === 0 ? (
           <p className="px-5 py-12 text-center text-muted-foreground">
-            {filtered ? "No products match these filters." : "No products yet. Add the first one."}
+            {draftsOnly
+              ? "No drafts. Products saved with “Save as draft” wait here until they are published."
+              : filtered
+                ? "No products match these filters."
+                : "No products yet. Add the first one."}
           </p>
         ) : (
           <>

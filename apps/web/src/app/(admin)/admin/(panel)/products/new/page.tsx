@@ -13,7 +13,7 @@ export default function NewProductPage() {
     <div className="max-w-[1100px]">
       <BackLink href="/admin/products">Products</BackLink>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight">Add product</h1>
-      <p className="mt-1 text-muted-foreground">New products start as drafts. Publish when the details are checked.</p>
+      <p className="mt-1 text-muted-foreground">Create the product to publish it, or save it as a draft to finish later. Drafts are hidden from the website.</p>
       <Suspense fallback={<ContentSkeleton />}>
         <NewProductForm />
       </Suspense>
