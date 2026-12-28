@@ -8,6 +8,7 @@ import { logout } from "@/actions/admin/auth";
 import { requireAdmin } from "@/lib/auth/dal";
 import { AdminAlerts, AlertsToggle } from "@/components/admin/AdminAlerts";
 import { AdminNav, AdminNavLinks } from "@/components/admin/AdminNav";
+import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminSearchBox, AdminSearchShortcut } from "@/components/admin/AdminSearch";
 import { buttonClass } from "@/components/admin/form";
 import { cn } from "@/lib/utils";
@@ -19,8 +20,9 @@ import { cn } from "@/lib/utils";
 export default function PanelLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[240px_1fr]">
-      <aside aria-label="Admin menu" className="flex flex-col gap-3 border-b border-border bg-card px-2 py-3 md:sticky md:top-0 md:h-dvh md:gap-6 md:border-r md:border-b-0 md:px-4 md:py-6">
-        <div className="flex items-center justify-between px-3">
+      {/* Phones: a bar fixed to the top whose section row hides while scrolling down (AdminSidebar). */}
+      <AdminSidebar className="pointer-events-none fixed inset-x-0 top-0 z-40 flex flex-col md:pointer-events-auto md:sticky md:inset-x-auto md:z-auto md:h-dvh md:gap-6 md:border-r md:border-border md:bg-card md:px-4 md:py-6">
+        <div className="pointer-events-auto relative z-10 flex items-center justify-between border-b border-border bg-card px-5 py-2 md:static md:border-0 md:bg-transparent md:px-3 md:py-0">
           <div className="flex items-center gap-2.5">
             <Image src={LOGO_SRC} alt="" width={256} height={256} preload className="size-10 shrink-0" />
             <div>
@@ -45,12 +47,15 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
         </div>
         <AdminSearchBox variant="sidebar" className="hidden px-1 md:block" />
         <AdminSearchShortcut />
-        <Suspense fallback={<AdminNavLinks pathname={null} />}>
-          <AdminNav />
-        </Suspense>
-        <Suspense fallback={null}>
-          <AdminAlerts />
-        </Suspense>
+        {/* Phones: the section row, which slides up behind the top row. Desktop: no box of its own. */}
+        <div className="pointer-events-auto border-b border-border bg-card px-2 pt-1 pb-2 shadow-sm transition-transform duration-200 ease-out group-data-[nav-hidden=true]/admin:-translate-y-full motion-reduce:transition-none md:contents">
+          <Suspense fallback={<AdminNavLinks pathname={null} />}>
+            <AdminNav />
+          </Suspense>
+          <Suspense fallback={null}>
+            <AdminAlerts />
+          </Suspense>
+        </div>
         <div className="hidden flex-col gap-1 md:mt-auto md:flex">
           <AlertsToggle />
           <Link href="/admin/settings" className={cn(buttonClass.ghost, "justify-start")}>
@@ -65,7 +70,7 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
             <Account />
           </Suspense>
         </div>
-      </aside>
+      </AdminSidebar>
       <main className="min-w-0 px-4 py-8 md:px-10 md:py-10">
         {/* loading.tsx puts each page behind its own boundary, so navigations stay instant. */}
         {children}
