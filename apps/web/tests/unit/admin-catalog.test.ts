@@ -121,6 +121,24 @@ describe("bulk import", () => {
     expect(await PriceChangeModel.countDocuments({ productId: bolt!._id })).toBe(1);
   });
 
+  it("real_price says whether buyers see the price as real; a file without it leaves it alone", async () => {
+    const [a, b] = DEMO_PRODUCTS.filter((p) => p.price != null);
+    const set = `url_name,real_price\n${a.slug},yes\n${b.slug},\n`;
+    expect(await applyImport(bytes(set), ADMIN.id, "real.csv")).toEqual({ ok: true, created: 0, updated: 1 });
+    expect((await ProductModel.findOne({ slug: a.slug }).lean())?.realPrice).toBe(true);
+    expect((await ProductModel.findOne({ slug: b.slug }).lean())?.realPrice).toBe(false);
+
+    // A price-only file keeps it, and the export carries it: importing the export changes nothing.
+    expect(await applyImport(bytes(`url_name,price_npr\n${a.slug},99\n`), ADMIN.id, "price.csv")).toMatchObject({ ok: true, updated: 1 });
+    expect((await ProductModel.findOne({ slug: a.slug }).lean())?.realPrice).toBe(true);
+    const roundTrip = await planImport(bytes(await exportProductsCsv()));
+    expect(roundTrip.ok && roundTrip.counts).toEqual({ create: 0, update: 0, unchanged: DEMO_PRODUCTS.length });
+    const plan = await planImport(bytes(`url_name,real_price\n${a.slug},no\n${b.slug},maybe\n`));
+    if (!plan.ok) throw new Error("expected a plan");
+    expect(plan.rows[0].changes).toEqual([{ column: "Real price", from: "yes", to: "no" }]);
+    expect(plan.rowErrors).toEqual([{ row: 3, messages: ["Real price: enter yes or no."] }]);
+  });
+
   it("reports every bad row by its spreadsheet row number and saves nothing", async () => {
     const before = await ProductModel.countDocuments();
     const file = [
