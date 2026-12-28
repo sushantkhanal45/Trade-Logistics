@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { ProductFormState } from "@/actions/admin/products";
 import type { CategoryOption, ProductEditData } from "@/lib/admin/products";
 import { slugify, type ProductField } from "@/lib/validation/product";
-import { ProductPhotos } from "./ProductPhotos";
+import { ProductPhotos, type ProductPhotosHandle } from "./ProductPhotos";
 import { buttonClass, Checkbox, errorProps, Field, inputClass, Section, textareaClass } from "./form";
 import { withSavedToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -55,13 +55,31 @@ export function ProductForm({ action, categories, product, publicHref }: Props) 
   const [slugTouched, setSlugTouched] = useState(Boolean(product));
   const [photosBusy, setPhotosBusy] = useState(false);
 
+  const photosRef = useRef<ProductPhotosHandle>(null);
+
   // Dispatching ourselves (instead of <form action>) stops React from resetting the
-  // fields after submit, so a validation error never wipes what was typed.
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  // fields after submit, so a validation error never wipes what was typed. Photos chosen
+  // since the last save are uploaded first; if one fails, nothing is saved.
+  const submitting = useRef(false);
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    startTransition(() => dispatch(formData));
+    if (submitting.current) return; // a second click while photos upload
+    submitting.current = true;
+    try {
+      const formData = new FormData(e.currentTarget);
+      const photos = await photosRef.current?.uploadPending();
+      if (!photos) return;
+      formData.set("photos", JSON.stringify(photos));
+      startTransition(() => dispatch(formData));
+    } finally {
+      submitting.current = false;
+    }
   }
+
+  // Saved: the photos uploaded for this save now belong to the product.
+  useEffect(() => {
+    if (state.status === "saved") photosRef.current?.markSaved();
+  }, [state]);
 
   // After a failed save, move focus to the summary so keyboard and screen-reader users
   // land on the list of problems; each item links to its field.
@@ -177,6 +195,7 @@ export function ProductForm({ action, categories, product, publicHref }: Props) 
 
       <Section title="Photos">
         <ProductPhotos
+          ref={photosRef}
           id={fid("photos")}
           initial={product?.photos ?? []}
           productName={nameEn}
@@ -237,7 +256,7 @@ export function ProductForm({ action, categories, product, publicHref }: Props) 
 
       <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-3 border-t border-border bg-background/95 px-4 py-4 backdrop-blur md:-mx-10 md:px-10">
         <button type="submit" disabled={pending || photosBusy} className={buttonClass.primary}>
-          {pending ? "Saving…" : photosBusy ? "Waiting for photos…" : product ? "Save changes" : "Create product"}
+          {pending ? "Saving…" : photosBusy ? "Uploading photos…" : product ? "Save changes" : "Create product"}
         </button>
         <Link href="/admin/products" className={buttonClass.outline}>
           {product ? "Back to products" : "Cancel"}
