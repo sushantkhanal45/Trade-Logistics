@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import en from "../../src/i18n/dictionaries/en.json" with { type: "json" };
 import ne from "../../src/i18n/dictionaries/ne.json" with { type: "json" };
 
@@ -46,6 +46,14 @@ async function openSettings(page: Page) {
   return form;
 }
 
+/** Remove asks first; the row goes only once "Remove this number?" is confirmed. */
+async function removeNumber(page: Page, form: Locator, n: number) {
+  await form.getByRole("button", { name: `Remove number ${n}` }).click();
+  const ask = page.getByRole("alertdialog", { name: "Remove this number?" });
+  await ask.getByRole("button", { name: "Remove number", exact: true }).click();
+  await expect(ask).toBeHidden();
+}
+
 test("numbers: set in the admin, used across the site, then removed", async ({ page }) => {
   // No number yet: the chat button offers only the contact form.
   expect(await chatWhatsAppHref(page, "/en")).toBeNull();
@@ -83,7 +91,14 @@ test("numbers: set in the admin, used across the site, then removed", async ({ p
   await numbers.nth(2).fill("00977 9811111111");
   await form.getByRole("button", { name: "Save numbers" }).click();
   await expect(form.getByText("This number is already in the list.")).toBeVisible();
+
+  // Three is the most; "Keep it" leaves the row where it was.
+  await expect(form.getByRole("button", { name: "Add number" })).toHaveCount(0);
   await form.getByRole("button", { name: "Remove number 3" }).click();
+  await page.getByRole("alertdialog", { name: "Remove this number?" }).getByRole("button", { name: "Keep it" }).click();
+  await expect(numbers).toHaveCount(3);
+  await removeNumber(page, form, 3);
+  await expect(numbers).toHaveCount(2);
 
   await form.getByRole("button", { name: "Save numbers" }).click();
   await expect(form.getByText("Saved. The site uses the new numbers now.")).toBeVisible();
@@ -122,8 +137,8 @@ test("numbers: set in the admin, used across the site, then removed", async ({ p
 
   // Removing every number takes the site back to the contact-page fallback at once.
   form = await openSettings(page);
-  await form.getByRole("button", { name: "Remove number 2" }).click();
-  await form.getByRole("button", { name: "Remove number 1" }).click();
+  await removeNumber(page, form, 2);
+  await removeNumber(page, form, 1);
   await form.getByRole("button", { name: "Save numbers" }).click();
   await expect(form.getByText("Saved. The site uses the new numbers now.")).toBeVisible();
   expect(await chatWhatsAppHref(page, "/en")).toBeNull();
