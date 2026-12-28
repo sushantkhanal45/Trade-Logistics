@@ -8,7 +8,7 @@ import { LoginForm } from "@/components/admin/LoginForm";
 
 export const metadata = { title: "Sign in | Admin" };
 
-export default function LoginPage({ searchParams }: PageProps<"/admin/login">) {
+export default function LoginPage() {
   return (
     <main className="grid min-h-dvh place-items-center px-4 py-12">
       <div className="w-full max-w-sm">
@@ -16,9 +16,11 @@ export default function LoginPage({ searchParams }: PageProps<"/admin/login">) {
         <p className="text-sm font-medium uppercase tracking-wider text-primary">Admin</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">{site.name.en}</h1>
         <div className="mt-8 rounded-lg border border-border bg-card p-6">
-          {/* ?next= is request data, so the form streams in behind the static heading. */}
-          <Suspense fallback={<LoginForm />}>
-            <LoginFormWithNext searchParams={searchParams} />
+          {/* The form is part of the static page, so it can be used at once; only the
+              signed-in check below waits for the request. */}
+          <LoginForm />
+          <Suspense fallback={null}>
+            <RedirectIfSignedIn />
           </Suspense>
         </div>
         <p className="mt-6 text-sm text-muted-foreground">
@@ -29,8 +31,7 @@ export default function LoginPage({ searchParams }: PageProps<"/admin/login">) {
   );
 }
 
-async function LoginFormWithNext({ searchParams }: Pick<PageProps<"/admin/login">, "searchParams">) {
+async function RedirectIfSignedIn() {
   if (await getCurrentAdmin()) redirect("/admin");
-  const { next } = await searchParams;
-  return <LoginForm next={typeof next === "string" ? next : undefined} />;
+  return null;
 }
