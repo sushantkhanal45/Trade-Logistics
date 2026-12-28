@@ -18,8 +18,10 @@ export type ProductSummary = {
   categoryIcon: string;
   name: string;
   unit: string;
-  /** Estimated price per unit in NPR; null = "Ask for price". */
+  /** Price per unit in NPR; null = "Ask for price". */
   price: number | null;
+  /** The price is the real price (shown as "Price"), not an estimate. */
+  realPrice: boolean;
   minQty: number | null;
   inStock: boolean;
   /** PRD FR-12: only priced, in-stock, non-blocked products can go in the cart. */
@@ -66,6 +68,7 @@ type ProductRow = {
   unit: string;
   unitNe?: string | null;
   estimatedPricePaisa?: number | null;
+  realPrice?: boolean;
   minOrderQty?: number | null;
   inStock: boolean;
   cartBlocked: boolean;
@@ -75,7 +78,7 @@ type ProductRow = {
 
 const categoryFields = "slug nameEn nameNe icon cartBlocked";
 const productFields =
-  "slug categoryId nameEn nameNe unit unitNe estimatedPricePaisa minOrderQty inStock cartBlocked availableForExport images";
+  "slug categoryId nameEn nameNe unit unitNe estimatedPricePaisa realPrice minOrderQty inStock cartBlocked availableForExport images";
 
 const localName = (locale: Locale, en: string, ne?: string | null) => (locale === "ne" && ne) || en;
 
@@ -89,6 +92,7 @@ function toSummary(p: ProductRow, c: CategoryRow, locale: Locale): ProductSummar
     name: localName(locale, p.nameEn, p.nameNe),
     unit: localName(locale, p.unit, p.unitNe),
     price,
+    realPrice: price !== null && Boolean(p.realPrice),
     minQty: p.minOrderQty ?? null,
     inStock: p.inStock,
     cartAllowed: price !== null && p.inStock && !p.cartBlocked && !c.cartBlocked,

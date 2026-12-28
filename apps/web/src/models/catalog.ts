@@ -44,8 +44,10 @@ const productSchema = new Schema(
     /** The unit in Nepali (केजी, बोरा, थान…), shown on the Nepali site; falls back to `unit`. */
     unitNe: String,
     minOrderQty: Number,
-    /** Estimated price per unit in paisa. Null = "Ask for price", not sellable via cart. */
+    /** Price per unit in paisa. Null = "Ask for price", not sellable via cart. */
     estimatedPricePaisa: { type: Number, default: null },
+    /** True when that price is the real price, shown as "Price"; false = shown as an estimate. */
+    realPrice: { type: Boolean, default: false },
     inStock: { type: Boolean, default: true },
     cartBlocked: { type: Boolean, default: false },
     /** FR-19: may be ordered from outside Nepal. Off until the admin confirms export is allowed. */

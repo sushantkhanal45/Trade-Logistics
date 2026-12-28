@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { FileText } from "lucide-react";
 import { notFound } from "next/navigation";
 import { updateOrder } from "@/actions/admin/orders";
 import { getOrder, type OrderDetail } from "@/lib/admin/orders";
@@ -14,6 +15,7 @@ import { ITEMS_EDITABLE } from "@/lib/admin/order-workflow";
 import { buyerMessage, buyerMessageHref, MESSAGE_BUTTON_LABELS, messageKindFor } from "@/lib/admin/buyer-messages";
 import { OrderStatusBadge } from "@/components/admin/OrderStatusBadge";
 import { ContactActions, Detail, Missing, Section } from "@/components/admin/leads";
+import { buttonClass } from "@/components/admin/form";
 import { site } from "@/config/site";
 
 export const metadata = { title: "Order | Admin" };
@@ -159,11 +161,21 @@ async function OrderDetailView({ params }: { params: Promise<{ id: string }> }) 
               )}
               {order.manualBillNo && <Detail label="Bill number">{order.manualBillNo}</Detail>}
               {order.invoice && (
-                <Detail label="Invoice">
-                  <Link href={`/admin/orders/${order.id}/invoice`} className="font-mono text-primary hover:underline">
-                    {order.invoice.invoiceNo}
-                  </Link>
-                  {order.invoice.status === "CANCELLED" && <span className="text-muted-foreground"> (cancelled)</span>}
+                <Detail label="Invoice" className="sm:col-span-2">
+                  {/* A real button, so it doesn't read as plain text. */}
+                  <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <Link
+                      href={`/admin/orders/${order.id}/invoice`}
+                      className={`${buttonClass.outline} border-primary/40 text-primary hover:bg-primary/5`}
+                    >
+                      <FileText aria-hidden className="size-5" />
+                      View invoice
+                    </Link>
+                    <span className="text-sm text-muted-foreground">
+                      <span className="font-mono">{order.invoice.invoiceNo}</span>
+                      {order.invoice.status === "CANCELLED" && " (cancelled)"}
+                    </span>
+                  </span>
                 </Detail>
               )}
               {order.expiresAt && order.status === "PENDING_PAYMENT" && (

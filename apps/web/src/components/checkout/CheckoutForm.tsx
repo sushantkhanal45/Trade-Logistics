@@ -148,6 +148,8 @@ export function CheckoutForm({
     return { item, product: p, problem, totalPaisa: total };
   });
   const blocked = lines.some((l) => l.problem);
+  // Only say "prices are estimates" when at least one item's price is an estimate.
+  const allReal = lines.length > 0 && lines.every((l) => l.product?.realPrice);
   const subtotalPaisa = lines.reduce((sum, l) => sum + l.totalPaisa, 0);
   const subtotal = subtotalPaisa / 100;
   const payload = lines.map((l) => ({ productId: l.item.productId, quantity: l.item.quantity }));
@@ -426,7 +428,7 @@ export function CheckoutForm({
               .replace("{rate}", String(inrRate))}
           </p>
         )}
-        <p className="mt-3 text-xs text-muted-foreground">{t.estimateNote}</p>
+        {!allReal && <p className="mt-3 text-xs text-muted-foreground">{t.estimateNote}</p>}
         {blocked && (
           // Remounted on each blocked attempt (key) so screen readers announce it again.
           <p key={blockedTries} id={fixCartId} role={blockedTries > 0 ? "alert" : undefined} className="mt-3 text-sm text-destructive">

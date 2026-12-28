@@ -43,6 +43,7 @@ export type ProductEditData = {
   descriptionEn: string;
   descriptionNe: string;
   pricePaisa: number | null;
+  realPrice: boolean;
   minOrderQty: number | null;
   inStock: boolean;
   cartBlocked: boolean;
@@ -191,6 +192,7 @@ export async function getProductForEdit(id: string): Promise<ProductEditData | n
     descriptionEn: p.descriptionEn ?? "",
     descriptionNe: p.descriptionNe ?? "",
     pricePaisa: p.estimatedPricePaisa ?? null,
+    realPrice: Boolean(p.realPrice),
     minOrderQty: p.minOrderQty ?? null,
     inStock: p.inStock,
     cartBlocked: p.cartBlocked,

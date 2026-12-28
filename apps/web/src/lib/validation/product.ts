@@ -69,6 +69,11 @@ export const productSchema = z.object({
     (v) => v === null || v > 0,
     "Minimum order must be more than 0.",
   ),
+  /** "real": shown to buyers as the price; "estimate" (the default): shown as an estimated price. */
+  realPrice: z
+    .enum(["estimate", "real"])
+    .catch("estimate")
+    .transform((v) => v === "real"),
   inStock: checkbox,
   cartBlocked: checkbox,
   /** FR-19: may be ordered from outside Nepal. */

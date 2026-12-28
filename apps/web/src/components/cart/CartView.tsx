@@ -130,6 +130,9 @@ export function CartView({
     return { item, product, sellable, total: sellable ? product!.price! * item.quantity : 0 };
   });
   const subtotal = lines.reduce((sum, l) => sum + l.total, 0);
+  // Only say "prices are estimates" when at least one priced item is an estimate.
+  const priced = lines.filter((l) => l.sellable);
+  const allReal = priced.length > 0 && priced.every((l) => l.product!.realPrice);
   // Products, not units: matches the count on the header cart button.
   const count = items.length;
   const countLabel = (count === 1 ? t.itemOne : t.itemMany).replace("{n}", formatNumber(count, locale));
@@ -246,7 +249,8 @@ export function CartView({
         </div>
 
         <p className="border-t border-border bg-muted/50 px-4 py-3 text-xs text-muted-foreground sm:px-5">
-          {t.deliveryNote} {t.estimateNote}
+          {t.deliveryNote}
+          {!allReal && ` ${t.estimateNote}`}
         </p>
       </section>
 
