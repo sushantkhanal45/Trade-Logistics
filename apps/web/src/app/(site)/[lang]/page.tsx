@@ -7,7 +7,10 @@ import {
   ShoppingCart,
   Download,
   FileText,
+  Plane,
+  Ship,
   Sparkles,
+  Truck,
   Warehouse,
   type LucideIcon,
 } from "lucide-react";
@@ -15,6 +18,7 @@ import { getCategories, getCategoryProducts, type ProductSummary } from "@/lib/c
 import { CategoryIcon } from "@/components/product/CategoryIcon";
 import { ProductCard } from "@/components/product/ProductCard";
 import { TRADE_PHOTO } from "@/components/content/sitePhotos";
+import { CargoScene } from "@/components/home/CargoScene";
 import { HomeHero } from "@/components/home/HomeHero";
 import { WhatsAppIcon } from "@/components/layout/WhatsAppIcon";
 import { site } from "@/config/site";
@@ -29,6 +33,8 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { cn } from "@/lib/utils";
 
 const tradeIcons: LucideIcon[] = [ArrowDownLeft, ArrowUpRight, Warehouse];
+/** Road, sea and air, in the order of the cargo section's text. */
+const cargoIcons: LucideIcon[] = [Truck, Ship, Plane];
 
 /** Soft backgrounds for the round category icons, cycled in category order. */
 const iconTints = ["bg-primary-soft", "bg-sand", "bg-mist", "bg-muted"];
@@ -314,6 +320,42 @@ export default async function HomePage() {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* ── Cargo and shipping ─────────────────────────────── */}
+        <section className={container}>
+          <CargoScene
+            labels={{ pause: t.heroPause, play: t.heroPlay }}
+            sky={
+              <>
+                <p className="eyebrow text-gold">{t.cargo.eyebrow}</p>
+                <h2 className="mt-2 text-[1.75rem] leading-tight text-balance text-white md:text-[2.5rem]">{t.cargo.title}</h2>
+                <p className="mt-4 text-white/85 md:text-lg">{t.cargo.text}</p>
+                <Link href={`/${locale}/contact?topic=trade`} className="btn btn-lg mt-7 bg-gold text-primary-hover hover:brightness-105">
+                  {t.cargo.cta}
+                  <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
+                </Link>
+              </>
+            }
+            sea={
+              <ul className="grid gap-3 sm:grid-cols-3 lg:gap-4">
+                {t.cargo.modes.map((m, i) => {
+                  const Icon = cargoIcons[i] ?? Truck;
+                  return (
+                    <li key={m.title} className="flex gap-3 rounded-2xl bg-white/[0.13] p-4 ring-1 ring-white/20 ring-inset sm:block lg:p-5">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-gold text-primary-hover">
+                        <Icon aria-hidden className="size-5" strokeWidth={2} />
+                      </span>
+                      <div>
+                        <h3 className="text-base text-white sm:mt-3">{m.title}</h3>
+                        <p className="mt-1 text-sm text-white/80">{m.text}</p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            }
+          />
         </section>
       </div>
     </>
