@@ -5,6 +5,8 @@ import { defineConfig } from "@playwright/test";
  * throwaway database and the environment this file reads.
  */
 const port = process.env.E2E_PORT ?? "3300";
+// Set by scripts/e2e.ts after it has run `next build` (E2E_BUILD=1, as in CI).
+const server = process.env.E2E_BUILD === "1" ? "start" : "dev";
 
 if (!process.env.MONGODB_URI?.startsWith("mongodb://127.0.0.1")) {
   throw new Error("Run the browser tests with `npm run test:e2e -w @pitl/web`; it starts a throwaway database.");
@@ -26,7 +28,7 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   webServer: {
-    command: `node ../../node_modules/next/dist/bin/next dev --port ${port}`,
+    command: `node ../../node_modules/next/dist/bin/next ${server} --port ${port}`,
     url: `http://localhost:${port}/en`,
     reuseExistingServer: false,
     timeout: 240_000,
