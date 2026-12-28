@@ -91,6 +91,22 @@ Work performed each day. Newest day first.
 - Counting actions such as orders placed needs Vercel Pro; the Hobby plan
   counts page views (50,000 a month, one month of history)
 
+### Code: Payment QR asks for the password again
+- Saving the payment QR or the account details under it (Admin → Settings →
+  Payment QR) asks for the admin password in a dialog first; replacing and
+  removing the QR both need it. The server checks it on every save.
+- Wrong passwords count towards the same lockout as sign-in: five within
+  15 minutes and both stop working for that email. The right password
+  clears the count. A mistake in the form itself is reported first and
+  costs no try.
+- Sign-in and this check share one place for the lockout rules
+  (`lib/auth/attempts.ts`)
+- The confirm dialog can now hold a field (focused first, Enter confirms)
+- Unit tests against an in-memory database; a browser test for the dialog
+  (empty, wrong, right password, cancel, removing the QR)
+- The numbers and social links browser tests open their part of Settings
+  directly, as phones now show one part at a time
+
 ## 2026-12-24 (Thu)
 
 ### Review: Whole site, as a buyer and as the owner

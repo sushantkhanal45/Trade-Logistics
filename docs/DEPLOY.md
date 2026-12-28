@@ -83,7 +83,7 @@ The schedule in `vercel.json` calls `/api/cron/outbox` once a day (03:00 UTC; th
 ## 6. Test on the live site
 
 - [ ] `/en` and `/ne` load. `/robots.txt` and `/sitemap.xml` use the real domain.
-- [ ] Admin login works. Upload a product photo; in Settings, add the phone and WhatsApp numbers (mark the main one) and upload the payment QR.
+- [ ] Admin login works. Upload a product photo; in Settings, add the phone and WhatsApp numbers (mark the main one) and upload the payment QR (saving it asks for the admin password).
 - [ ] The floating WhatsApp button opens a chat with the main number; the contact page lists every number.
 - [ ] Place a Nepal order: it shows in the admin (on the Orders badge, and as an Order alert if switched on), and a row appears in this month's sheet tab.
 - [ ] Place an international order, and check that the delivery total is marked "to be confirmed".

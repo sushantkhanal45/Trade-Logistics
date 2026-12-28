@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
 import { Info, TriangleAlert } from "lucide-react";
 import { buttonClass } from "./form";
 import { cn } from "@/lib/utils";
@@ -9,7 +9,9 @@ import { cn } from "@/lib/utils";
  * Asks before something that can't be taken back: a native modal <dialog>, centred over a
  * dimmed page. The page behind can't be clicked or tabbed to while it is open.
  *
- * - Focus starts on the cancel button, so a stray Enter keeps things as they are.
+ * - Focus starts on the cancel button, so a stray Enter keeps things as they are,
+ *   or on `initialFocus` when the dialog asks for something, such as a password in `fields`.
+ *   Enter in a field confirms.
  * - Escape or the cancel button closes it; a click outside doesn't (it is an alertdialog).
  * - While `pending`, neither works: the action has started and its result shows here.
  */
@@ -19,6 +21,8 @@ export function ConfirmDialog({
   onConfirm,
   title,
   children,
+  fields,
+  initialFocus,
   confirmLabel,
   pendingLabel = "Working…",
   cancelLabel = "Cancel",
@@ -31,6 +35,9 @@ export function ConfirmDialog({
   onConfirm: () => void;
   title: string;
   children?: ReactNode;
+  /** Inputs shown under the text, e.g. a password; not part of the dialog's description. */
+  fields?: ReactNode;
+  initialFocus?: RefObject<HTMLElement | null>;
   confirmLabel: string;
   pendingLabel?: string;
   cancelLabel?: string;
@@ -47,11 +54,11 @@ export function ConfirmDialog({
     if (!dialog) return;
     if (open && !dialog.open) {
       dialog.showModal();
-      cancelRef.current?.focus();
+      (initialFocus?.current ?? cancelRef.current)?.focus();
     } else if (!open && dialog.open) {
       dialog.close();
     }
-  }, [open]);
+  }, [open, initialFocus]);
 
   const Icon = tone === "danger" ? TriangleAlert : Info;
 
@@ -74,7 +81,14 @@ export function ConfirmDialog({
         "transition-[opacity,scale] duration-200 ease-out starting:open:scale-95 starting:open:opacity-0 motion-reduce:transition-none",
       )}
     >
-      <div className="p-5 sm:p-6">
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!pending) onConfirm();
+        }}
+        className="p-5 sm:p-6"
+      >
         <div className="flex gap-4">
           <span
             aria-hidden
@@ -96,6 +110,7 @@ export function ConfirmDialog({
             )}
           </div>
         </div>
+        {fields && <div className="mt-5">{fields}</div>}
         {error && (
           <p role="alert" className="mt-4 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
             {error}
@@ -106,15 +121,14 @@ export function ConfirmDialog({
             {cancelLabel}
           </button>
           <button
-            type="button"
+            type="submit"
             disabled={pending}
-            onClick={onConfirm}
             className={cn(buttonClass.primary, tone === "danger" && "bg-destructive hover:bg-destructive/90")}
           >
             {pending ? pendingLabel : confirmLabel}
           </button>
         </div>
-      </div>
+      </form>
     </dialog>
   );
 }

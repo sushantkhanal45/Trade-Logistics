@@ -3,12 +3,10 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { connectDb } from "@/lib/db";
+import { clearFailures, isLockedOut, recordFailure } from "@/lib/auth/attempts";
 import { getDummyHash, verifyPassword } from "@/lib/auth/password";
 import { createSession, deleteSession } from "@/lib/auth/session";
-import { AdminUserModel, AuditLogModel, LoginAttemptModel } from "@/models";
-
-const MAX_FAILURES = 5;
-const LOCKOUT_MS = 15 * 60 * 1000;
+import { AdminUserModel, AuditLogModel } from "@/models";
 
 export type LoginState = { error?: "missing" | "invalid" | "locked" | "server"; email?: string };
 
@@ -38,21 +36,18 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   try {
     await connectDb();
 
-    const since = new Date(Date.now() - LOCKOUT_MS);
-    if ((await LoginAttemptModel.countDocuments({ email, at: { $gte: since } })) >= MAX_FAILURES) {
-      return { error: "locked", email };
-    }
+    if (await isLockedOut(email)) return { error: "locked", email };
 
     const user = await AdminUserModel.findOne({ email, isActive: true }).select("passwordHash").lean();
     // Hash something either way so a wrong email takes as long as a wrong password.
     const ok = await verifyPassword(password, user?.passwordHash ?? (await getDummyHash()));
 
     if (!user || !ok) {
-      await LoginAttemptModel.create({ email });
+      await recordFailure(email);
       return { error: "invalid", email };
     }
 
-    await LoginAttemptModel.deleteMany({ email });
+    await clearFailures(email);
     await createSession(user._id);
     await AuditLogModel.create({ actorId: user._id, action: "login", entity: "AdminUser", entityId: String(user._id) });
   } catch (err) {

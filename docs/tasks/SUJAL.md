@@ -19,6 +19,10 @@ Your part is how every screen looks and feels, on the public site and in the adm
   (and optional `warning`). Toasts were added in `PriceTable.tsx`, `ProductImport.tsx`,
   `NewOrderForm.tsx` and `BuyerLinkButton.tsx`. Rules: "Confirm dialogs" and "Toasts" in
   `docs/design-system/MASTER.md`. Keep the dialog's look in step with any admin restyle.
+- **Payment QR password** (asked for by the owner): Save in `components/admin/PaymentQrForm.tsx`
+  now opens a `ConfirmDialog` asking for the admin password; the form and the dialog are
+  siblings, as the dialog has its own `<form>` (Enter confirms). `ConfirmDialog` gained
+  `fields` (inputs under the text) and `initialFocus`. Test: `tests/e2e/payment-qr.spec.ts`.
 
 ## Changed in your files on 24 Dec (Sushant, from the site review): pull first
 

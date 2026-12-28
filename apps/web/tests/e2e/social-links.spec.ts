@@ -22,7 +22,8 @@ async function signIn(page: Page) {
 }
 
 async function openForm(page: Page) {
-  await page.goto("/admin/settings");
+  // On phones Settings shows only the part named in the address.
+  await page.goto("/admin/settings#social");
   await page.waitForLoadState("networkidle");
   const form = page.locator("form:visible").filter({ has: page.getByRole("button", { name: "Save links" }) });
   await expect(form).toBeVisible();
