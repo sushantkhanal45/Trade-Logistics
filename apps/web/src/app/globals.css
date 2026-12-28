@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+/*
+ * Admin sidebar shrunk to icons: data-sidebar="collapsed" on <html> (lib/admin/sidebar.ts).
+ * Desktop only; on phones the admin menu is a top bar.
+ */
+@custom-variant sidebar-collapsed {
+  @media (width >= 48rem) {
+    [data-sidebar="collapsed"] & {
+      @slot;
+    }
+  }
+}
+
 /* Design tokens: see docs/design-system/MASTER.md */
 @theme {
   /* Evergreen brand on a cool, light storefront (Framo Megastore layout, Dec 2026). */

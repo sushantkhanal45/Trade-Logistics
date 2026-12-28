@@ -21,6 +21,17 @@ Work performed each day. Newest day first.
 - Each number's WhatsApp link has a 44 px tall tap area, with the layout
   unchanged; checked in the contact numbers browser test
 
+### Code: Admin sidebar collapses to icons
+- On computers and tablets, a button at the top of the admin sidebar
+  shrinks it to a rail of icons (240 px to 72 px) and opens it again
+- With the sidebar shrunk, each section shows its name beside the icon on
+  hover or keyboard focus, keeps it for screen readers, and the orders
+  count sits on the icon; the search box becomes a search button
+- The choice is remembered in the browser and applied before the page is
+  drawn, so the sidebar doesn't open and then close on each page; phones
+  keep their top bar
+- Browser test for collapsing, the tooltips, a reload and phones
+
 ### Code: Browser tests on GitHub run against a production build
 - The browser tests failed on GitHub on about every other merge: the test
   server builds each page on its first visit and, on GitHub's 2-core

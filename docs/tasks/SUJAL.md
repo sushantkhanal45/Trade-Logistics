@@ -2,6 +2,18 @@
 
 Your part is how every screen looks and feels, on the public site and in the admin. Sushant handles the data, integrations and launch (see [SUSHANT.md](SUSHANT.md)). For who owns which files, see [../WORK_SPLIT.md](../WORK_SPLIT.md).
 
+## Changed in your files on 28 Dec (Sushant): pull first
+
+- **Collapsible admin sidebar** (asked for by the owner): on computers and tablets the
+  sidebar shrinks to a 72 px rail of icons and back. Files: `components/admin/AdminSidebar.tsx`
+  (new `SidebarToggle`), `components/admin/AdminNav.tsx`, `app/(admin)/admin/(panel)/layout.tsx`,
+  and `app/(admin)/admin/layout.tsx` (a small script in `<head>` restores the choice before the
+  first paint).
+- New pieces you can reuse: the `sidebar-collapsed:` variant (top of `app/globals.css`, desktop
+  only) and `components/admin/SidebarLabel.tsx` (an item's text, which becomes a tooltip in the
+  rail). A new sidebar item needs `railItem` on it and its text in `SidebarLabel`.
+- Test: `tests/e2e/admin-sidebar.spec.ts`.
+
 ## Changed in your files on 24 Dec (Sushant, from the site review): pull first
 
 Pull `main` before you edit these files, and keep the behaviour when you restyle:

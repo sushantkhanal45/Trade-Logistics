@@ -1,6 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { buttonClass } from "@/components/admin/form";
+import { SidebarLabel, railItem } from "@/components/admin/SidebarLabel";
+import { SIDEBAR_EVENT, SIDEBAR_KEY } from "@/lib/admin/sidebar";
 import { cn } from "@/lib/utils";
 
 /** Near the top of the page the menu is always shown. */
@@ -77,5 +81,65 @@ export function AdminSidebar({ className, children }: { className?: string; chil
         {children}
       </aside>
     </>
+  );
+}
+
+const isCollapsed = () => document.documentElement.dataset.sidebar === "collapsed";
+
+function setCollapsed(collapsed: boolean) {
+  if (collapsed) document.documentElement.dataset.sidebar = "collapsed";
+  else delete document.documentElement.dataset.sidebar;
+  try {
+    localStorage.setItem(SIDEBAR_KEY, collapsed ? "collapsed" : "expanded");
+  } catch {
+    // Storage blocked: the choice lasts until the page is reloaded.
+  }
+  window.dispatchEvent(new Event(SIDEBAR_EVENT));
+}
+
+function subscribe(onChange: () => void) {
+  // A change in another tab arrives as a storage event: apply it here too.
+  const onStorage = (e: StorageEvent) => {
+    if (e.key !== SIDEBAR_KEY) return;
+    if (e.newValue === "collapsed") document.documentElement.dataset.sidebar = "collapsed";
+    else delete document.documentElement.dataset.sidebar;
+    onChange();
+  };
+  window.addEventListener(SIDEBAR_EVENT, onChange);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(SIDEBAR_EVENT, onChange);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+/**
+ * Desktop: shrinks the sidebar to a rail of icons, or opens it again. The state lives on
+ * <html> (set before the first paint from localStorage, see lib/admin/sidebar.ts), so the
+ * server renders the open sidebar and this button reads the real state after hydration.
+ */
+export function SidebarToggle({ className }: { className?: string }) {
+  const collapsed = useSyncExternalStore(subscribe, isCollapsed, () => false);
+
+  // In development, React's Strict Mode remount resets <html> to its JSX attributes, clearing
+  // the one the <head> script set: put it back before paint. A no-op in production.
+  useLayoutEffect(() => {
+    try {
+      if (localStorage.getItem(SIDEBAR_KEY) === "collapsed" && !isCollapsed()) setCollapsed(true);
+    } catch {
+      // Storage blocked: nothing was saved.
+    }
+  }, []);
+
+  const Icon = collapsed ? PanelLeftOpen : PanelLeftClose;
+  return (
+    <button
+      type="button"
+      onClick={() => setCollapsed(!collapsed)}
+      className={cn(buttonClass.ghost, railItem, "w-11 px-0", className)}
+    >
+      <Icon aria-hidden className="size-5" strokeWidth={1.5} />
+      <SidebarLabel className="sr-only">{collapsed ? "Expand menu" : "Collapse menu"}</SidebarLabel>
+    </button>
   );
 }
