@@ -99,7 +99,9 @@ test("counts orders to act on and notifies staff of new orders and payments", as
   const ordersLink = admin.getByRole("navigation", { name: "Admin" }).getByRole("link", { name: /^Orders/ });
   if (before > 0) await expect(ordersLink).toHaveAccessibleName(ordersName(before));
 
-  // Off until staff switch it on; the browser already allows notifications here.
+  // The switch is on the Orders page. Off until staff switch it on; the browser already
+  // allows notifications here.
+  await go(admin, "Orders");
   const toggle = admin.getByRole("switch", { name: "Order alerts" });
   await expect(toggle).toHaveAttribute("aria-checked", "false");
   await toggle.click();
@@ -113,7 +115,7 @@ test("counts orders to act on and notifies staff of new orders and payments", as
   const typedIn = newOrder("Alert Buyer WhatsApp", { source: "WHATSAPP" });
   await insert(nepal, india, typedIn);
 
-  await go(admin, "Orders");
+  await go(admin, "Dashboard");
   await expect.poll(async () => (await shown(admin)).length).toBe(3);
   const placed = (await shown(admin)).slice(1);
   expect(placed.map((n) => n.title).sort()).toEqual([`New order ${india.doc.orderNo}`, `New order ${nepal.doc.orderNo}`].sort());
@@ -121,7 +123,7 @@ test("counts orders to act on and notifies staff of new orders and payments", as
   expect(indiaNotice.body?.replace(/\s/g, " ")).toBe("Alert Buyer India · India · NPR 3,200 · Total to confirm");
   expect(indiaNotice.href).toMatch(/^\/admin\/orders\/[a-f0-9]{24}$/);
   await expect(ordersLink).toHaveAccessibleName(ordersName(before + 1));
-  await expect(admin).toHaveTitle(new RegExp(`^\\(${before + 1}\\) Orders \\| Admin`));
+  await expect(admin).toHaveTitle(new RegExp(`^\\(${before + 1}\\) .* \\| Admin`));
 
   // The buyer reports their payment from their order page.
   const buyer = await browser.newPage();
@@ -134,7 +136,7 @@ test("counts orders to act on and notifies staff of new orders and payments", as
   await expect(buyer.getByText(en.order.status.PAYMENT_SUBMITTED).first()).toBeVisible();
   await buyer.close();
 
-  await go(admin, "Dashboard");
+  await go(admin, "Orders");
   await expect.poll(async () => (await shown(admin)).length).toBe(4);
   const paid = (await shown(admin))[3];
   expect(paid.title).toBe(`Payment to verify: ${nepal.doc.orderNo}`);
@@ -146,10 +148,11 @@ test("counts orders to act on and notifies staff of new orders and payments", as
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-checked", "false");
   await insert(newOrder("Alert Buyer Quiet"));
-  await go(admin, "Orders");
+  await go(admin, "Dashboard");
   expect(await shown(admin)).toHaveLength(4);
 
   // Back on after a backlog: one summary instead of a pile of notifications.
+  await go(admin, "Orders");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-checked", "true");
   await insert(...["A", "B", "C", "D"].map((x) => newOrder(`Alert Buyer Backlog ${x}`)));

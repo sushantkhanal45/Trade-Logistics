@@ -248,22 +248,22 @@ export function AdminAlerts() {
 }
 
 /**
- * Switches this browser's order notifications on or off. The browser asks for permission the
- * first time; if staff block it there, only the browser's site settings can undo that.
- * Desktop only: phones pause background tabs, so the Orders badge does the job there.
+ * Switches this browser's order notifications on or off, from the Orders page header. The
+ * browser asks for permission the first time; if staff block it there, only the browser's site
+ * settings can undo that. The alerts themselves arrive on every admin page (AdminAlerts).
  */
 export function AlertsToggle({ className }: { className?: string }) {
   const mode = useAlertMode();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
-  // Same height as the switch, so the sidebar doesn't move when the browser answers.
+  // Same height as the switch, so the header doesn't move when the browser answers.
   if (mode === "pending") return <div aria-hidden className={cn("h-11", className)} />;
   if (mode === "unsupported") return null;
 
   if (mode === "blocked") {
     return (
-      <div className={cn("flex gap-3 px-3 py-2 text-sm text-muted-foreground", className)}>
+      <div className={cn("flex max-w-xs gap-2 text-sm text-muted-foreground", className)}>
         <BellOff aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={1.5} />
         <p>
           <span className="font-medium text-foreground">Order alerts blocked.</span> Allow notifications for this
@@ -313,13 +313,13 @@ export function AlertsToggle({ className }: { className?: string }) {
       aria-checked={on}
       onClick={toggle}
       disabled={busy}
-      className={cn(buttonClass.ghost, "justify-start disabled:opacity-60", className)}
+      className={cn(buttonClass.outline, "px-4 disabled:opacity-60", className)}
     >
       <Icon aria-hidden className={cn("size-4", on && "text-primary")} strokeWidth={1.5} />
       Order alerts
       <span
         aria-hidden
-        className={cn("ml-auto text-xs font-semibold uppercase tracking-wide", on ? "text-primary" : "text-muted-foreground")}
+        className={cn("text-xs font-semibold uppercase tracking-wide", on ? "text-primary" : "text-muted-foreground")}
       >
         {on ? "On" : "Off"}
       </span>

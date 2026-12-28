@@ -14,6 +14,7 @@ import { FilterSelect } from "@/components/admin/FilterSelect";
 import { cn } from "@/lib/utils";
 import { Plus, X } from "lucide-react";
 import { TabStrip } from "@/components/admin/TabStrip";
+import { AlertsToggle } from "@/components/admin/AdminAlerts";
 
 export const metadata = { title: "Orders | Admin" };
 
@@ -32,12 +33,18 @@ export default function OrdersPage({ searchParams }: { searchParams: Promise<Rec
     <div className="max-w-[1100px]">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">Orders</h1>
-        <Link href="/admin/orders/new" className={cn(buttonClass.primary, "shrink-0 px-4 sm:px-5")}>
-          <Plus aria-hidden className="size-5" strokeWidth={1.5} />
-          <span>
-            Add <span className="hidden sm:inline">WhatsApp </span>order
-          </span>
-        </Link>
+        <div className="flex items-center gap-2">
+          {/* Desktop only: phones pause background tabs, so the Orders badge does the job there. */}
+          <div className="hidden md:block">
+            <AlertsToggle />
+          </div>
+          <Link href="/admin/orders/new" className={cn(buttonClass.primary, "shrink-0 px-4 sm:px-5")}>
+            <Plus aria-hidden className="size-5" strokeWidth={1.5} />
+            <span>
+              Add <span className="hidden sm:inline">WhatsApp </span>order
+            </span>
+          </Link>
+        </div>
       </div>
       <Suspense fallback={<ContentSkeleton className="mt-2" />}>
         <OrderInbox searchParams={searchParams} />
