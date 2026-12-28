@@ -4,6 +4,23 @@ Work performed each day. Newest day first.
 
 ---
 
+## 2026-12-28 (Mon)
+
+### Review: Live site after the new design
+- Every public page in English and Nepali, on a phone and a laptop (read
+  only): no errors, no accessibility findings, search engine details
+  unchanged; Import & Export and Contact now have breadcrumbs
+- Pages are lighter (home 1.6 MB to 1.3 MB, About 943 KB to 67 KB) and load
+  in 1 to 2.5 seconds on simulated 4G; category pages are slower while their
+  demo photos come from Wikimedia
+- Facebook link previews of product pages show no photo, because Wikimedia
+  blocks Facebook's preview fetcher; this ends once real photos are on
+  Cloudinary
+
+### Code: Bigger WhatsApp links on the Contact page
+- Each number's WhatsApp link has a 44 px tall tap area, with the layout
+  unchanged; checked in the contact numbers browser test
+
 ## 2026-12-24 (Thu)
 
 ### Review: Whole site, as a buyer and as the owner
