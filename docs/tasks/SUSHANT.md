@@ -11,6 +11,7 @@ Your part is everything behind the screens, and getting the site live. Sujal ref
   - [ ] Delete its row from the sheet's **2026-12 Dec** tab, and the **Connection test** tab.
 - [ ] **Google Sheets (client, before launch):** a new sheet on the client's Google account, the same Apps Script with a **new** secret, deployed as a web app; put its `/exec` URL and secret in Vercel as `GOOGLE_SCRIPT_URL` and `GOOGLE_SCRIPT_SECRET`, then redeploy.
 - [ ] **Client data:** enter the product list, prices and photos (through the admin or bulk import), and the logo.
+  - Send the client `docs/Client-Checklist.docx` (everything we need from them) and `docs/Product-List-Template.xlsx` (one row per product; its headings match the bulk import). Both updated 28 Dec. Save the filled Products sheet as CSV and load it in Admin > Products > Import.
   - Fill **Unit (Nepali)** for each product (admin form, or `unit_ne` in the import file); without it the Nepali site shows the English unit. Orders and invoices keep the English name and unit.
 
 ## Business details (when the client sends them)
@@ -20,7 +21,7 @@ Your part is everything behind the screens, and getting the site live. Sujal ref
 - [ ] **PAN:** whether it may be shown on the About page and footer.
 - [ ] **Payment:** QR image and bank details (uploaded in Admin > Settings). Not available yet (24 Dec); until then the order page tells buyers the QR comes on WhatsApp.
 - [ ] **Tax invoice:** the format, after the accountant confirms the PAN and VAT lines. You change what the invoice holds; Sujal styles how it looks. Decided 24 Dec: no VAT or PAN line on the invoice for now.
-- [ ] **Export:** EXIM code, VAT on exports, the INR rate, and which products can be exported.
+- [ ] **Export:** EXIM code, VAT on exports, the INR rate, and which products can be exported. Then tick **Available for export** on those products (Admin > Products, or `export` in the import file). None is ticked yet, so buyers outside Nepal can't order anything.
 
 ## From the site review (24 Dec), for later
 
@@ -43,11 +44,11 @@ Your part is everything behind the screens, and getting the site live. Sujal ref
 - [x] **First owner account** on the database.
 - [x] **`docs/DEPLOY.md`:** a step-by-step launch checklist, plus `vercel.json` and `npm run env:check`.
 - [ ] **Analytics:** in Vercel > Analytics, press **Enable** for the project, then redeploy (DEPLOY.md section 4, step 6). The code is in; it counts page views on the live site only. Counting actions (add to cart, order placed) needs Vercel Pro.
-- [ ] **Order alerts on the owner's phone:** `npm run push:keys -w @pitl/web -- --file .env.vercel`, copy `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` into Vercel (Production), redeploy, then delete the file. The owner switches alerts on in Admin > Settings > Order alerts on their phone (iPhone: Add to Home Screen first) and presses **Send a test alert** (DEPLOY.md sections 3 and 6).
-- [ ] **Final test on the live site:**
-  - A Nepal order and an international order.
-  - An enquiry through the contact form (requests for a price, once quotes, come in this way too).
-  - Sheet rows arriving, and the order alerts in the admin.
+- [x] **Order alert keys:** `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` are in Vercel (Production) since 28 Dec, and `.env.vercel` is deleted. The live Admin > Settings > Order alerts no longer says alerts aren't set up.
+- [ ] **Order alerts on the owner's phone:** the owner switches alerts on in Admin > Settings > Order alerts on their phone (iPhone: Add to Home Screen first) and presses **Send a test alert** (DEPLOY.md sections 3 and 6). No device has them on yet.
+- [x] **Final test on the live site (28 Dec):** Nepal order PITL-2026-12-00004 placed on a phone and its transaction ID sent; enquiry INQ-2026-12-00006 through the contact form; both shown in the admin and copied to the Google Sheet. No browser or server errors.
+  - [ ] An international order: no product is marked for export yet, so checkout from India rightly refuses them all. Repeat once the client's export products are in.
+  - [ ] Delete the test rows PITL-2026-12-00004 and INQ-2026-12-00006 from the sheet's **2026-12 Dec** tab.
 - [ ] **Before the client goes live:** delete the test records and the demo products, so numbering starts at 00001 (DEPLOY.md section 6).
 
 ## Not doing
