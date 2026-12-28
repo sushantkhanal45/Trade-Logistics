@@ -188,12 +188,13 @@ async function ProductContent({ params }: { params: Props["params"] }) {
                 <div className="p-5 md:p-6">
                   <PriceTag
                     price={product.price}
+                    real={product.realPrice}
                     unit={product.unit}
                     locale={locale}
                     size="lg"
-                    labels={{ estimated: t.estimatedPrice, askForPrice: t.askForPrice, per: t.per }}
+                    labels={{ estimated: t.estimatedPrice, price: t.price, askForPrice: t.askForPrice, per: t.per }}
                   />
-                  {product.price !== null && <p className="mt-2 text-sm text-muted-foreground">{t.estimateNote}</p>}
+                  {product.price !== null && !product.realPrice && <p className="mt-2 text-sm text-muted-foreground">{t.estimateNote}</p>}
 
                   {/* Key buying facts as two tiles: what one unit is, and the least you can order. */}
                   <dl className="mt-5 grid grid-cols-2 gap-3 text-sm">

@@ -32,6 +32,7 @@ function toDocument(data: ProductInput) {
     descriptionEn: data.descriptionEn,
     descriptionNe: data.descriptionNe,
     estimatedPricePaisa: toPaisa(data.price),
+    realPrice: data.realPrice,
     minOrderQty: data.minOrderQty,
     inStock: data.inStock,
     cartBlocked: data.cartBlocked,

@@ -76,6 +76,7 @@ const rice: ProductDetail = {
   price: 3200,
   minQty: 2,
   inStock: true,
+  realPrice: false,
   cartAllowed: true,
   exportAllowed: false,
   imageUrl: "https://res.cloudinary.com/x/rice-1.jpg",

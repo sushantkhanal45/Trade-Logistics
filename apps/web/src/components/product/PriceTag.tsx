@@ -2,18 +2,20 @@ import type { Locale } from "@/i18n/config";
 import { formatNpr } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-/** PRD FR-01: price labelled "Estimated", or "Ask for price" when none is set. */
+/** The price, labelled "Price" when it is the real price, else "Estimated price"; "Ask for price" when none is set. */
 export function PriceTag({
   price,
+  real = false,
   unit,
   locale,
   labels,
   size = "md",
 }: {
   price: number | null;
+  real?: boolean;
   unit: string;
   locale: Locale;
-  labels: { estimated: string; askForPrice: string; per: string };
+  labels: { estimated: string; price: string; askForPrice: string; per: string };
   size?: "md" | "lg";
 }) {
   const large = size === "lg";
@@ -30,7 +32,7 @@ export function PriceTag({
   }
   return (
     <div>
-      <p className={cn("font-medium text-muted-foreground", large ? "text-xs" : "text-[11px] sm:text-xs")}>{labels.estimated}</p>
+      <p className={cn("font-medium text-muted-foreground", large ? "text-xs" : "text-[11px] sm:text-xs")}>{real ? labels.price : labels.estimated}</p>
       <p className={cn("flex flex-wrap items-baseline", large ? "gap-x-1.5" : "gap-x-1 sm:gap-x-1.5")}>
         <span className={cn("font-bold tabular-nums tracking-tight", large ? "text-4xl" : "text-base sm:text-lg")}>
           {formatNpr(price, locale)}

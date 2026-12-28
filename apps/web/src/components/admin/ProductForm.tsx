@@ -31,7 +31,8 @@ const fieldLabels: Record<ProductField, string> = {
   descriptionEn: "Description (English)",
   descriptionNe: "Description (Nepali)",
   photos: "Photos",
-  price: "Estimated price",
+  price: "Price",
+  realPrice: "Real price",
   minOrderQty: "Minimum order quantity",
   inStock: "In stock",
   cartBlocked: "Quote only",
@@ -68,6 +69,7 @@ function ProductFormBody({ action, categories, product, publicHref }: Props) {
   const [slug, setSlug] = useState(product?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(product));
   const [photosBusy, setPhotosBusy] = useState(false);
+  const [priceType, setPriceType] = useState<"estimate" | "real">(product?.realPrice ? "real" : "estimate");
 
   const photosRef = useRef<ProductPhotosHandle>(null);
   // Which button was pressed, so only that one says "Saving…".
@@ -228,23 +230,53 @@ function ProductFormBody({ action, categories, product, publicHref }: Props) {
         />
       </Section>
 
-      <Section title="Price and ordering" description="Prices are estimates. The invoice uses the price at the time of the order.">
+      <Section
+        title="Price and ordering"
+        description="Choose next to the price whether buyers see it as an estimate or as the real price. The invoice uses the price at the time of the order."
+      >
         <div className="grid gap-5 sm:grid-cols-2">
           <Field
-            label="Estimated price (NPR per unit)"
+            label="Price (NPR per unit)"
             htmlFor={fid("price")}
             optional
             error={err("price").error}
-            hint="Leave empty to show “Ask for price”. Unpriced products can't be added to the cart."
+            hint={
+              <>
+                {priceType === "real" ? (
+                  <>
+                    Buyers see <strong className="font-semibold text-foreground">Price</strong>. Use it only when this is the final price.
+                  </>
+                ) : (
+                  <>
+                    Buyers see <strong className="font-semibold text-foreground">Estimated price</strong>, and are told the final price is confirmed
+                    with the order.
+                  </>
+                )}{" "}
+                Leave the price empty to show “Ask for price”.
+              </>
+            }
           >
-            <input
-              id={fid("price")}
-              name="price"
-              inputMode="decimal"
-              defaultValue={price}
-              className={cn(inputClass, "tabular-nums")}
-              {...err("price").props}
-            />
+            {/* Side by side when there is room; on a narrow phone the dropdown moves under the price. */}
+            <div className="flex flex-wrap gap-2">
+              <input
+                id={fid("price")}
+                name="price"
+                inputMode="decimal"
+                defaultValue={price}
+                className={cn(inputClass, "w-auto min-w-36 flex-[999_1_9rem] tabular-nums")}
+                {...err("price").props}
+              />
+              <select
+                name="realPrice"
+                aria-label="Price type"
+                value={priceType}
+                onChange={(e) => setPriceType(e.target.value === "real" ? "real" : "estimate")}
+                className={cn(inputClass, "w-auto flex-auto pr-8")}
+              >
+                <option value="estimate">Estimated price</option>
+                <option value="real">Real price</option>
+              </select>
+            </div>
           </Field>
           <Field label="Minimum order quantity" htmlFor={fid("minOrderQty")} optional error={err("minOrderQty").error}>
             <input

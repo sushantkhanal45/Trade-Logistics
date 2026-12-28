@@ -51,9 +51,10 @@ export function ProductCard({
         <div className="mt-auto pt-3 sm:pt-4">
           <PriceTag
             price={product.price}
+            real={product.realPrice}
             unit={product.unit}
             locale={locale}
-            labels={{ estimated: t.estimatedPrice, askForPrice: t.askForPrice, per: t.per }}
+            labels={{ estimated: t.estimatedPrice, price: t.price, askForPrice: t.askForPrice, per: t.per }}
           />
         </div>
         <div className="mt-2.5 sm:mt-3">
