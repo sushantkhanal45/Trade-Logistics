@@ -42,6 +42,7 @@ Your part is everything behind the screens, and getting the site live. Sujal ref
 - [x] **Atlas network access** for the host.
 - [x] **First owner account** on the database.
 - [x] **`docs/DEPLOY.md`:** a step-by-step launch checklist, plus `vercel.json` and `npm run env:check`.
+- [ ] **Analytics:** in Vercel > Analytics, press **Enable** for the project, then redeploy (DEPLOY.md section 4, step 6). The code is in; it counts page views on the live site only. Counting actions (add to cart, order placed) needs Vercel Pro.
 - [ ] **Final test on the live site:**
   - A Nepal order and an international order.
   - An enquiry through the contact form (requests for a price, once quotes, come in this way too).

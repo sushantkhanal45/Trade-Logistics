@@ -6,6 +6,7 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Toaster } from "@/components/ui/Toaster";
+import { SiteAnalytics } from "@/components/analytics/SiteAnalytics";
 import { ContactFab } from "@/components/layout/ContactFab";
 import { siteUrl } from "@/lib/seo";
 import { getContactNumbers, getSocialLinks } from "@/lib/contact";
@@ -66,6 +67,8 @@ export default async function SiteLayout({ children }: LayoutProps<"/[lang]">) {
           />
         </aside>
         <Toaster label={dict.toasts.label} />
+        {/* Page views for Vercel Web Analytics: the live site only, so previews and local runs aren't counted. */}
+        {process.env.VERCEL_ENV === "production" && <SiteAnalytics />}
       </body>
     </html>
   );

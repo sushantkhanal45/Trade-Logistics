@@ -66,7 +66,8 @@ The developers and the live site use **one database, `pitl`**, on the same clust
    rm .env.production
    ```
 
-6. Deploy.
+6. **Analytics:** Vercel > Analytics > pick the project > **Enable** (Web Analytics, included on Hobby: 50,000 page views a month, one month of history). It starts counting after the next deployment. The site loads it on the **Production** deployment only, so previews and local runs aren't counted. Page addresses are cleaned before they are sent (`src/lib/analytics.ts`): order links lose their number and key.
+7. Deploy.
 
 The schedule in `vercel.json` calls `/api/cron/outbox` once a day (03:00 UTC; the Hobby plan allows no more often), which retries sheet rows that failed. To retry sooner, press **Try again** on the admin dashboard. New ones don't wait for it; each request sends its own straight away. Vercel signs the call with `CRON_SECRET` by itself.
 
@@ -91,6 +92,7 @@ The schedule in `vercel.json` calls `/api/cron/outbox` once a day (03:00 UTC; th
 - [ ] Mark the payment as verified in the admin and open the invoice.
 - [ ] The admin dashboard shows no warning about the sheet.
 - [ ] Share a product link on WhatsApp: the preview shows the title and photo.
+- [ ] Open a few pages, then Vercel > Analytics shows the visits (allow a minute). In the browser's Network tab, the `view` request after opening an order link shows `/order/[orderNo]`, without `?t=`.
 - [ ] Vercel > Cron Jobs shows `/api/cron/outbox` running once a day (the Hobby plan's limit; every 15 minutes needs Pro).
 - [ ] Clear the test records before the site is announced, so real numbering starts at 00001:
   1. `npm run launch:reset -w @pitl/web` lists the orders, invoices, enquiries, queued sheet jobs and number counters it would delete, and changes nothing. Check that no real order is on the list.

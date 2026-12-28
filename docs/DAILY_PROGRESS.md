@@ -78,6 +78,19 @@ Work performed each day. Newest day first.
 - The phone size comes from the browser's device type; a new browser test
   checks both sizes on all three lists
 
+### Code: Visit counts with Vercel Web Analytics
+- The public site counts page views with Vercel Web Analytics: no cookies,
+  each visitor a code that is deleted after 24 hours; the admin isn't
+  counted
+- Before a view is sent, its address is cleaned: an order link loses its
+  number and its key (`?t=`), and only search, page, contact and campaign
+  details are kept; checked in a browser and with unit tests
+- Loaded on the live site only, so previews and local runs aren't counted;
+  it starts once Analytics is switched on in Vercel's dashboard
+- The privacy page has a "Page visit counts" section in both languages
+- Counting actions such as orders placed needs Vercel Pro; the Hobby plan
+  counts page views (50,000 a month, one month of history)
+
 ## 2026-12-24 (Thu)
 
 ### Review: Whole site, as a buyer and as the owner
