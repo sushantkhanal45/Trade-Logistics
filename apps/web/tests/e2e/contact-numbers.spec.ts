@@ -36,8 +36,10 @@ async function chatWhatsAppHref(page: Page, path: string) {
   return (await whatsapp.count()) ? whatsapp.getAttribute("href") : null;
 }
 
+/** On phones Settings shows only the part named in the address; reload it if it is open already. */
 async function openSettings(page: Page) {
-  await page.goto("/admin/settings");
+  if (page.url().endsWith("/admin/settings#numbers")) await page.reload();
+  else await page.goto("/admin/settings#numbers");
   await page.waitForLoadState("networkidle");
   const form = page.locator("form:visible").filter({ has: page.getByRole("button", { name: "Save numbers" }) });
   await expect(form).toBeVisible();

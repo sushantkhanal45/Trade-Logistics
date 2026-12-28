@@ -5,6 +5,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { connectDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/dal";
+import { confirmPassword } from "@/lib/auth/attempts";
 import { getPaymentQrSetting, PAYMENT_QR_KEY, type PaymentQrSetting } from "@/lib/order";
 import { CONTACT_NUMBERS_KEY, CONTACT_TAG, SOCIAL_LINKS_KEY } from "@/lib/contact";
 import { parseSocialLinks, SOCIAL_PLATFORMS, type SocialKey, type SocialLinks } from "@/lib/social";
@@ -30,7 +31,11 @@ function sniffImage(bytes: Uint8Array): string | null {
   return null;
 }
 
-/** FR-14: the QR buyers pay to and the account details shown under it. */
+/**
+ * FR-14: the QR buyers pay to and the account details shown under it.
+ * Every save asks for the admin's password again: these decide where buyers send money,
+ * so a session left open on a shared computer is not enough to change them.
+ */
 export async function savePaymentQr(_prev: PaymentQrState, formData: FormData): Promise<PaymentQrState> {
   const admin = await requireAdmin();
 
@@ -52,6 +57,23 @@ export async function savePaymentQr(_prev: PaymentQrState, formData: FormData): 
     const mime = sniffImage(bytes);
     if (!mime) return { status: "invalid", field: "qr", message: "Upload a PNG, JPG or WebP image." };
     image = { mime, base64: Buffer.from(bytes).toString("base64") };
+  }
+
+  const password = formData.get("password");
+  if (typeof password !== "string" || !password) {
+    return { status: "invalid", field: "password", message: "Enter your password to save." };
+  }
+  // The sign-in form refuses anything longer, so no working password is.
+  if (password.length > 200) return { status: "invalid", field: "password", message: "That password isn't right." };
+  try {
+    const check = await confirmPassword(admin, password);
+    if (check === "locked") {
+      return { status: "invalid", field: "password", message: "Too many wrong passwords. Wait 15 minutes, then try again." };
+    }
+    if (check === "wrong") return { status: "invalid", field: "password", message: "That password isn't right." };
+  } catch (err) {
+    console.error("savePaymentQr password check failed", err);
+    return { status: "error", message: "Could not check your password. Please try again." };
   }
 
   try {
