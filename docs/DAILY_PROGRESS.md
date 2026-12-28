@@ -21,6 +21,24 @@ Work performed each day. Newest day first.
 - Each number's WhatsApp link has a 44 px tall tap area, with the layout
   unchanged; checked in the contact numbers browser test
 
+### Code: Browser tests on GitHub run against a production build
+- The browser tests failed on GitHub on about every other merge: the test
+  server builds each page on its first visit and, on GitHub's 2-core
+  machine, sometimes took 30 to 40 seconds to answer, so long tests ran out
+  of time
+- GitHub now builds the site first and tests the build, the same kind of
+  server as the live site; a full run takes about 3 minutes instead of 10,
+  with all 33 tests passing
+- Runs on our own machines keep the quicker dev server; `E2E_BUILD=1` tests
+  a build there too
+
+### Fix: Admin sign-in page serves one form
+- While the page loaded, a placeholder copy of the form was swapped for the
+  real one, so anything typed in that moment was lost and the page briefly
+  had two email fields; it now has one form from the start
+- Returning to the admin page that was asked for, and sending a signed-in
+  owner on to the dashboard, still work; a new browser test covers all three
+
 ## 2026-12-24 (Thu)
 
 ### Review: Whole site, as a buyer and as the owner
