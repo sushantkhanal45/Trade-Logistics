@@ -10,7 +10,6 @@ Steps to put the site live on Vercel, in order. Do them once. After that, every 
 | MongoDB Atlas | Database | A free M0 cluster is enough to start. |
 | Cloudinary | Product photos | Free |
 | Google account | The record sheet and its Apps Script | Free |
-| Resend | Email alerts and order confirmations | Free tier |
 | A domain registrar | The site's address, e.g. a `.com.np` domain | — |
 
 Create the accounts on the client's email where possible, so the business owns them.
@@ -23,16 +22,14 @@ The developers and the live site use **one database, `pitl`**, on the same clust
 2. Network Access: Vercel has no fixed IP addresses, so allow `0.0.0.0/0`. The long database password is what protects the data.
 3. `MONGODB_URI` goes into Vercel (from `apps/web/.env.vercel`) and into each developer's `apps/web/.env`. It never goes into a chat or a commit.
 4. The categories were loaded with `npm run db:seed -w @pitl/web -- --categories-only`, and the owner account with `npm run admin:create -w @pitl/web`. Running `db:seed` without `--categories-only` adds demo products.
-5. Every order, quote and enquiry uses up a number, so test records are deleted after each test, and once more before launch (section 6).
+5. Every order and enquiry uses up a number, so test records are deleted after each test, and once more before launch (section 6).
 6. If the database password has been shared widely, change it in Database Access after launch, then update Vercel and every `.env`.
 
 ## 3. Other services
 
 - **Cloudinary:** Settings > API Keys gives `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`.
 - **Google Sheet:** create the record spreadsheet, open Extensions > Apps Script and paste in `apps/web/apps-script/Code.gs`. Set its `SECRET` to a new random value (the command under Secrets below) and save. Then Deploy > New deployment > Web app, with Execute as **Me** and Who has access **Anyone**, and authorise it. The `/exec` URL is `GOOGLE_SCRIPT_URL` and the secret is `GOOGLE_SCRIPT_SECRET`. After changing the script later, use Manage deployments > Edit > New version so the URL stays the same.
-- **Resend:** add the domain and copy the DNS records it shows to the registrar. Wait until Resend says **Verified**.
-  - `EMAIL_FROM` must use that domain, e.g. `Pawan Trade <orders@your-domain>`.
-  - Create an API key with sending access only. This is `RESEND_API_KEY`.
+- **Email:** not used. The owner sees new orders in the admin and talks to buyers on WhatsApp (decided in `docs/tasks/SUSHANT.md`). To turn it on later, verify the domain in Resend and set `RESEND_API_KEY`, `EMAIL_FROM` (on that domain) and `OWNER_EMAIL`; no code change is needed.
 - **Secrets:** generate `CRON_SECRET` and `OUTBOX_SECRET` separately with:
 
   ```bash
@@ -55,7 +52,6 @@ The developers and the live site use **one database, `pitl`**, on the same clust
    | `NEXT_PUBLIC_CONTACT_EMAIL` | business email, or leave out to hide it |
    | `CLOUDINARY_*` (3) | from step 3 |
    | `GOOGLE_SCRIPT_URL`, `GOOGLE_SCRIPT_SECRET` | from step 3 |
-   | `RESEND_API_KEY`, `EMAIL_FROM`, `OWNER_EMAIL` | from step 3 |
    | `CRON_SECRET`, `OUTBOX_SECRET` | from step 3 |
 
    - Don't add `ADMIN_EMAIL`, `ADMIN_NAME` or `ADMIN_PASSWORD`. Only the admin script on your computer uses them.
@@ -70,9 +66,10 @@ The developers and the live site use **one database, `pitl`**, on the same clust
    rm .env.production
    ```
 
-6. Deploy.
+6. **Analytics:** Vercel > Analytics > pick the project > **Enable** (Web Analytics, included on Hobby: 50,000 page views a month, one month of history). It starts counting after the next deployment. The site loads it on the **Production** deployment only, so previews and local runs aren't counted. Page addresses are cleaned before they are sent (`src/lib/analytics.ts`): order links lose their number and key.
+7. Deploy.
 
-The schedule in `vercel.json` calls `/api/cron/outbox` once a day (03:00 UTC; the Hobby plan allows no more often), which retries emails and sheet rows that failed. To retry sooner, press **Try again** on the admin dashboard. New ones don't wait for it; each request sends its own straight away. Vercel signs the call with `CRON_SECRET` by itself.
+The schedule in `vercel.json` calls `/api/cron/outbox` once a day (03:00 UTC; the Hobby plan allows no more often), which retries sheet rows that failed. To retry sooner, press **Try again** on the admin dashboard. New ones don't wait for it; each request sends its own straight away. Vercel signs the call with `CRON_SECRET` by itself.
 
 > To try a deployment on Hobby first, change the schedule to `"0 3 * * *"` (once a day). Hobby rejects anything more often. Set it back before launch.
 
@@ -88,13 +85,14 @@ The schedule in `vercel.json` calls `/api/cron/outbox` once a day (03:00 UTC; th
 - [ ] `/en` and `/ne` load. `/robots.txt` and `/sitemap.xml` use the real domain.
 - [ ] Admin login works. Upload a product photo; in Settings, add the phone and WhatsApp numbers (mark the main one) and upload the payment QR.
 - [ ] The floating WhatsApp button opens a chat with the main number; the contact page lists every number.
-- [ ] Place a Nepal order with an email address: the owner email and buyer confirmation arrive, the order shows in the admin, and a row appears in this month's sheet tab.
+- [ ] Place a Nepal order: it shows in the admin (on the Orders badge, and as an Order alert if switched on), and a row appears in this month's sheet tab.
 - [ ] Place an international order, and check that the delivery total is marked "to be confirmed".
-- [ ] Send a payment ID from the order page. It shows as waiting in the admin, and the owner gets an email.
-- [ ] Send a contact message with each topic: each sends an email and adds a row to this month's **Contact** tab.
+- [ ] Send a payment ID from the order page. It shows as waiting in the admin.
+- [ ] Send a contact message with each topic: each shows in Admin > Enquiries and adds a row to this month's **Contact** tab.
 - [ ] Mark the payment as verified in the admin and open the invoice.
-- [ ] The admin dashboard shows no warning about the sheet or email.
+- [ ] The admin dashboard shows no warning about the sheet.
 - [ ] Share a product link on WhatsApp: the preview shows the title and photo.
+- [ ] Open a few pages, then Vercel > Analytics shows the visits (allow a minute). In the browser's Network tab, the `view` request after opening an order link shows `/order/[orderNo]`, without `?t=`.
 - [ ] Vercel > Cron Jobs shows `/api/cron/outbox` running once a day (the Hobby plan's limit; every 15 minutes needs Pro).
 - [ ] Clear the test records before the site is announced, so real numbering starts at 00001:
   1. `npm run launch:reset -w @pitl/web` lists the orders, invoices, enquiries, queued sheet jobs and number counters it would delete, and changes nothing. Check that no real order is on the list.
@@ -106,6 +104,5 @@ The schedule in `vercel.json` calls `/api/cron/outbox` once a day (03:00 UTC; th
 ## If something goes wrong
 
 - **A deployment breaks the site:** Vercel > Deployments > the last good one > **Instant Rollback**.
-- **Emails or sheet rows stop:** the admin dashboard shows why. Fix the key, and the waiting ones go out on the next run.
+- **Sheet rows stop:** the admin dashboard shows why. Fix the key, and the waiting ones go out on the next run.
 - **Rotating a secret:** change it in Vercel and redeploy.
-  - A new `OUTBOX_SECRET` means confirmation emails still waiting at that moment can't be sent. Their orders are fine.

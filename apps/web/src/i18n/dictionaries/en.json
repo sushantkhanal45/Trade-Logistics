@@ -564,11 +564,11 @@
   "legal": {
     "privacy": {
       "title": "Privacy notice",
-      "updated": "Last updated: 25 December 2026",
+      "updated": "Last updated: 28 December 2026",
       "sections": [
         {
           "title": "What we collect",
-          "text": "Only what you type into our forms: your name, mobile number, email if you give one, business name, delivery location, the goods and quantities, and your message. You do not need an account to use this site. To stop spam, the contact form also counts messages from the same number and internet connection; this count is deleted within about an hour."
+          "text": "From our forms, only what you type: your name, mobile number, email if you give one, business name, delivery location, the goods and quantities, and your message. You do not need an account to use this site. To stop spam, the contact form also counts messages from the same number and internet connection; this count is deleted within about an hour."
         },
         {
           "title": "Why we use it",
@@ -581,6 +581,10 @@
         {
           "title": "Maps",
           "text": "The contact page shows a Google Map. When it loads, Google receives your device's usual technical information under its own privacy policy."
+        },
+        {
+          "title": "Page visit counts",
+          "text": "To see which pages are useful, this site counts page visits with Vercel Web Analytics. It uses no cookies and does not record who you are: each visit is counted with a code that is deleted after 24 hours, together with the page, the website you came from, your country and city, and your type of device and browser. Private order links are counted without their order number or key."
         },
         {
           "title": "How long we keep it",

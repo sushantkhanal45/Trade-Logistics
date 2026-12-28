@@ -58,13 +58,14 @@ const CHECKS: Check[] = [
   },
   { key: "CRON_SECRET", need: "launch", test: longSecret },
   { key: "OUTBOX_SECRET", need: "launch", test: longSecret },
-  { key: "RESEND_API_KEY", need: "launch", test: (v) => (v.startsWith("re_") ? null : "Resend keys start with re_") },
+  // Email is off by decision (docs/tasks/SUSHANT.md): optional, but checked if set.
+  { key: "RESEND_API_KEY", need: "optional", test: (v) => (v.startsWith("re_") ? null : "Resend keys start with re_") },
   {
     key: "EMAIL_FROM",
-    need: "launch",
+    need: "optional",
     test: (v) => email(v.match(/<([^>]+)>\s*$/)?.[1] ?? v) && 'use "Name <name@your-domain>"',
   },
-  { key: "OWNER_EMAIL", need: "launch", test: email },
+  { key: "OWNER_EMAIL", need: "optional", test: email },
   { key: "NEXT_PUBLIC_CONTACT_EMAIL", need: "optional", test: email },
   { key: "CLOUDINARY_CLOUD_NAME", need: "launch" },
   { key: "CLOUDINARY_API_KEY", need: "launch" },
