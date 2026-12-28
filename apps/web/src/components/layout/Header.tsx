@@ -6,7 +6,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { site } from "@/config/site";
 import { getCategories } from "@/lib/catalog";
 import { formatNumber } from "@/lib/format";
-import { displayNumber, mainCall, type ContactNumber } from "@/lib/contact-numbers";
+import { callNumbers, displayNumber, mainCall, type ContactNumber } from "@/lib/contact-numbers";
 import { LocaleSwitch, LocaleSwitchFallback } from "./LocaleSwitch";
 import { CartButton } from "./CartButton";
 import { CategoryMenu } from "./CategoryMenu";
@@ -51,6 +51,8 @@ export async function Header({ locale, dict, numbers }: { locale: Locale; dict: 
     button: dict.products.search,
   };
   const phone = mainCall(numbers);
+  // Computers show every number that takes calls; phones and tablets only the main one.
+  const otherPhones = callNumbers(numbers).filter((n) => n !== phone);
 
   return (
     <>
@@ -80,12 +82,21 @@ export async function Header({ locale, dict, numbers }: { locale: Locale; dict: 
                 {phone && (
                   <a
                     href={`tel:+${phone}`}
-                    className="hidden h-10 items-center gap-1.5 px-2 tabular-nums transition-colors duration-200 hover:text-white md:flex"
+                    className="flex h-10 items-center gap-1.5 px-2 tabular-nums transition-colors duration-200 hover:text-white"
                   >
                     <Phone aria-hidden className="size-3.5" strokeWidth={2} />
                     {displayNumber(phone)}
                   </a>
                 )}
+                {otherPhones.map((n) => (
+                  <a
+                    key={n}
+                    href={`tel:+${n}`}
+                    className="hidden h-10 items-center px-2 tabular-nums transition-colors duration-200 before:mr-3 before:h-3.5 before:w-px before:bg-white/25 hover:text-white lg:flex"
+                  >
+                    {displayNumber(n)}
+                  </a>
+                ))}
                 {/* Phones and tablets: the logo row has no room, so the language switch stays up here. */}
                 <div className="lg:hidden">
                   {/* Reads the URL, so it needs a boundary; the fallback links to the other language's home. */}

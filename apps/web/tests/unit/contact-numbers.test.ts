@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  callNumbers,
   contactNumbersSchema,
   displayNumber,
   mainCall,
@@ -88,9 +89,14 @@ describe("contactNumbersSchema", () => {
     expect(firstIssue({ numbers: [row("+977 981-1111111"), row("00977 9811111111")], main: 0 }).path).toBe("numbers.1.number");
   });
 
-  it("refuses more than five numbers", () => {
-    const numbers = Array.from({ length: 6 }, (_, i) => row(`+977 98${String(i).repeat(8)}`));
+  it("refuses more than three numbers", () => {
+    const numbers = Array.from({ length: 4 }, (_, i) => row(`+977 98${String(i).repeat(8)}`));
     expect(firstIssue({ numbers, main: 0 }).path).toBe("numbers");
+  });
+
+  it("takes three numbers", () => {
+    const numbers = Array.from({ length: 3 }, (_, i) => row(`+977 98${String(i).repeat(8)}`));
+    expect(contactNumbersSchema.safeParse({ numbers, main: 0 }).success).toBe(true);
   });
 });
 
@@ -103,6 +109,16 @@ describe("main numbers", () => {
   it("sends WhatsApp to the first number and calls to the first that takes them", () => {
     expect(mainWhatsApp(numbers)).toBe("9779811111111");
     expect(mainCall(numbers)).toBe("9779822222222");
+  });
+
+  it("lists every number that takes calls, in order", () => {
+    const three: ContactNumber[] = [
+      { number: "9779811111111", whatsapp: true, call: true },
+      { number: "9779822222222", whatsapp: true, call: false },
+      { number: "9779833333333", whatsapp: false, call: true },
+    ];
+    expect(callNumbers(three)).toEqual(["9779811111111", "9779833333333"]);
+    expect(callNumbers([])).toEqual([]);
   });
 
   it("has no WhatsApp number when the list is empty", () => {
