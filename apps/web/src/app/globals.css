@@ -491,6 +491,14 @@
   }
 }
 
+/* Admin on phones: the menu bar is fixed to the top (components/admin/AdminSidebar.tsx), so
+   anything the page scrolls to, such as a field with an error, stops below its top row. */
+@media (width < 48rem) {
+  html:has(aside[data-nav-hidden]) {
+    scroll-padding-top: 5rem;
+  }
+}
+
 @keyframes hero-spin {
   to {
     transform: rotate(3600deg);
