@@ -109,6 +109,11 @@ test("numbers: set in the admin, used across the site, then removed", async ({ p
   await expect(details.getByRole("link", { name: en.contact.callCta })).toHaveAttribute("href", "tel:+9779811111111");
   await expect(details.locator('a[href^="https://wa.me/919876543210"]').first()).toBeVisible();
   await expect(details.locator('a[href^="https://wa.me/9779811111111"]')).toBeVisible();
+  // Each number's WhatsApp link is easy to tap on a phone.
+  await expect(details.locator('li a[href^="https://wa.me/"]')).toHaveCount(2);
+  for (const link of await details.locator('li a[href^="https://wa.me/"]').all()) {
+    expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  }
 
   await page.goto("/ne/contact");
   await expect(page.locator("dl")).toContainText("भारतका अर्डर");

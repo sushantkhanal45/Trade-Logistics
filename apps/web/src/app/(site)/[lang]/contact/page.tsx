@@ -90,7 +90,13 @@ export default async function ContactPage({ searchParams }: PageProps<"/[lang]/c
                               <span className="font-medium">{displayNumber(n.number)}</span>
                             )}
                             {chat && (
-                              <a href={chat} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-primary hover:underline">
+                              // Padding makes a 44 px tall tap target; the negative margin keeps the row's height.
+                              <a
+                                href={chat}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="-my-3 py-3 text-sm font-medium text-primary hover:underline"
+                              >
                                 WhatsApp
                               </a>
                             )}
