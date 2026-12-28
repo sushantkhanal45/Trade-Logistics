@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { RotateCcw, Search, X } from "lucide-react";
+import { toast } from "sonner";
 import { savePrices } from "@/actions/admin/price-table";
+import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { buttonClass, inputClass } from "@/components/admin/form";
 import {
   checkDraft,
@@ -22,8 +24,6 @@ import { cn } from "@/lib/utils";
 type Category = { id: string; name: string };
 type Filters = { q: string; category: string };
 type Column = "price" | "minOrder";
-
-const LEAVE_WARNING = "You have unsaved changes in the price table. Leave without saving them?";
 
 const nprText = (paisa: number | null) => (paisa === null ? "Ask for price" : formatNpr(paisa / 100, "en"));
 const qtyText = (qty: number | null) => (qty === null ? "none" : qty.toLocaleString("en-IN"));
@@ -57,7 +57,11 @@ export function PriceTable({
   // Values saved here that the page hasn't reloaded yet, so a saved row doesn't flash its old price.
   const [saved, setSaved] = useState<Record<string, PriceValues>>({});
   const [serverErrors, setServerErrors] = useState<Record<string, Partial<Record<Column, string>>>>({});
-  const [notice, setNotice] = useState<{ tone: "done" | "error"; text: string } | null>(null);
+  // What the save bar says after a try: what to fix, or what wasn't saved. A successful save is a toast.
+  const [notice, setNotice] = useState<{ tone: "error"; text: string } | null>(null);
+  // Asked in a dialog: leaving with unsaved changes (to `to`; a filter form is reset on Stay), or discarding them.
+  const [leave, setLeave] = useState<{ to: string; form?: HTMLFormElement } | null>(null);
+  const [discarding, setDiscarding] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [saving, startSaving] = useTransition();
   const inputs = useRef(new Map<string, HTMLInputElement>());
@@ -91,17 +95,18 @@ export function PriceTable({
   const invalidIds = changedIds.filter((id) => checked.get(id)?.ok === false);
   const dirty = changedIds.length > 0;
 
-  // Leaving with unsaved changes asks first: closing or reloading the tab, and links in the admin.
+  // Leaving with unsaved changes asks first: links in the admin open the dialog below; closing
+  // or reloading the tab gets the browser's own question (a page can't replace that one).
   useEffect(() => {
     if (!dirty) return;
     const beforeUnload = (e: BeforeUnloadEvent) => e.preventDefault();
     const onClick = (e: MouseEvent) => {
       const link = (e.target as Element | null)?.closest?.("a[href]");
-      if (!(link instanceof HTMLAnchorElement) || link.target === "_blank" || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      if (!window.confirm(LEAVE_WARNING)) {
-        e.preventDefault();
-        e.stopPropagation(); // before the link's own handler
-      }
+      if (!(link instanceof HTMLAnchorElement) || link.target === "_blank" || link.hasAttribute("download")) return;
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      e.stopPropagation(); // before the link's own handler
+      setLeave({ to: link.href });
     };
     window.addEventListener("beforeunload", beforeUnload);
     document.addEventListener("click", onClick, true);
@@ -114,7 +119,6 @@ export function PriceTable({
   function edit(row: PriceRow, patch: Partial<PriceDraft>) {
     setDrafts((all) => ({ ...all, [row.id]: { ...(all[row.id] ?? draftOf(baseOf(row))), ...patch } }));
     setServerErrors((all) => (all[row.id] ? without(all, row.id) : all));
-    if (notice?.tone === "done") setNotice(null);
   }
 
   function undo(id: string) {
@@ -173,37 +177,57 @@ export function PriceTable({
       setDrafts({});
       setShowErrors(false);
       const names = rows.filter((r) => skipped.has(r.id)).map((r) => r.nameEn);
-      const done = `Saved ${result.saved === 1 ? "1 product" : `${result.saved} products`}. The website shows the new prices.`;
+      if (result.saved > 0) {
+        toast.success(`Saved ${result.saved === 1 ? "1 product" : `${result.saved} products`}. The website shows the new prices.`, {
+          duration: 6000,
+        });
+      }
+      // Rows someone else changed meanwhile: named in the save bar until the next edit.
       setNotice(
         names.length
           ? {
               tone: "error",
-              text: `${result.saved > 0 ? `${done} ` : ""}Not saved, changed by someone else while you were editing: ${names.join(", ")}. Their latest values are shown; enter your change again if it's still needed.`,
+              text: `Not saved, changed by someone else while you were editing: ${names.join(", ")}. Their latest values are shown; enter your change again if it's still needed.`,
             }
-          : { tone: "done", text: done },
+          : null,
       );
       router.refresh();
     });
   }
 
   function discard() {
-    if (!window.confirm(`Discard your changes to ${changedIds.length === 1 ? "1 product" : `${changedIds.length} products`}?`)) return;
     setDrafts({});
     setServerErrors({});
     setShowErrors(false);
     setNotice(null);
+    setDiscarding(false);
   }
 
   function applyFilters(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (dirty && !window.confirm(LEAVE_WARNING)) return;
     const params = new URLSearchParams();
     for (const [key, value] of new FormData(e.currentTarget)) {
       if (typeof value === "string" && value.trim() !== "") params.set(key, value.trim());
     }
     const qs = params.toString();
-    router.push(qs ? `/admin/products/prices?${qs}` : "/admin/products/prices");
+    const to = qs ? `/admin/products/prices?${qs}` : "/admin/products/prices";
+    if (dirty) setLeave({ to, form: e.currentTarget });
+    else router.push(to);
   }
+
+  function goOn(to: string) {
+    setLeave(null);
+    const url = new URL(to, window.location.href);
+    if (url.origin === window.location.origin) router.push(url.pathname + url.search + url.hash);
+    else window.location.assign(url.href);
+  }
+
+  function stay() {
+    leave?.form?.reset(); // the search and category go back to the list that is shown
+    setLeave(null);
+  }
+
+  const changedText = changedIds.length === 1 ? "1 product" : `${changedIds.length} products`;
 
   const groups = useMemo(() => {
     const out: { name: string; rows: { row: PriceRow; index: number }[] }[] = [];
@@ -328,22 +352,28 @@ export function PriceTable({
         </p>
         {(dirty || notice) && (
           // Fixed, not sticky: a message appearing in the table can't move Save from under the pointer.
-          // md:left matches the admin sidebar's width (app/(admin)/admin/(panel)/layout.tsx).
-          <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card px-4 py-3 shadow-[0_-4px_12px_rgb(0_0_0/0.06)] md:left-[240px] md:px-10">
+          // Its left edge matches the admin sidebar's width, open or shrunk to icons
+          // (app/(admin)/admin/(panel)/layout.tsx).
+          <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card px-4 py-3 shadow-[0_-4px_12px_rgb(0_0_0/0.06)] md:left-[240px] md:px-10 sidebar-collapsed:left-[4.5rem]">
             <div className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-3 md:mx-0">
               <p
                 aria-hidden
                 className={cn(
                   "min-w-0 flex-1 basis-64 text-sm",
-                  notice?.tone === "error" ? "text-destructive" : notice ? "text-primary" : "text-foreground",
+                  notice ? "text-destructive" : "text-foreground",
                 )}
               >
-                {notice?.text ??
-                  `${changedIds.length === 1 ? "1 product" : `${changedIds.length} products`} changed, not saved yet.`}
+                {notice?.text ?? `${changedText} changed, not saved yet.`}
               </p>
               {dirty && (
                 <div className="ml-auto flex shrink-0 gap-2">
-                  <button type="button" onClick={discard} disabled={saving} className={buttonClass.outline}>
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={() => setDiscarding(true)}
+                    disabled={saving}
+                    className={buttonClass.outline}
+                  >
                     Discard
                   </button>
                   <button type="submit" disabled={saving} className={buttonClass.primary}>
@@ -355,6 +385,27 @@ export function PriceTable({
           </div>
         )}
       </form>
+
+      <ConfirmDialog
+        open={leave !== null}
+        onClose={stay}
+        onConfirm={() => leave && goOn(leave.to)}
+        title="Leave without saving?"
+        confirmLabel="Leave"
+        cancelLabel="Stay"
+      >
+        Your changes to {changedText} in the price table aren&apos;t saved yet. Leave and they are lost.
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={discarding}
+        onClose={() => setDiscarding(false)}
+        onConfirm={discard}
+        title={`Discard your changes to ${changedText}?`}
+        confirmLabel="Discard"
+        cancelLabel="Keep editing"
+      >
+        The table goes back to the saved prices.
+      </ConfirmDialog>
     </>
   );
 }

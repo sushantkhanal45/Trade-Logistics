@@ -1,8 +1,9 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useRef, type FormEvent, type ReactNode } from "react";
-import Link from "next/link";
-import { CircleCheck, Download, FileSpreadsheet, TriangleAlert } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Download, FileSpreadsheet, TriangleAlert } from "lucide-react";
+import { toast } from "sonner";
 import { previewImport, runImport, type ImportState } from "@/actions/admin/product-import";
 import type { PlannedRow } from "@/lib/admin/product-import";
 import { buttonClass } from "./form";
@@ -14,13 +15,21 @@ const LIST_LIMIT = 100;
 const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en-IN")} ${n === 1 ? one : many}`;
 
 export function ProductImport() {
+  const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
-  const [state, dispatch, pending] = useActionState(
-    (prev: ImportState, data: FormData) => (data.get("intent") === "run" ? runImport(prev, data) : previewImport(prev, data)),
-    { status: "idle" },
-  );
+  const [state, dispatch, pending] = useActionState(async (prev: ImportState, data: FormData) => {
+    if (data.get("intent") !== "run") return previewImport(prev, data);
+    const next = await runImport(prev, data);
+    if (next.status === "done") {
+      toast.success(`Imported: ${plural(next.created, "new product")}, ${plural(next.updated, "product")} updated.`, {
+        duration: 8000,
+        action: { label: "See products", onClick: () => router.push("/admin/products") },
+      });
+    }
+    return next;
+  }, { status: "idle" });
 
   // Submitted by hand: React resets a form after an action, which would empty the
   // file input between the preview and the import.
@@ -35,10 +44,13 @@ export function ProductImport() {
     submit("preview");
   };
 
+  // After an import (told in a toast) the file box is emptied and focused, ready for the next file.
   useEffect(() => {
     if (state.status === "idle") return;
-    if (state.status === "done" && fileRef.current) fileRef.current.value = "";
-    resultRef.current?.focus();
+    if (state.status === "done") {
+      if (fileRef.current) fileRef.current.value = "";
+      fileRef.current?.focus();
+    } else resultRef.current?.focus();
   }, [state]);
 
   const plan = state.status === "preview" ? state.plan : null;
@@ -102,26 +114,17 @@ export function ProductImport() {
       </section>
 
       <div ref={resultRef} tabIndex={-1} aria-live="polite" className="outline-none">
-        {state.status === "error" && <Notice tone="error">{state.message}</Notice>}
-
-        {state.status === "done" && (
-          <Notice tone="success">
-            Imported: {plural(state.created, "new product")}, {plural(state.updated, "product")} updated.{" "}
-            <Link href="/admin/products" className="font-semibold underline">
-              See products
-            </Link>
-          </Notice>
-        )}
+        {state.status === "error" && <Problem>{state.message}</Problem>}
 
         {plan && !plan.ok && (
-          <Notice tone="error">
+          <Problem>
             <p className="font-semibold">This file can’t be imported.</p>
             <ul className="mt-1 list-disc pl-5">
               {plan.fileErrors.map((m) => (
                 <li key={m}>{m}</li>
               ))}
             </ul>
-          </Notice>
+          </Problem>
         )}
 
         {plan?.ok && state.status === "preview" && (
@@ -240,17 +243,11 @@ function More({ total }: { total: number }) {
   return <p className="mt-2 text-sm text-muted-foreground">And {(total - LIST_LIMIT).toLocaleString("en-IN")} more.</p>;
 }
 
-function Notice({ tone, children }: { tone: "error" | "success"; children: ReactNode }) {
-  const Icon = tone === "error" ? TriangleAlert : CircleCheck;
+/** Why a file can't be checked or imported. A finished import is a toast instead. */
+function Problem({ children }: { children: ReactNode }) {
   return (
-    <div
-      role={tone === "error" ? "alert" : "status"}
-      className={cn(
-        "flex gap-3 rounded-lg border px-4 py-3",
-        tone === "error" ? "border-destructive/40 bg-destructive/5 text-destructive" : "border-primary/30 bg-primary/5 text-primary",
-      )}
-    >
-      <Icon aria-hidden className="mt-0.5 size-5 shrink-0" strokeWidth={1.5} />
+    <div role="alert" className="flex gap-3 rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-destructive">
+      <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0" strokeWidth={1.5} />
       <div>{children}</div>
     </div>
   );

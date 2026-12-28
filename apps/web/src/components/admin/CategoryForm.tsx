@@ -205,13 +205,15 @@ export function CategoryForm({
 }
 
 /**
- * Delete, for an empty category only. Two steps, so a stray tap can't remove it.
+ * Delete, for an empty category only. A dialog asks first, so a stray tap can't remove it.
  * A category with products explains what to do instead.
  */
 export function DeleteCategory({
+  name,
   action,
   productCount,
 }: {
+  name: string;
   action: () => Promise<DeleteCategoryState>;
   productCount: number;
 }) {
@@ -220,6 +222,7 @@ export function DeleteCategory({
       title="Delete category"
       description="It has no products. Deleting it can't be undone."
       button="Delete category"
+      question={`Delete the category “${name}”?`}
       action={action}
       blocked={
         productCount > 0 &&

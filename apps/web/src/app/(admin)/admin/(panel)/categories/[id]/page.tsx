@@ -56,7 +56,11 @@ async function EditCategory({ params, searchParams }: Pick<PageProps<"/admin/cat
               )}
             </div>
           </section>
-          <DeleteCategory action={deleteCategory.bind(null, category.id)} productCount={category.productCount} />
+          <DeleteCategory
+            name={category.nameEn}
+            action={deleteCategory.bind(null, category.id)}
+            productCount={category.productCount}
+          />
         </aside>
       </div>
     </>

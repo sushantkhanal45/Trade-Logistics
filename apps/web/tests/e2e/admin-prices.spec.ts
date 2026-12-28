@@ -83,14 +83,17 @@ test("several products changed in one save, with history and a guard against ove
   await page.getByRole("button", { name: "Undo changes to Copper Wire 2.5 mm²" }).click();
   await expect(price(page, "Copper Wire 2.5 mm²")).toHaveValue("4200");
 
-  // Leaving with unsaved changes asks first; staying keeps them.
-  page.once("dialog", (d) => d.dismiss());
+  // Leaving with unsaved changes asks first, in a dialog; staying keeps them.
   await page.getByRole("navigation", { name: "Catalogue" }).getByRole("link", { name: "Products" }).click();
+  const leave = page.getByRole("alertdialog", { name: "Leave without saving?" });
+  await expect(leave).toContainText("Your changes to 3 products");
+  await leave.getByRole("button", { name: "Stay" }).click();
+  await expect(leave).toBeHidden();
   await expect(page).toHaveURL(/\/admin\/products\/prices/);
   await expect(price(page, "Angle Grinder 100 mm")).toHaveValue("4,750");
 
   await saveButton(page).click();
-  await expect(announced(page, "Saved 3 products. The website shows the new prices.")).toHaveCount(1);
+  await expect(page.getByRole("region", { name: /^Notifications/ }).getByText("Saved 3 products. The website shows the new prices.")).toBeVisible();
   await expect(price(page, "Angle Grinder 100 mm")).toHaveValue("4750");
   await expect(page.getByText(/products? changed, not saved yet/)).toHaveCount(0);
 
@@ -119,4 +122,15 @@ test("several products changed in one save, with history and a guard against ove
   await expect(announced(page, /Not saved, changed by someone else while you were editing: Copper Wire 2\.5 mm²/)).toHaveCount(1);
   await expect(price(page, "Copper Wire 2.5 mm²")).toHaveValue("4300");
   expect(await product("copper-wire-2-5mm")).toMatchObject({ estimatedPricePaisa: 430_000 });
+
+  // Discard asks first too; keeping goes on editing, discarding puts the saved values back.
+  await retype(price(page, "Copper Wire 2.5 mm²"), "4500");
+  await page.getByRole("button", { name: "Discard" }).click();
+  const discard = page.getByRole("alertdialog", { name: "Discard your changes to 1 product?" });
+  await discard.getByRole("button", { name: "Keep editing" }).click();
+  await expect(price(page, "Copper Wire 2.5 mm²")).toHaveValue("4500");
+  await page.getByRole("button", { name: "Discard" }).click();
+  await discard.getByRole("button", { name: "Discard" }).click();
+  await expect(price(page, "Copper Wire 2.5 mm²")).toHaveValue("4300");
+  await expect(saveButton(page)).toHaveCount(0);
 });

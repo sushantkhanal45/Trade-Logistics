@@ -88,10 +88,18 @@ Note: the tool recommended Rubik + Nunito Sans, but neither has Devanagari; Mukt
 ## Toasts
 
 - `<Toaster>` (`components/ui/Toaster.tsx`, Sonner) sits once in each root layout; call `toast.success/error/info` from client code.
-- For quick results: added to cart, removed or cleared (with Undo, 8 s), estimate downloaded, copy failed, payment details sent, admin saves, deletes and new orders.
-- Not for form mistakes (they stay by the field), order or enquiry confirmations, or results that list several items (bulk prices, import): those stay on the page.
+- For quick results: added to cart, removed or cleared (with Undo, 8 s), estimate downloaded, copy failed, payment details sent; in the admin, every finished action: saves, deletes, new orders, a new buyer link, bulk price saves and imports (with a "See products" button).
+- Not for form mistakes (they stay by the field), the buyer's order or enquiry confirmations, or lists of what failed (rows another person changed, file errors): those stay on the page.
 - Admin forms wrap their action in `withSavedToast` (`lib/toast.ts`). After a redirect, use `<FlashToast param message>`.
 - Bottom right on laptops, bottom centre on phones, always above the chat button. White card, green tick; text from the dictionaries on the site.
+
+## Confirm dialogs (admin)
+
+- Anything that can't be taken back asks first in `<ConfirmDialog>` (`components/admin/ConfirmDialog.tsx`): a native modal `<dialog>` in the middle of the screen over a dimmed page, never an inline second button or the browser's `confirm()`.
+- Used for deleting an enquiry, product or category, removing the demo products, a new buyer link (the old one stops working), and leaving or discarding unsaved prices.
+- The heading is a question that names the item ("Delete “Basmati Rice”?"); the text says what goes with it. Buttons: cancel ("Keep it", "Stay", "Keep editing") and the action, red for deletes.
+- Focus starts on cancel; Escape closes it; a click outside doesn't. While the action runs neither works, and an error shows inside the dialog. On phones the buttons stack, action on top.
+- `DeleteSection` (`components/admin/DeleteSection.tsx`) wraps it for delete blocks: pass `question` and, if needed, `warning`.
 
 ## Accessibility checklist
 

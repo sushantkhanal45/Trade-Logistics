@@ -69,6 +69,7 @@ test("a WhatsApp order gets an order page, QR payment and an invoice", async ({ 
   const saved = admin.getByRole("heading", { name: /^Order PITL-\d{4}-\d{2}-\d{5} saved$/ });
   await expect(saved).toBeVisible({ timeout: 60_000 });
   const orderNo = (await saved.textContent())!.match(/PITL-\d{4}-\d{2}-\d{5}/)![0];
+  await expect(admin.getByRole("region", { name: /^Notifications/ }).getByText(`Order ${orderNo} saved`)).toBeVisible();
   const link = await admin.getByLabel("Buyer's link").inputValue();
   expect(link).toMatch(new RegExp(`/ne/order/${orderNo}\\?t=`));
   const send = admin.getByRole("link", { name: "Send to buyer on WhatsApp" });
@@ -96,10 +97,13 @@ test("a WhatsApp order gets an order page, QR payment and an invoice", async ({ 
   await expect(page.getByText(ne.order.status.PAYMENT_VERIFIED).first()).toBeVisible();
   await expect(page.getByRole("link", { name: ne.order.viewInvoice })).toBeVisible();
 
-  // A new link for the buyer replaces the old one.
+  // A new link for the buyer replaces the old one, after a dialog says the old one stops working.
   await admin.getByRole("button", { name: "New link for the buyer" }).click();
-  await admin.getByRole("button", { name: "Make new link" }).click();
-  const fresh = await admin.getByLabel("New link for the buyer").inputValue();
+  const ask = admin.getByRole("alertdialog", { name: "Make a new link for the buyer?" });
+  await expect(ask).toContainText("Their current link will stop working.");
+  await ask.getByRole("button", { name: "Make new link" }).click();
+  await expect(admin.getByRole("region", { name: /^Notifications/ }).getByText("New link ready. The old one no longer works.")).toBeVisible();
+  const fresh = await admin.getByLabel("New link for the buyer", { exact: true }).inputValue();
   expect(fresh).not.toBe(link);
   await expect(admin.getByText(/made a new link for the buyer/)).toBeVisible();
   await admin.close();

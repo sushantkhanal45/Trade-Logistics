@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, MessagesSquare, Package, ShoppingBag, type LucideIcon } from "lucide-react";
+import { SidebarLabel, railItem } from "@/components/admin/SidebarLabel";
 import { cn } from "@/lib/utils";
 import { useAdminAlerts } from "@/store/admin-alerts";
 
@@ -49,30 +50,25 @@ export function AdminNavLinks({
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-md px-1 text-xs font-medium whitespace-nowrap transition-colors",
+              "flex min-h-14 flex-col items-center justify-center gap-1 rounded-md px-1 text-xs font-medium whitespace-nowrap transition-colors",
               "md:h-11 md:min-h-0 md:flex-row md:justify-start md:gap-3 md:px-3 md:text-base",
               "focus-visible:outline-2 focus-visible:outline-ring",
+              railItem,
               active ? "bg-muted text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
             <Icon aria-hidden className="size-5" strokeWidth={1.5} />
-            {short ? (
-              <>
-                <span className="md:hidden">{short}</span>
-                <span className="hidden md:inline">{label}</span>
-              </>
-            ) : (
-              label
-            )}
+            {short && <span className="md:hidden">{short}</span>}
+            <SidebarLabel className={short ? "hidden md:inline" : undefined}>{label}</SidebarLabel>
             {count > 0 && (
               <>
-                {/* Phones: on the icon's shoulder. Desktop: at the end of the row. */}
+                {/* Phones and the icon rail: on the icon's shoulder. Open sidebar: at the end of the row. */}
                 <span
                   aria-hidden
                   className={cn(
                     "absolute top-1.5 left-1/2 ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full",
                     "bg-accent px-1.5 text-xs leading-none font-semibold text-on-accent tabular-nums",
-                    "md:static md:ml-auto",
+                    "md:static md:ml-auto sidebar-collapsed:absolute sidebar-collapsed:top-0.5 sidebar-collapsed:ml-1.5",
                   )}
                 >
                   {count > 99 ? "99+" : count}

@@ -10,14 +10,13 @@ import { formatQuantity } from "./format";
 import type { LineChange } from "./order-edit";
 import { orderFilterQuery, type OrderFilters } from "./order-filters";
 import { existingProductIds } from "./products";
-import { LEADS_PAGE_SIZE, pageInfo } from "./leads";
+import { pageInfo } from "./leads";
 import { ORDER_STATUS_LABELS, ORDER_TABS, TAB_STATUSES, type Fulfilment, type OrderStatus, type OrderTab } from "./order-workflow";
 import { formatDay } from "@/lib/calendar-day";
 import { isPaymentOverdue } from "@/lib/payment-window";
 
 // Orders (FR-16, FR-19) as staff see them. Never cached; every export checks the session.
 
-export const ORDERS_PAGE_SIZE = LEADS_PAGE_SIZE;
 
 export type OrderRow = {
   id: string;
@@ -154,8 +153,9 @@ const isOverdue = (status: OrderStatus, expiresAt: Date | null | undefined) => i
 export async function listOrders(
   tab: OrderTab,
   q: string | undefined,
-  filters: OrderFilters = {},
-  requestedPage = 1,
+  filters: OrderFilters,
+  requestedPage: number,
+  pageSize: number,
 ): Promise<OrderList> {
   await requireAdmin();
   await connectDb();
@@ -167,13 +167,13 @@ export async function listOrders(
     tabCounts(filtered),
     OrderModel.distinct("country") as Promise<string[]>,
   ]);
-  const { page, pageCount, skip } = pageInfo(total, requestedPage);
+  const { page, pageCount, skip } = pageInfo(total, requestedPage, pageSize);
 
   const docs = await OrderModel.find(query)
     // Oldest first where staff work through a queue; newest first for history.
     .sort(tab === "ACTION" || tab === "FULFIL" ? { createdAt: 1, _id: 1 } : { createdAt: -1, _id: -1 })
     .skip(skip)
-    .limit(ORDERS_PAGE_SIZE)
+    .limit(pageSize)
     .select("orderNo customerName mobile country items totalPaisa status expiresAt createdAt")
     .lean();
 
