@@ -44,6 +44,12 @@ describe("env:check", () => {
     expect(r.code).toBe(0);
   });
 
+  it("passes at launch without the email settings, which are optional", () => {
+    const r = check(LIVE.replace(/^(RESEND_API_KEY|EMAIL_FROM|OWNER_EMAIL)=.*\n/gm, ""), "--launch");
+    expect(r.out).toMatch(/RESEND_API_KEY\s+not set/);
+    expect(r.code).toBe(0);
+  });
+
   it("never prints a value", () => {
     const r = check(LIVE + 'ADMIN_PASSWORD="AdminPw-999"\n', "--launch");
     for (const secret of ["SuperSecretPw1", SECRET, "re_live_key_123456", "AdminPw-999", "abc"]) {
