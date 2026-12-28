@@ -2,12 +2,6 @@
 
 Your part is everything behind the screens, and getting the site live. Sujal refines the UI (see [SUJAL.md](SUJAL.md)). For who owns which files, see [../WORK_SPLIT.md](../WORK_SPLIT.md).
 
-## Now
-
-- [x] Commit and push the bulk product import and export work.
-- [x] Merge `sushant` into `main` so Sujal starts from the current code.
-- [x] Share the database: everyone, and the live site, uses `pitl`.
-
 ## Data and integrations
 
 - [x] **MongoDB Atlas:** connect, seed, and re-test admin, checkout and order on the real cluster.
@@ -17,6 +11,7 @@ Your part is everything behind the screens, and getting the site live. Sujal ref
   - [ ] Delete its row from the sheet's **2026-12 Dec** tab, and the **Connection test** tab.
 - [ ] **Google Sheets (client, before launch):** a new sheet on the client's Google account, the same Apps Script with a **new** secret, deployed as a web app; put its `/exec` URL and secret in Vercel as `GOOGLE_SCRIPT_URL` and `GOOGLE_SCRIPT_SECRET`, then redeploy.
 - [ ] **Client data:** enter the product list, prices and photos (through the admin or bulk import), and the logo.
+  - Fill **Unit (Nepali)** for each product (admin form, or `unit_ne` in the import file); without it the Nepali site shows the English unit. Orders and invoices keep the English name and unit.
 
 ## Business details (when the client sends them)
 
@@ -30,9 +25,7 @@ Your part is everything behind the screens, and getting the site live. Sujal ref
 ## From the site review (24 Dec), for later
 
 - [ ] **Contact page label:** the live Contact page shows "sushant" above the phone number. It is the label typed for that number in Admin > Settings > Contact numbers on the live site: change it to "Office" or leave it empty. Confirm the number is the one on the registration certificate.
-- [ ] **Payment QR and VAT/PAN:** see Business details above (QR later; no VAT/PAN for now).
-- [ ] **Nepali units:** products now have a "Unit (Nepali)" field (admin form, and `unit_ne` in the import file). Fill it for real products; without it the Nepali site shows the English unit. Orders and invoices keep the English name and unit, as before.
-- [ ] **Own photos:** the home cover and About photos are Wikimedia demo photos; the firm's own photos will look more credible.
+- [ ] **Own photos:** the home cover and About photos are Pexels stock photos, and the demo products use Wikimedia photos until the real products are entered; the firm's own photos will look more credible.
 
 ## Quality
 
@@ -46,14 +39,15 @@ Your part is everything behind the screens, and getting the site live. Sujal ref
 - [ ] **Domain:**
   - The domain itself, with `NEXT_PUBLIC_SITE_URL` set to it.
   - Run `npm run og:cards -w @pitl/web` if the home page wording changed.
-- [ ] **Resend:**
-  - Verify the sending domain.
-  - Set `RESEND_API_KEY`, `EMAIL_FROM` and `OWNER_EMAIL` (`OUTBOX_SECRET` is already on Vercel).
 - [x] **Atlas network access** for the host.
 - [x] **First owner account** on the database.
 - [x] **`docs/DEPLOY.md`:** a step-by-step launch checklist, plus `vercel.json` and `npm run env:check`.
 - [ ] **Final test on the live site:**
   - A Nepal order and an international order.
-  - A quote and an enquiry.
-  - Emails and sheet rows arriving.
+  - An enquiry through the contact form (requests for a price, once quotes, come in this way too).
+  - Sheet rows arriving, and the order alerts in the admin.
 - [ ] **Before the client goes live:** delete the test records and the demo products, so numbering starts at 00001 (DEPLOY.md section 6).
+
+## Not doing
+
+- **Email (Resend):** decided against. The owner sees new orders and payments in the admin (the Orders badge, the tab title and Order alerts), and talks to buyers on WhatsApp. The code sends no email while the email settings are empty, so this can be added later without code changes.
