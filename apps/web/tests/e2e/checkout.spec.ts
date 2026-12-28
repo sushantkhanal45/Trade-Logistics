@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import en from "../../src/i18n/dictionaries/en.json" with { type: "json" };
 import ne from "../../src/i18n/dictionaries/ne.json" with { type: "json" };
 import { addDays, formatDay, nepalToday, parseDay } from "../../src/lib/calendar-day";
-import { clickUntilAdded } from "./helpers";
+import { adminInvoiceNo, clickUntilAdded } from "./helpers";
 
 // Labels come from the dictionaries, so rewording a button doesn't break the tests.
 type Dict = typeof en;
@@ -76,9 +76,7 @@ test("Nepal order in English: pay by QR, admin verifies, buyer gets the invoice"
   admin.once("dialog", (d) => d.accept());
   await admin.getByRole("button", { name: "Payment received" }).click();
   // Other tests may have issued invoices first, so read the number rather than assume 00001.
-  const invoiceLink = admin.locator('main a[href$="/invoice"]').first();
-  await expect(invoiceLink).toHaveText(/^INV-\d{4}-\d{2}-\d{5}$/);
-  const invoiceNo = (await invoiceLink.textContent())!.trim();
+  const invoiceNo = await adminInvoiceNo(admin);
   await admin.close();
 
   // The buyer gave an email, but email is not set up in these tests, so no invoice email is

@@ -30,6 +30,7 @@ const COLUMNS = [
   { key: "unit", label: "Unit" },
   { key: "unit_ne", label: "Nepali unit" },
   { key: "price_npr", label: "Price" },
+  { key: "real_price", label: "Real price" },
   { key: "min_order", label: "Minimum order" },
   { key: "description_en", label: "English description" },
   { key: "description_ne", label: "Nepali description" },
@@ -53,6 +54,7 @@ type ProductFields = {
   unit: string;
   unitNe: string | null;
   estimatedPricePaisa: number | null;
+  realPrice: boolean;
   minOrderQty: number | null;
   descriptionEn: string | null;
   descriptionNe: string | null;
@@ -64,6 +66,7 @@ type ProductFields = {
 };
 
 const NEW_PRODUCT_DEFAULTS = {
+  realPrice: false,
   inStock: true,
   cartBlocked: false,
   availableForExport: false,
@@ -172,7 +175,7 @@ async function buildPlan(bytes: ArrayBuffer): Promise<{ plan: ImportPlan; writes
     return { ...r, slug: given || (has("name_en") ? slugify(cell(r.cells, "name_en")) : "") };
   });
   const existing = await ProductModel.find({ slug: { $in: keyed.map((r) => r.slug).filter(Boolean) } })
-    .select("slug nameEn nameNe categoryId unit unitNe estimatedPricePaisa minOrderQty descriptionEn descriptionNe inStock cartBlocked availableForExport status sortOrder")
+    .select("slug nameEn nameNe categoryId unit unitNe estimatedPricePaisa realPrice minOrderQty descriptionEn descriptionNe inStock cartBlocked availableForExport status sortOrder")
     .lean();
   const bySlug = new Map(existing.map((p) => [p.slug, p]));
 
@@ -234,7 +237,7 @@ async function buildPlan(bytes: ArrayBuffer): Promise<{ plan: ImportPlan; writes
       else set.minOrderQty = v.value;
     }
 
-    const flag = (c: Column, field: "inStock" | "cartBlocked" | "availableForExport") => {
+    const flag = (c: Column, field: "realPrice" | "inStock" | "cartBlocked" | "availableForExport") => {
       if (!has(c)) return;
       const v = cell(r.cells, c).toLowerCase();
       if (v === "") return;
@@ -242,6 +245,7 @@ async function buildPlan(bytes: ArrayBuffer): Promise<{ plan: ImportPlan; writes
       else if (NO.has(v)) set[field] = false;
       else errors.push(`${LABEL[c]}: enter yes or no.`);
     };
+    flag("real_price", "realPrice");
     flag("in_stock", "inStock");
     flag("quote_only", "cartBlocked");
     flag("export", "availableForExport");
@@ -280,6 +284,7 @@ async function buildPlan(bytes: ArrayBuffer): Promise<{ plan: ImportPlan; writes
       unit: current.unit,
       unitNe: current.unitNe ?? "",
       estimatedPricePaisa: priceText(current.estimatedPricePaisa ?? null),
+      realPrice: yesNo(current.realPrice ?? false),
       minOrderQty: qtyText(current.minOrderQty),
       descriptionEn: current.descriptionEn ?? "",
       descriptionNe: current.descriptionNe ?? "",
@@ -309,6 +314,7 @@ async function buildPlan(bytes: ArrayBuffer): Promise<{ plan: ImportPlan; writes
       unit: LABEL.unit,
       unitNe: LABEL.unit_ne,
       estimatedPricePaisa: LABEL.price_npr,
+      realPrice: LABEL.real_price,
       minOrderQty: LABEL.min_order,
       descriptionEn: LABEL.description_en,
       descriptionNe: LABEL.description_ne,
@@ -424,6 +430,7 @@ export async function exportProductsCsv(): Promise<string> {
     p.unit,
     p.unitNe ?? "",
     priceText(p.estimatedPricePaisa ?? null),
+    yesNo(p.realPrice ?? false),
     qtyText(p.minOrderQty),
     p.descriptionEn ?? "",
     p.descriptionNe ?? "",
@@ -440,6 +447,6 @@ export async function exportProductsCsv(): Promise<string> {
 export function templateCsv(): string {
   return toCsv([
     [...COLUMN_KEYS],
-    ["basmati-rice-25kg", "Basmati Rice 25 kg", "बासमती चामल २५ केजी", "grocery", "bag", "बोरा", "3250", "10", "Long-grain aged basmati.", "", "yes", "no", "no", "draft", "10"],
+    ["basmati-rice-25kg", "Basmati Rice 25 kg", "बासमती चामल २५ केजी", "grocery", "bag", "बोरा", "3250", "no", "10", "Long-grain aged basmati.", "", "yes", "no", "no", "draft", "10"],
   ]);
 }

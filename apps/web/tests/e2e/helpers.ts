@@ -12,3 +12,11 @@ export async function clickUntilAdded(page: Page, add: string, added: string) {
     await expect(page.getByText(added).first()).toBeVisible({ timeout: 3_000 });
   }).toPass({ timeout: 30_000 });
 }
+
+/** The invoice number beside the "View invoice" button on an admin order page, once it is issued. */
+export async function adminInvoiceNo(page: Page): Promise<string> {
+  await expect(page.getByRole("link", { name: "View invoice" })).toBeVisible();
+  const number = page.locator("main").getByText(/^INV-\d{4}-\d{2}-\d{5}$/).first();
+  await expect(number).toBeVisible();
+  return (await number.textContent())!.trim();
+}

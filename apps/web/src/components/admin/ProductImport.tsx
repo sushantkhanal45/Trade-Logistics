@@ -80,6 +80,7 @@ export function ProductImport() {
             <ColumnHelp name="url_name">How a row finds its product. Left empty, it is made from name_en.</ColumnHelp>
             <ColumnHelp name="name_en, category, unit">Required for a new product. Category is its URL name or English name.</ColumnHelp>
             <ColumnHelp name="price_npr">Per unit, like 3250 or 3250.50. Empty means “Ask for price”.</ColumnHelp>
+            <ColumnHelp name="real_price">yes: buyers see it as the price. no: as an estimated price. Empty keeps the current value; new products are estimates.</ColumnHelp>
             <ColumnHelp name="in_stock, quote_only, export">yes or no. Empty keeps the current value.</ColumnHelp>
             <ColumnHelp name="status">published or draft. New products are drafts unless you say otherwise.</ColumnHelp>
             <ColumnHelp name="Any column">Leave a column out of the file and it isn’t changed. A file with only url_name and price_npr updates prices only.</ColumnHelp>

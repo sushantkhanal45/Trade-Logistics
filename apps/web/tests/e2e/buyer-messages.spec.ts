@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { adminInvoiceNo } from "./helpers";
 import { randomBytes } from "node:crypto";
 import mongoose from "mongoose";
 
@@ -78,8 +79,7 @@ test("the WhatsApp update follows the order from payment to pickup", async ({ pa
   const verified = await whatsapp(page, "Tell the buyer the payment is confirmed");
   expect(verified.text).toMatch(new RegExp(`received your payment of NPR\\s6,400 for order ${n}`));
   // The invoice number is the one the admin page now shows.
-  const invoiceNo = (await page.locator('main a[href$="/invoice"]').first().textContent())!.trim();
-  expect(invoiceNo).toMatch(/^INV-/);
+  const invoiceNo = await adminInvoiceNo(page);
   expect(verified.text).toContain(`Your invoice ${invoiceNo} is on your order page.`);
   expect(verified.text).toContain("ready to collect");
   // The old payment request is gone once paid.
